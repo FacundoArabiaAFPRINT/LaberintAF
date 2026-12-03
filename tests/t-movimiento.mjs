@@ -1,9 +1,9 @@
 // Movimiento con la vista desde arriba: W A S D a velocidad normal, en ángulo recto entre sí, y se frena al soltar; en la casa y en la calle.
 // El bucle se maneja a mano (cuadros de 1/60 s) porque en el navegador de prueba el juego corre a ~2 fps.
-// uso: node tests/t-movimiento.mjs [archivo]   (por defecto index.html)
+// uso: node tests/t-movimiento.mjs [archivo]   (por defecto vista-desde-arriba.html)
 import { need, ROOT } from '../tools/dep.mjs';
 const { chromium } = need('playwright');
-const file = process.argv[2] || ROOT + '/index.html';
+const file = process.argv[2] || ROOT + '/vista-desde-arriba.html';
 let ok = 0, bad = 0; const T = (n, c, x) => { c ? ok++ : bad++; console.log((c ? '  ok  ' : '  MAL ') + n + (x !== undefined ? '  ' + JSON.stringify(x) : '')); };
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 for (const zone of [0, 1]) {

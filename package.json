@@ -4,8 +4,8 @@
   "type": "module",
   "description": "Capa a Capa: juego de un taller de impresión 3D en un barrio, en un solo archivo HTML.",
   "scripts": {
-    "build": "python3 tools/patch_iso.py juego-v35-base.html index.html",
-    "test": "node tests/t-movimiento.mjs"
+    "build": "python3 tools/patch_menu.py juego-v35-base.html index.html && python3 tools/patch_iso.py juego-v35-base.html vista-desde-arriba.html",
+    "test": "node tests/t-menu.mjs && node tests/t-movimiento.mjs"
   },
   "devDependencies": {
     "playwright": "1.56.0"
