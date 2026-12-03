@@ -1,0 +1,85 @@
+/* ============ la compu del taller: pedidos, web, tienda, negocio e inventario. El celular queda para misiones y mensajes ============ */
+/* La compu usa la misma pantalla del celular (así todos los botones de pedidos y de la tienda siguen andando igual),
+   pero con forma de monitor y otras pestañas. Se abre con E frente a la compu, y se apaga sola si te alejás. */
+{
+const PCX=window.__pcx={on:0,t:0};
+/* la compu viene con la casa: no se compra, no se vende y no se guarda */
+const PCD=FDEF.find(d=>d.id==='compu');
+if(PCD){ PCD.start=1; PCD.fixed=1; PCD.desc='La compu del taller. Acá llegan los pedidos y se compra todo.'; }
+function pcPlace(){ if(!PCD||FURN.some(f=>f.def.pc)) return; const o=mkFurn(PCD,0,0,0); let best=null, bd=1e9;
+  for(const rot of [0,1,2,3]) for(let x=-2.3;x<=2.3;x+=.1) for(let z=-1.9;z<=1.9;z+=.1){ o.x=x; o.z=z; o.rot=rot; setRect(o); if(!canPlace(o)) continue;
+    const r=o.rect, wall=Math.min(r[0]+X,X-r[1],r[2]+ZR,ZR-r[3]), back=rot===0?r[2]+ZR:rot===2?ZR-r[3]:rot===1?X-r[1]:r[0]+X, d=wall*3+back*4+Math.hypot(x-1.2,z-.4)*.4;
+    if(d<bd){ bd=d; best=[x,z,rot]; } }
+  if(best){ o.x=best[0]; o.z=best[1]; o.rot=best[2]; } else { o.x=-1.0; o.z=1.6; o.rot=2; } setRect(o); o.g.p[0]=o.x; o.g.p[2]=o.z; o.g.r[1]=o.rot*PI/2; }
+pcPlace();
+{ const ap=TYC.apply; TYC.apply=function(s){ ap.call(TYC,s); pcPlace(); }; }
+/* los pedidos web empiezan después del tutorial */
+{ const wt=webTick; webTick=function(dt){ if(!TUT.done) WEB.t=Math.max(WEB.t,12); return wt(dt); }; }
+/* la compu no se guarda ni se vende */
+{ const sp=sellPlace; sellPlace=function(){ if(placing&&placing.obj.def.fixed){ toast('La compu no se vende: es donde llega todo',true,2400); sfx.no(); return; } return sp(); }; }
+
+/* ---------- las pestañas ---------- */
+const TB=document.querySelector('#phone .phtabs');
+const mkTab=(id,pt,txt)=>{ const b=document.createElement('button'); b.type='button'; b.id=id; b.dataset.pt=pt; b.textContent=txt; b.hidden=true; TB.appendChild(b); return b; };
+const T={ped:$('ptPed'),tie:$('ptTie'),neg:$('ptNeg'),web:mkTab('ptWeb','web','Web'),inv:mkTab('ptInv','inv','Inventario'),mis:mkTab('ptMis','mis','Misiones'),msg:mkTab('ptMsg','msg','Mensajes')};
+const PCT=['ped','web','tie','neg','inv'], PHT=['mis','msg'];
+const isMis=t=>/^(Misiones|Encargos|AF PRINT|Historia|Marta)/i.test(t);
+function negCards(){ const d=document.createElement('div'); d.innerHTML=TYC.negHTML(); const all=[...d.children], mis=[], rest=[];
+  for(const e of all){ const h=e.querySelector('.poh span'); (h&&isMis(h.textContent.trim())?mis:rest).push(e.outerHTML); } return {mis:mis.join(''),rest:rest.join('')}; }
+function webHTML(){ const busy=P.state!=='idle', L=WEB.list;
+  const top='<div class="po"><div class="poh"><span>Tienda online</span><span>$'+WEB.paid+' cobrado</span></div><p>Compras de gente que no conocés. Se imprimen, se embalan en la mesa de empaquetado y se dejan en el canasto del correo. En el canasto: '+WEB.box.length+'.</p></div>';
+  if(!L.length) return top+'<p class="phe">No hay pedidos web por ahora. Van llegando solos.</p>';
+  return top+L.map(o=>{ const st=o.state, nm=o.pr.name.replace(/^(unas|unos|una|un) /,''), left=Math.max(0,Math.ceil(o.left));
+    const btn=st==='new'?(busy?'<button type="button" disabled>Impresora ocupada</button>':'<button type="button" data-x="webp" data-v="'+o.id+'">Mandar a imprimir</button>')+'<button type="button" class="alt" data-x="webx" data-v="'+o.id+'">Rechazar</button>':
+      '<button type="button" disabled>'+(st==='printing'?'Imprimiendo':st==='printed'?'Lista: embalala':'En tus manos: al correo')+'</button>';
+    return '<div class="po'+(st==='new'?' nw':'')+'"><div class="poh"><span><span class="sw" style="background:'+o.col+'"></span>#'+o.id+' · '+nm+'</span><span>$'+o.price+'</span></div><p>Compra de '+o.nick+' · vence en '+left+' s</p><div class="bars"><i style="width:'+(o.left/o.max*100).toFixed(1)+'%"></i></div><div class="pob">'+btn+'</div></div>'; }).join(''); }
+const dp=drawPhone;
+drawPhone=function(){ const pc=!!PCX.on, show={ped:pc,tie:pc,neg:pc&&TUT.done,web:pc&&TUT.done,inv:pc&&TUT.done,mis:!pc,msg:!pc};
+  if(!show[phTab]) phTab=pc?(TUT.bought?'ped':'tie'):'mis';
+  const fix=()=>{ for(const k in T){ T[k].hidden=!show[k]; T[k].classList.toggle('on',phTab===k); }
+    const nw=WEB.list.filter(o=>o.state==='new').length; T.web.innerHTML='Web'+(nw?'<i>'+nw+'</i>':'');
+    const un=window.__dlg?window.__dlg.unread():0; T.msg.innerHTML='Mensajes'+(un?'<i>'+un+'</i>':''); };
+  const B=$('phbody');
+  if(phTab==='ped'||phTab==='tie'){ dp(); fix(); return; }
+  fix();
+  if(phTab==='neg'){ B.innerHTML=negCards().rest; return; }
+  if(phTab==='web'){ B.innerHTML=webHTML(); return; }
+  if(phTab==='inv'){ B.innerHTML=window.__inv?window.__inv.html():''; return; }
+  if(phTab==='mis'){ const m=TUT.done?negCards().mis:''; B.innerHTML=m||'<p class="phe">Todavía no hay misiones. Arrancá con el taller: los pedidos y la tienda están en la compu.</p>'; return; }
+  if(phTab==='msg'){ if(window.__dlg){ if(phOpen) window.__dlg.seen(); B.innerHTML=window.__dlg.html(); fix(); } return; } };
+/* botones propios (data-x): van antes que los del celular */
+const PCB=window.__PCB=window.__PCB||{};
+PCB.webp=v=>{ webPrint(+v); };
+PCB.webx=v=>{ const o=WEB.list.find(x=>x.id===+v); if(o&&o.state==='new') cancelWeb(o); };
+$('phone').addEventListener('click',e=>{ const b=e.target.closest('button[data-x]'); if(!b) return; e.stopPropagation(); audioInit(); const f=PCB[b.dataset.x]; if(f) f(b.dataset.v,b); phSig=''; if(phOpen) drawPhone(); },true);
+
+/* ---------- abrir y cerrar ---------- */
+const tp=togglePhone;
+togglePhone=function(v){ const pcWant=PCX.want; PCX.want=0; if(!pcWant&&!(v===true&&PCX.on)) PCX.on=0; tp(v);
+  if(!phOpen){ PCX.on=0; document.body.classList.remove('pcm'); $('phx').textContent='Bloquear'; return; }
+  document.body.classList.toggle('pcm',!!PCX.on); $('phx').textContent=PCX.on?'Apagar la pantalla':'Bloquear';
+  if(PCX.on){ if(!PCT.includes(phTab)) phTab=TUT.bought?'ped':'tie'; if(!TUT.bought) phTab='tie'; else if(PH.list.some(o=>o.state==='new'||o.state==='bid')) phTab='ped'; }
+  else phTab=window.__dlg&&window.__dlg.pending()?'msg':'mis';
+  phSig=''; drawPhone(); };
+function pcOpen(){ if(!started) return; PH.hint=1; if(phOpen&&PCX.on) return; PCX.on=1; PCX.want=1; if(phOpen){ document.body.classList.add('pcm'); $('phx').textContent='Apagar la pantalla'; if(!PCT.includes(phTab)) phTab=TUT.bought?'ped':'tie'; phSig=''; drawPhone(); } else togglePhone(true); sfx.pop(); }
+window.__pcOpen=pcOpen;
+window.__pcNear=()=>!ZONE&&nearPC();
+TYC.lab.pc=()=>'Usar la compu';
+/* si te alejás, la pantalla se apaga; si hay algo nuevo, la de la compu titila */
+setInterval(()=>{ if(PCX.on&&phOpen&&(ZONE||!nearPC())) togglePhone(false);
+  if(phOpen&&((PCX.on&&phTab==='web')||phTab==='msg')){ const sg=phTab+'|'+WEB.list.map(o=>o.id+o.state+Math.ceil(o.left)).join(',')+'|'+(window.__dlg?window.__dlg.sig():''); if(sg!==PCX.sig){ PCX.sig=sg; drawPhone(); } } },500);
+
+/* ---------- estilos: el celular hecho monitor ---------- */
+{ const st=document.createElement('style'); st.textContent=`
+#shopb{display:none!important}
+body.pcm #phone{left:50%;right:auto;top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(780px,calc(100% - 24px));height:min(580px,calc(100% - 40px));border-radius:16px;padding:14px 14px 34px;background:#22232e;box-shadow:0 0 0 3px #3a3a4a,0 0 0 9px #15101f,10px 10px 0 9px rgba(0,0,0,.45);animation:none}
+body.pcm #phone::after{content:'KOMPUTÅ';position:absolute;left:0;right:0;bottom:8px;text-align:center;font:700 11px var(--body);letter-spacing:3px;color:#8f90a6}
+body.pcm #phone .phs{border-radius:8px;background:#eef3ff}
+body.pcm #phone .phbar{background:#3a6ea5;color:#fff;padding:7px 14px}
+body.pcm #phone .phtabs{padding:8px 12px}
+body.pcm #phbody{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));align-content:start;gap:10px}
+body.pcm #phbody>.phe{grid-column:1/-1}
+body.pcm #acts{right:16px}
+@media (max-width:640px){ body.pcm #phone{height:calc(100% - 24px)} body.pcm #phbody{grid-template-columns:1fr} }
+`; document.head.appendChild(st); }
+}
