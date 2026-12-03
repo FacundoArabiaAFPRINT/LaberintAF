@@ -15,6 +15,13 @@ def rep(old, new, count=1):
 
 O = "(window.__copt||{})"
 # sensibilidad del mouse e invertir el eje vertical
+
+# trastos del principio que se pueden sacar (cajas de pizza y cajas de la mudanza)
+rep("  box([-.75,.03,.55],[.42,.045,.42],C.card,[0,.3,0]); box([-.76,.075,.56],[.42,.045,.42],C.card,[0,-.15,0]); box([-.74,.12,.54],[.42,.045,.42],C.card,[0,.6,0]);",
+    "  if(!(window.__TRQ&&window.__TRQ.pizza)){ box([-.75,.03,.55],[.42,.045,.42],C.card,[0,.3,0]); box([-.76,.075,.56],[.42,.045,.42],C.card,[0,-.15,0]); box([-.74,.12,.54],[.42,.045,.42],C.card,[0,.6,0]); }")
+rep("  box([2.26,.22,.12],[.6,.44,.5],C.card,[0,.2,0]); box([2.24,.6,.1],[.44,.32,.4],C.card,[0,-.25,0]);",
+    "  if(!(window.__TRQ&&window.__TRQ.cajas)){ box([2.26,.22,.12],[.6,.44,.5],C.card,[0,.2,0]); box([2.24,.6,.1],[.44,.32,.4],C.card,[0,-.25,0]); }")
+
 rep("cam.yaw-=dx*.0023; cam.pitch=clamp(cam.pitch-dy*.0023,-1.35,1.35);",
     "const MS=.0023*(" + O + ".sens||1), IY=" + O + ".inv?-1:1; cam.yaw-=dx*MS; cam.pitch=clamp(cam.pitch-dy*MS*IY,-1.35,1.35);")
 # campo de visión
@@ -57,7 +64,7 @@ for a, b, n in [('Marcalo como terminado en el celular', 'Marcalo como terminado
     ("toast('Pedido nuevo de '+o.nick);", "toast('Pedido nuevo de '+o.nick+': está en la compu');", 2)]:
     rep(a, b, n)
 
-parts = ''.join(open(P + f, encoding='utf-8').read() + '\n' for f in ['pc.js', 'casa.js', 'ambiente.js', 'dialogos.js', 'menu.js'] if os.path.exists(P + f))
+parts = ''.join(open(P + f, encoding='utf-8').read() + '\n' for f in ['pc.js', 'casa.js', 'grilla.js', 'ambiente.js', 'dialogos.js', 'menu.js'] if os.path.exists(P + f))
 rep("\nrequestAnimationFrame(frame);\n})();\n</script>", "\n" + parts + "requestAnimationFrame(frame);\n})();\n</script>")
 open(dst, 'w', encoding='utf-8').write(s)
 print('ok', n0, '->', len(s))

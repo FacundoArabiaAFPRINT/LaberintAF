@@ -43,6 +43,20 @@ Pedido de Facu (diciembre 2026): «añadí el 7 y el 8 [taller a tu gusto y soni
 - **Mensajes** (`tools/dialogos.js`, `TY.msg`, `window.__dlg`): 13 conversaciones (Mamá, Doña Chola, El Profe, Rubén, La Nelly, Tomi, Don Anselmo, Facu de AF PRINT), una por día como mucho, cada una con 2 respuestas por turno; lo que te contestan llega de a poco («escribiendo…»). Algunas respuestas suben un poco la reputación. No adelantan la trama de Marta. Usan el trato elegido (`[[nene/nena/nene]]`). Doña Chola suma chismes nuevos (`VGOS`).
 - Ganchos de prueba: `window.__casa`, `window.__dlgT`, `window.__amb`, `window.__pcx`.
 
+## Grilla de ubicación
+
+Pedido de Facu (diciembre 2026): «un motor de ubicación de elementos en la casa/taller y todos los entornos donde se puede interactuar: al seleccionar una impresora o mueble para colocar, el suelo se ve con un trazado ortogonal de cuadrícula que permite ubicar los elementos perfectamente dentro de esas grillas; una impresora ocupa 2×2 cuadros, la mesa donde se apoya 4×2, sobre esa mesa se forma la misma cuadrícula; los pedidos ocupan 1 de base; los muebles, la cama, las estanterías, todo». `tools/grilla.js` (`window.__grilla`).
+
+- **Cuadros de 30 cm** alineados a la casa (origen en la esquina `-X`, `-ZR`). Lo que ocupa cada cosa: lo que mide redondeado hacia arriba con 3 cm de tolerancia (`cellsOf`): impresora 2×2, mesa de trabajo 4×2, compu 4×2, estantería 4×2, cama de una plaza 4×7, sofá 6×3; girada, se invierte.
+- **En el piso**: mientras ubicás algo (envoltorio de `placeTick`), se dibuja la grilla de la habitación (`AREAS`) y la pieza se encastra en cuadros enteros dentro de ella. Lo ocupado por otros muebles se ve en violeta y las zonas fijas de la casa (`KEEP`, `BLOCK`) en gris; la huella propia en verde o en rojo. No se puede pisar un cuadro ocupado (además de `canPlace`). Las alfombras no ocupan.
+- **Sobre las mesas**: mueble nuevo «Mesa de trabajo APOYÅ» (`mesatrab`, $40, 4×2, `top` 0,76 m). Una impresora cerca de una mesa con `top` se apoya en la grilla de arriba (su marco gira con la mesa), con `rk`/`ry` como en el rack; entran dos. La mesa con impresoras no se mueve. Al cargar la partida vuelven a su altura (`TY.ury`).
+- **Pedidos**: con una pieza terminada en la mano, cerca de la estantería de terminadas se ven sus 15 casillas de 1 cuadro: gris ocupada, verde la que va a usar (`PSLOT`), celeste libre.
+- El rack sigue con sus dos pisos (no dibuja grilla).
+
+## Trastos del principio
+
+Facu (diciembre 2026), con captura: «estas cosas están desde el comienzo y no se las puede sacar, añadí opción de arreglar o quitar». Al final de `tools/casa.js` (`window.__trq`): frente a las **cajas de pizza** («Tirar las cajas de pizza») y a las **cajas de la mudanza** («Desarmar las cajas de la mudanza») E las saca, gratis y también durante el tutorial; quedan anotadas en `TY.trq` y no vuelven (`patch_menu.py` envuelve su geometría en `window.__TRQ`; se libera su `BLOCK`, así entran muebles ahí). El **balde** se va arreglando la gotera (reforma `gotera`, $25): ahora se ofrece estando cerca, sin tener que mirarlo de frente (después del tutorial). Prueba: `node tests/t-trastos.mjs`.
+
 ## Revisor del barrio (correcciones automáticas)
 
 Pedido de Facu (diciembre 2026): «un motor de correcciones automáticas de defectos lógicos en la creación de entornos (hay carteles ocultos por balcones y cosas así por todos lados)». `tools/revisor.js` va adentro del armado del barrio (`BARRIO`, antes de «piezas del barrio»; lo inyecta `patch_menu.py`).
@@ -65,6 +79,7 @@ Pedido de Facu (diciembre 2026): «un motor de correcciones automáticas de defe
 
 - `node tests/t-menu.mjs [archivo]`: el menú entero (25 comprobaciones, capturas en `.salidas/menu/`).
 - `node tests/t-casa.mjs [archivo]`: la compu, el celular, los mensajes, el inventario, los muebles nuevos, las goteras y el sonido (capturas en `.salidas/casa/`).
+- `node tests/t-grilla.mjs [archivo]`: la grilla (piso, mesa con dos impresoras, casillas de pedidos, guardar y volver; capturas en `.salidas/grilla/`).
 - `node tests/t-revisor.mjs [archivo]`: el revisor del barrio (capturas de antes y después en `.salidas/revisor/`).
 - `node tests/t-movimiento.mjs [archivo]` (por defecto `vista-desde-arriba.html`): W A S D en la casa y en la calle (velocidad, se frena al soltar, dirección según la pantalla). Maneja el bucle a mano en cuadros de 1/60 s: en el navegador de prueba (SwiftShader) el juego corre a ~2 fps y medir con tiempo real no sirve.
 - `tests/iso1.mjs`: la prueba de la vista que vino del otro chat (14 comprobaciones). Todavía usa rutas de aquel entorno (`/home/claude/...`, una partida guardada `taller.json` que no está acá): hay que adaptarla.
@@ -77,6 +92,6 @@ Pedido de Facu (diciembre 2026): «un motor de correcciones automáticas de defe
 
 ## Cómo trabajar
 
-1. Cambios del juego: `juego-v35-base.html`; del menú: `tools/menu.js` o `tools/patch_menu.py`; de la compu, la casa, el sonido y los mensajes: `tools/pc.js`, `casa.js`, `ambiente.js`, `dialogos.js`; de la vista desde arriba: `tools/iso.js` o `tools/patch_iso.py`. Después `npm run build`.
+1. Cambios del juego: `juego-v35-base.html`; del menú: `tools/menu.js` o `tools/patch_menu.py`; de la compu, la casa, la grilla, el sonido y los mensajes: `tools/pc.js`, `casa.js`, `grilla.js`, `ambiente.js`, `dialogos.js`; de la vista desde arriba: `tools/iso.js` o `tools/patch_iso.py`. Después `npm run build`.
 2. Probar y mirar capturas.
 3. Commit y push, PR a `main` y fusionarlo.
