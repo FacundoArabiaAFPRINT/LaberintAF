@@ -104,3 +104,28 @@ function radioNear(){ const r=radioF(); if(!r||ZONE||placing) return false; cons
     const r=radioF(); window.__radio=TY.radio&&r&&!ZONE?[r.x,r.z]:null; }; }
 window.__casa={_proj:(a,b,c)=>proj(a,b,c),_node:node,_hex:hex,_scene:scene,LK,lkN,lkTick,lkNear,radioNear,has,get TY(){return TY;},get WX(){return WX;},get placing(){return placing;},grab:grabFurn,cancel:()=>cancelPlace(),act:a=>TYC.houseDo(a),get money(){return money;},set money(v){money=v;},TUT,FURN,cam,get comfort(){return fx().comfort;},failK:()=>TYC.failK(),get REFO(){return REFO;},houseAct:()=>TYC.houseAct()};
 }
+
+/* ---------- trastos del principio: cajas de pizza, cajas de la mudanza y el balde ---------- */
+/* Pedido de Facu: «estas cosas están desde el comienzo y no se las puede sacar». Se sacan con E (gratis) y no vuelven;
+   el balde se va arreglando la gotera del techo, desde cerca y sin tener que mirarlo de frente. */
+{ const TRQ=window.__TRQ={pizza:0,cajas:0};
+  const TRS=[{id:'pizza',x:-.75,z:.55,r:.75,b:2,lab:'Tirar las cajas de pizza',msg:'Cajas de pizza al tacho. La de muzza de anteayer también, con dolor.'},
+             {id:'cajas',x:2.24,z:.11,r:.85,b:3,lab:'Desarmar las cajas de la mudanza',msg:'Cajas desarmadas y al reciclaje. Ya vivís acá, oficialmente.'}];
+  const BL0=BLOCK.map(b=>b.slice());
+  function trSync(){ const t=TY.trq||{}; let ch=0;
+    for(const r of TRS){ const v=t[r.id]?1:0; if(TRQ[r.id]===v) continue; TRQ[r.id]=v; ch=1; const b=BLOCK[r.b]; if(v){ b[0]=b[1]=b[2]=b[3]=99; } else BL0[r.b].forEach((x,i)=>b[i]=x); }
+    if(ch){ NAV.G={}; NAV.S={}; restatic(); } }
+  let TRN=null;
+  function trNear(){ if(!started||ZONE||placing||inTall()) return null; let best=null, bd=1e9;
+    for(const r of TRS){ if(TRQ[r.id]) continue; const dx=r.x-cam.p[0], dz=r.z-cam.p[2], d=Math.hypot(dx,dz); if(d>r.r+.45) continue;
+      const fw=(-dx*sin(cam.yaw)-dz*cos(cam.yaw))/Math.max(d,.01); if(d>.5&&fw<.25) continue; if(d<bd){ bd=d; best=r; } }
+    return best; }
+  /* el balde: cerca, la gotera se arregla aunque no lo estés mirando de frente */
+  const balde=()=>!ZONE&&!placing&&TUT.done&&!inTall()&&!REFO.gotera&&Math.hypot(cam.p[0]+1.05,cam.p[2]+.25)<.95;
+  const ha=TYC.houseAct; TYC.houseAct=function(){ TRN=trNear(); if(TRN&&!placing) return 'trq';
+    const a=ha.call(TYC); if(a!==undefined) return a; if(balde()){ FIXN='gotera'; return 'refix'; } return undefined; };
+  const hd=TYC.houseDo; TYC.houseDo=function(a){ if(a!=='trq') return hd.call(TYC,a); const r=TRN||trNear(); if(!r) return true;
+    (TY.trq||(TY.trq={}))[r.id]=1; trSync(); setComf(); sfx.place(); toast(r.msg,false,2600); TYC.save&&TYC.save(1); return true; };
+  TYC.lab.trq=()=>TRN?TRN.lab:'';
+  const ap=TYC.apply; TYC.apply=function(s){ ap.call(TYC,s); trSync(); };
+  window.__trq={TRS,trSync,trNear,get TRQ(){ return TRQ; }}; }

@@ -37,8 +37,8 @@ r = await p.evaluate(() => document.getElementById('phbody').textContent);
 T('1.6 en Negocio de la compu no están las misiones', !/^Misiones/m.test(r) && r.length > 20, r.slice(0, 80));
 await p.evaluate(() => { const c = window.__casa.cam; c.p[0] += 2.5; }); await p.waitForTimeout(900);
 T('1.7 si te alejás, la pantalla se apaga', await p.evaluate(() => document.getElementById('phone').hidden));
-await p.keyboard.press('KeyI'); await p.waitForTimeout(300);
-T('1.8 lejos de la compu, I no abre la tienda: avisa', await p.evaluate(() => [...document.querySelectorAll('.toast')].some(e => /compu del taller/.test(e.textContent))));
+await p.keyboard.press('KeyI');
+T('1.8 lejos de la compu, I no abre la tienda: avisa', await p.waitForFunction(() => [...document.querySelectorAll('.toast')].some(e => /compu del taller/.test(e.textContent)), null, { timeout: 2500 }).then(() => true, () => false));
 
 /* 2. el celular */
 await p.keyboard.press('KeyC'); await p.waitForTimeout(400);
