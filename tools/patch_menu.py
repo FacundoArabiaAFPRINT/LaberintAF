@@ -19,8 +19,8 @@ O = "(window.__copt||{})"
 # la casa mide 5,10 x 4,50 m por dentro: 17 x 15 cuadros de la grilla de 30 cm (las caras de afuera de las paredes no se movieron)
 rep('const X=2.6,ZR=2.2,H=2.7;',
     'const X=2.55,ZR=2.25,H=2.7;')
-rep('box([0,-.05,-ZR+.275+i*.55],[5.3,.1,.536]',
-    'box([0,-.05,-ZR+.28125+i*.5625],[5.3,.1,.548]')
+rep('for(let i=0;i<8;i++) box([0,-.05,-ZR+.275+i*.55],[5.3,.1,.536]',
+    'for(let i=0;i<15;i++) box([0,-.05,-ZR+.15+i*.3],[5.3,.1,.288]')
 rep('  box([0,.475,-ZR-.05],[5.4,.95,.1],C.wLo); box([0,1.825,-ZR-.05],[5.4,1.75,.1],C.wUp);',
     '  box([0,.475,-ZR-.025],[5.4,.95,.05],C.wLo); box([0,1.825,-ZR-.025],[5.4,1.75,.05],C.wUp);')
 rep('  box([2.2,.475,ZR+.05],[1.0,.95,.1],C.wLo); box([2.2,1.825,ZR+.05],[1.0,1.75,.1],C.wUp); box([-.95,.475,ZR+.05],[3.5,.95,.1],C.wLo); box([-.95,1.825,ZR+.05],[3.5,1.75,.1],C.wUp); box([1.25,2.38,ZR+.05],[.9,.64,.1],C.wUp);',
