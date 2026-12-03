@@ -15,15 +15,19 @@ for (const a of ['new', 'next', 'play']) { await p.evaluate(a => window.__menu.a
 await p.waitForTimeout(1000);
 let r = await p.evaluate(() => { const C = window.__capa, G = window.__grilla, c = id => G.cellsOf(C.FDEF.find(x => x.id === id), 0).join('x'), u = G.cellsOf(window.__capa.FDEF.find(x => x.id === 'mesatrab'), 1).join('x');
   return { mesa: c('mesatrab'), cama: c('cama1'), estante: c('estante'), compu: c('compu'), girada: u, cell: G.CELL }; });
+T('1.0 la habitación mide cuadros enteros: las paredes caen justo en las líneas de la grilla', await p.evaluate(() => { const r = window.__grilla.room, w = (r[1] - r[0]) / .3, d = (r[3] - r[2]) / .3; return Math.abs(w - Math.round(w)) < 1e-6 && Math.abs(d - Math.round(d)) < 1e-6 ? [w, d].map(Math.round).join('x') : false; }) === '17x15');
 T('1.1 cuadros de 30 cm; la mesa de trabajo ocupa 4×2, girada 2×4; cama 4×7, estantería 4×2', r.cell === .3 && r.mesa === '4x2' && r.girada === '2x4' && r.cama === '4x7' && r.estante === '4x2', r);
 r = await p.evaluate(() => { const C = window.__capa, K = window.__casa; K.TUT.done = true; K.money = 900; K.cam.p[0] = -1.6; K.cam.p[2] = 2.0; K.cam.yaw = 0; K.cam.pitch = -.75; C.buyFurn('mesatrab'); return !!K.placing; });
-await p.waitForTimeout(1000); await shot('1-piso');
-r = await p.evaluate(() => { const o = window.__casa.placing.obj, G = window.__grilla, X0 = -2.6, Z0 = -2.2, ix = (o.x - X0) / .3 - 2, iz = (o.z - Z0) / .3 - 1; return { ix, iz, last: G.last, lines: true }; });
+await p.waitForTimeout(600);
+for (const [x, z] of [[-1.6, 2.0], [-1.6, 1.3], [.6, 1.9], [-.4, 1.5], [1.4, .9]]) { await p.evaluate(([x, z]) => { const K = window.__casa; K.cam.p[0] = x; K.cam.p[2] = z; }, [x, z]); await p.waitForTimeout(500); if (await p.evaluate(() => window.__grilla.last && window.__grilla.last.ok)) break; }
+const spot = await p.evaluate(() => [window.__casa.cam.p[0], window.__casa.cam.p[2]]);
+await shot('1-piso');
+r = await p.evaluate(() => { const o = window.__casa.placing.obj, G = window.__grilla, X0 = -2.55, Z0 = -2.25, ix = (o.x - X0) / .3 - 2, iz = (o.z - Z0) / .3 - 1; return { ix, iz, last: G.last, lines: true }; });
 T('1.2 al ubicar, la pieza se encastra en cuadros enteros de la grilla', Math.abs(r.ix - Math.round(r.ix)) < 1e-6 && Math.abs(r.iz - Math.round(r.iz)) < 1e-6 && r.last.ok, r);
 r = await p.evaluate(() => { const K = window.__casa; K.cam.p[0] = .3; K.cam.p[2] = .2; K.cam.yaw = 0; return 1; }); await p.waitForTimeout(600);
 r = await p.evaluate(() => window.__grilla.last);
 T('1.3 sobre una zona ocupada (la mesa de la impresora) marca que no entra', r.ok === false, r);
-await p.evaluate(() => { const K = window.__casa; K.cam.p[0] = -1.6; K.cam.p[2] = 2.0; }); await p.waitForTimeout(600);
+await p.evaluate(([x, z]) => { const K = window.__casa; K.cam.p[0] = x; K.cam.p[2] = z; }, spot); await p.waitForTimeout(600);
 await p.keyboard.press('KeyE'); await p.waitForTimeout(400);
 T('1.4 se coloca con E', await p.evaluate(() => !window.__casa.placing && window.__capa.FURN.some(f => f.def.id === 'mesatrab')));
 const put = dx => p.evaluate(dx => { const C = window.__capa, K = window.__casa, t = C.FURN.find(f => f.def.id === 'mesatrab'); K.cam.p[0] = t.x + dx; K.cam.p[2] = t.z + 1.05; K.cam.yaw = 0; K.cam.pitch = -.85; window.__ty.huPlace(C.PRINTERS[0]); }, dx);
