@@ -57,6 +57,17 @@ Pedido de Facu (diciembre 2026): «un motor de ubicación de elementos en la cas
 
 Facu (diciembre 2026), con captura: «estas cosas están desde el comienzo y no se las puede sacar, añadí opción de arreglar o quitar». Al final de `tools/casa.js` (`window.__trq`): frente a las **cajas de pizza** («Tirar las cajas de pizza») y a las **cajas de la mudanza** («Desarmar las cajas de la mudanza») E las saca, gratis y también durante el tutorial; quedan anotadas en `TY.trq` y no vuelven (`patch_menu.py` envuelve su geometría en `window.__TRQ`; se libera su `BLOCK`, así entran muebles ahí). El **balde** se va arreglando la gotera (reforma `gotera`, $25): ahora se ofrece estando cerca, sin tener que mirarlo de frente (después del tutorial). Prueba: `node tests/t-trastos.mjs`.
 
+## La llegada (cinemática del principio)
+
+Pedido de Facu (diciembre 2026): «Marta no aparece, supuestamente está muerta. Hacé la cinemática toda en el motor real del juego: al entrar a la casa, debajo de una cantidad de mantas había una impresora, y esta chica viene buscando a Marta, pero en realidad ya no está, entonces se lo hace el jugador. Que todas las frases tengan subtítulo». `tools/intro.js` (`window.__intro`), inyectado después de `menu.js`.
+
+- En una partida nueva (sin impresora comprada) la cámara del juego recorre la calle, la puerta de calle (se abre con `HD.keep`), el pasillo y la pieza hasta la **montaña de mantas** sobre la mesa (`heapMk`, nodos de la escena). Usa `FREE` para que no corra `movePlayer` y se ve la calle desde adentro de la casa.
+- Ahí te devuelve el control: «Destapá lo que hay arriba de la mesa» y E «Sacar las mantas» (`mantas`, cerca de la mesa). Las mantas vuelan y aparece **la impresora de Marta** (se instala con `phAct('install')`, `TUT.bought`/`sent` en verdadero: ya no se compra ni hay repartidor) con su rollo.
+- **Mora** (del `ROSTER`) golpea la ventana buscando a Marta; Marta no aparece nunca. Al irse queda su maceta amarilla como primer pedido, ya aceptado (`mkPh(true)` con `sp` Mora, `o.intro`), y sigue el tutorial de siempre: imprimir, estantería, avisar en la compu y dársela por la ventana.
+- **Todas las frases tienen subtítulo** (`#cin .sb`: quién habla en color, lo que piensa el jugador en cursiva; `INS.log`). Lo que dice Mora cuando vuelve a buscar la maceta también (envoltorio de `say`, hasta 8 s después del tutorial).
+- Franjas de cine y sin HUD (`body.cin`). Mientras corre no llega ninguna tecla al juego; E, Espacio, Enter o un toque pasan el subtítulo; **Esc** o «Saltar» salta todo y deja el juego listo para el pedido de Mora. Va con el reloj de verdad (`performance.now`), así en una compu lenta no se hace lenta; `INS.k` la apura en las pruebas.
+- Bajo `navigator.webdriver` no arranca salvo con `localStorage` `capa_intro_force` = `1` (las demás pruebas siguen con el tutorial de comprar). Prueba: `node tests/t-intro.mjs` (capturas en `.salidas/intro/`).
+
 ## Revisor del barrio (correcciones automáticas)
 
 Pedido de Facu (diciembre 2026): «un motor de correcciones automáticas de defectos lógicos en la creación de entornos (hay carteles ocultos por balcones y cosas así por todos lados)». `tools/revisor.js` va adentro del armado del barrio (`BARRIO`, antes de «piezas del barrio»; lo inyecta `patch_menu.py`).
