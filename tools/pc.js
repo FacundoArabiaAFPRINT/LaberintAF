@@ -34,7 +34,7 @@ function webHTML(){ const busy=P.state!=='idle', L=WEB.list;
       '<button type="button" disabled>'+(st==='printing'?'Imprimiendo':st==='printed'?'Lista: embalala':'En tus manos: al correo')+'</button>';
     return '<div class="po'+(st==='new'?' nw':'')+'"><div class="poh"><span><span class="sw" style="background:'+o.col+'"></span>#'+o.id+' · '+nm+'</span><span>$'+o.price+'</span></div><p>Compra de '+o.nick+' · vence en '+left+' s</p><div class="bars"><i style="width:'+(o.left/o.max*100).toFixed(1)+'%"></i></div><div class="pob">'+btn+'</div></div>'; }).join(''); }
 const dp=drawPhone;
-drawPhone=function(){ const pc=!!PCX.on, show={ped:pc,tie:pc,neg:pc&&TUT.done,web:pc&&TUT.done,inv:pc&&TUT.done,mis:!pc,msg:!pc};
+drawPhone=function(){ const pc=!!PCX.on, show={ped:pc,tie:pc,neg:pc&&TUT.done,web:pc&&TUT.done&&CLK.day>=2,inv:pc&&TUT.done,mis:!pc,msg:!pc};
   if(!show[phTab]) phTab=pc?(TUT.bought?'ped':'tie'):'mis';
   const fix=()=>{ for(const k in T){ T[k].hidden=!show[k]; T[k].classList.toggle('on',phTab===k); }
     const nw=WEB.list.filter(o=>o.state==='new').length; T.web.innerHTML='Web'+(nw?'<i>'+nw+'</i>':'');

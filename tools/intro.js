@@ -31,7 +31,7 @@ body.cin>*:not(#gl):not(#cin){opacity:0!important;pointer-events:none!important;
   const e=document.createElement('div'); e.id='cin'; e.hidden=true; e.innerHTML='<i class="b b1"></i><i class="b b2"></i><div class="fd"></div><div class="sb" aria-live="polite"></div><div class="sk"><kbd>Esc</kbd>Saltar</div>'; document.body.appendChild(e); INS.el=e; }
 const QUIEN={vos:['Vos','#ffd23f'],mora:['Mora','#ff8c42']};
 /* un subtítulo: quién habla y qué dice. Lo que piensa el jugador va en cursiva */
-function subShow(who,txt){ const e=INS.el.querySelector('.sb'), q=QUIEN[who]||[who,'#fff'];
+function subShow(who,txt){ const e=INS.el.querySelector('.sb'), q=QUIEN[who]||[who,'#8fd3ff'];
   e.innerHTML='<span><b style="color:'+q[1]+'">'+q[0]+':</b>'+(who==='vos'&&txt.startsWith('(')?'<i>'+txt.slice(1,-1)+'</i>':txt)+'</span>'; e.classList.add('on'); INS.log.push(q[0]+': '+txt); }
 function subHide(){ INS.el.querySelector('.sb').classList.remove('on'); }
 const subDur=t=>Math.max(2.2,1+t.length*.052);
@@ -113,7 +113,7 @@ function* impresora(){
 function installMarta(){ heapGone(); if(TUT.installed) return; TUT.bought=true; TUT.sent=true; CARRY=null; phAct('install'); }
 function moraLlega(){ const c=spawn(MORA); c.greeted=true; c.patMax=c.patT=999; c.intro=1; c.root.p=[4.55,0,1.6]; c.path=[[4.55,0,QP[0][2]],QP[0].slice()]; c.state='walk'; return c; }
 function moraSeVa(){ const c=INS.mora; INS.mora=null; if(c&&CH.includes(c)) leave(c); }
-function pedidoMora(){ if(PH.list.some(o=>o.tut)) return; const o=mkPh(true); o.sp=MORA; o.nick=MORA.name; o.state='acc'; o.intro=1; PH.list.push(o); TYC.onAcc(o); phSig=''; }
+function pedidoMora(){ if(PH.list.some(o=>o.tut)) return; const o=mkPh(true); o.sp=MORA; o.nick=MORA.name; o.state='acc'; o.intro=1; o.note='Una maceta amarilla, para el patio de la abuela. Gracias por hacerlo vos. — Mora'; PH.list.push(o); TYC.onAcc(o); phSig=''; }
 
 /* ---------- correr y saltar ---------- */
 function run(g,stage){ INS.gen=g; INS.wait=null; INS.stage=stage; INS.on=1; INS.free0=FREE; FREE=true; INS.el.hidden=false; void INS.el.offsetWidth; INS.el.classList.add('in'); document.body.classList.add('cin');
@@ -143,7 +143,7 @@ const nearDesk=()=>!ZONE&&!placing&&Math.hypot(cam.p[0]-DESK[0],cam.p[2]-DESK[1]
   const ob=objective; objective=function(){ if(INS.on) return ''; if(INS.stage==='mantas') return 'Destapá lo que hay arriba de la mesa'; return ob(); }; }
 /* cuando Mora vuelve a buscar su maceta, también con subtítulo */
 { const sy=say; say=function(c,html,sec){ sy(c,html,sec); if(c&&c.sp&&c.sp.name===MORA.name&&!INS.on&&(!TUT.done||time<INS.subHasta)){ const t=String(html).replace(/<[^>]*>/g,'').trim(); if(t) moraSub(t,sec); } }; }
-let msT=0; function moraSub(t,sec){ const e=INS.el; e.hidden=false; subShow('mora',t); clearTimeout(msT); msT=setTimeout(()=>{ if(!INS.on){ subHide(); e.hidden=true; } },(sec||3)*1000); }
+let msT=0; function moraSub(t,sec,who){ const e=INS.el; e.hidden=false; subShow(who||'mora',t); clearTimeout(msT); msT=setTimeout(()=>{ if(!INS.on){ subHide(); e.hidden=true; } },(sec||3)*1000); }
 INS.subHasta=0;
 { const fd=finishTut; finishTut=function(){ fd(); INS.subHasta=time+8; setTimeout(()=>{ const c=CH.find(x=>x.sp&&x.sp.name===MORA.name); if(c) say(c,'¡Quedó hermosa! Marta estaría orgullosa. O celosa.',4); },900); }; }
 
@@ -156,5 +156,6 @@ INS.subHasta=0;
     else if(ev.cancelable&&ev.type!=='touchstart') ev.preventDefault(); };
   for(const t of ['keydown','keyup','pointerdown','mousedown','mouseup','mousemove','click','dblclick','touchstart','wheel','contextmenu']) window.addEventListener(t,hk,{capture:true,passive:false});
   INS.el.querySelector('.sk').style.pointerEvents='auto'; }
+INS.subtitle=(who,t,sec)=>{ if(!INS.on) moraSub(t,sec,/^mora$/i.test(who)?'mora':who); };
 Object.assign(INS,{run,skip,step,llegada,impresora,heapMk,nearDesk,DESK,MORA,get TUT(){ return TUT; }});
 }

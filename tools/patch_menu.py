@@ -46,6 +46,20 @@ rep('  box([X+.03,1.03,3.46],[.16,2.06,.08],C.rail); box([X+.03,1.03,4.54],[.16,
 rep('box([bx,1.47,-2.12],[.05,.16,.14],C.dark);box([bx,1.995,-2.12],[.05,.16,.14],C.dark);',
     'box([bx,1.47,-2.155],[.05,.16,.19],C.dark);box([bx,1.995,-2.155],[.05,.16,.19],C.dark);')
 
+# la mesa de la impresora y la estantería pasan a ser muebles (tools/rigs.js): con window.__RIGS la pieza no las dibuja fijas
+rep("  box([0,.78,-1.6],[1.75,.07,.82],C.wood,[0,0,.012]);", "  if(!window.__RIGS){ box([0,.78,-1.6],[1.75,.07,.82],C.wood,[0,0,.012]);")
+rep("  box([0,.3,-1.95],[1.5,.05,.05],C.woodD,[0,0,.01]);", "  box([0,.3,-1.95],[1.5,.05,.05],C.woodD,[0,0,.01]); }")
+rep("  cyl([-.62,.865,-1.42],[.1,.11,.1],C.cream);", "  if(!window.__RIGS){ cyl([-.62,.865,-1.42],[.1,.11,.1],C.cream);")
+rep("cyl([.62,.875,-1.75],[.045,.13,.045],hex('#b388eb')); cyl([.62,.95,-1.75],[.05,.025,.05],C.cream);", "cyl([.62,.875,-1.75],[.045,.13,.045],hex('#b388eb')); cyl([.62,.95,-1.75],[.05,.025,.05],C.cream); }")
+rep("for(let i=0;i<14;i++){const a=rnd()*TAU,b=rnd()*PI,r=.045;cyl(", "for(let i=0;i<14;i++){const a=rnd()*TAU,b=rnd()*PI,r=.045;(window.__RIGS?()=>{}:cyl)(")
+rep("  box([1.7925,1.56,-2.06],[1.335,.045,.27],C.woodD,[0,0,-.015]);", "  if(!window.__RIGS){ box([1.7925,1.56,-2.06],[1.335,.045,.27],C.woodD,[0,0,-.015]);")
+rep("box([1.73,.9,-1.866],[1.21,.1,.014],C.cream);", "box([1.73,.9,-1.866],[1.21,.1,.014],C.cream); }")
+rep("const nearPS=()=>Math.hypot(cam.p[0]-1.73,cam.p[2]+2.03)<1.5;", "const nearPS=()=>{ const q=window.RIGW?RIGW('est',1.73,0,-2.03):[1.73,0,-2.03]; return Math.hypot(cam.p[0]-q[0],cam.p[2]-q[2])<1.5; };")
+rep("cpz?proj(1.73,1.12,-2.03):proj(AIM.p[0],AIM.p[1]+.17,AIM.p[2])", "cpz?proj(...RIGW('est',1.73,1.12,-2.03)):proj(...RIGW('est',AIM.p[0],AIM.p[1]+.17,AIM.p[2]))")
+rep("Math.atan2(-.05-c.root.p[0],-1.62-c.root.p[2])", "(q=>Math.atan2(q[0]-c.root.p[0],q[2]-c.root.p[2]))(RIGW('mesa',-.05,0,-1.62))")
+rep("{ tx=-.05;ty=1.15;tz=-1.62; }", "{ [tx,ty,tz]=RIGW('mesa',-.05,1.15,-1.62); }")
+rep("{x:1.6,z:-1.5,fx:1.6,fz:-2.03,", "{...RIGK(1.6,-1.5,1.6,-2.03),", 2)
+
 # trastos del principio que se pueden sacar (cajas de pizza y cajas de la mudanza)
 rep("  box([-.75,.03,.55],[.42,.045,.42],C.card,[0,.3,0]); box([-.76,.075,.56],[.42,.045,.42],C.card,[0,-.15,0]); box([-.74,.12,.54],[.42,.045,.42],C.card,[0,.6,0]);",
     "  if(!(window.__TRQ&&window.__TRQ.pizza)){ box([-.75,.03,.55],[.42,.045,.42],C.card,[0,.3,0]); box([-.76,.075,.56],[.42,.045,.42],C.card,[0,-.15,0]); box([-.74,.12,.54],[.42,.045,.42],C.card,[0,.6,0]); }")
@@ -94,7 +108,7 @@ for a, b, n in [('Marcalo como terminado en el celular', 'Marcalo como terminado
     ("toast('Pedido nuevo de '+o.nick);", "toast('Pedido nuevo de '+o.nick+': está en la compu');", 2)]:
     rep(a, b, n)
 
-parts = ''.join(open(P + f, encoding='utf-8').read() + '\n' for f in ['pc.js', 'casa.js', 'grilla.js', 'ambiente.js', 'dialogos.js', 'menu.js', 'intro.js'] if os.path.exists(P + f))
+parts = ''.join(open(P + f, encoding='utf-8').read() + '\n' for f in ['rigs.js', 'pc.js', 'casa.js', 'grilla.js', 'ambiente.js', 'dialogos.js', 'menu.js', 'intro.js', 'primerdia.js', 'armas.js'] if os.path.exists(P + f))
 rep("\nrequestAnimationFrame(frame);\n})();\n</script>", "\n" + parts + "requestAnimationFrame(frame);\n})();\n</script>")
 open(dst, 'w', encoding='utf-8').write(s)
 print('ok', n0, '->', len(s))

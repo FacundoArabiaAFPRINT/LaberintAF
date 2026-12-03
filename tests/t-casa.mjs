@@ -28,7 +28,7 @@ r = await tabs(); await shot('1-compu-tutorial');
 T('1.3 en el tutorial la compu tiene Pedidos y Tienda, con forma de monitor', r.join() === 'Pedidos,Tienda' && await p.evaluate(() => document.body.classList.contains('pcm')), r);
 await p.click('#phbody button[data-buy]'); await p.waitForTimeout(1200);
 T('1.4 la impresora se compra desde la compu', await p.evaluate(() => window.__menu.TUT.bought));
-await p.evaluate(() => { window.__menu.TUT.done = true; window.__menu.TUT.installed = true; });
+await p.evaluate(() => { window.__menu.TUT.done = true; window.__menu.TUT.installed = true; window.__ty.CLK.day = 2; });
 await toPC(); await p.evaluate(() => window.__pcOpen()); await p.waitForTimeout(400);
 r = await tabs(); await p.click('#ptWeb'); await p.waitForTimeout(250); await shot('1-compu');
 T('1.5 después del tutorial: Pedidos, Tienda, Negocio, Web e Inventario', ['Pedidos', 'Tienda', 'Negocio', 'Web', 'Inventario'].every(x => r.includes(x)), r);
