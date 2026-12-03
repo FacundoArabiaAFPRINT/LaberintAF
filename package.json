@@ -1,11 +1,11 @@
 {
-  "name": "laberint-af",
+  "name": "capa-a-capa",
   "private": true,
   "type": "module",
-  "description": "Laberint AF: roguelite de terror en vista superior, en un solo archivo HTML.",
+  "description": "Capa a Capa: juego de un taller de impresión 3D en un barrio, en un solo archivo HTML.",
   "scripts": {
-    "test": "node tests/t-jefes.mjs && node tests/t-social.mjs && node tests/t-movil.mjs && node tests/t-sigilo.mjs && node tests/t-gore.mjs && node tests/t-inv.mjs && node tests/t-partida.mjs 120",
-    "exportar": "node tools/exportar-datos.mjs"
+    "build": "python3 tools/patch_iso.py juego-v35-base.html index.html",
+    "test": "node tests/t-movimiento.mjs"
   },
   "devDependencies": {
     "playwright": "1.56.0"
