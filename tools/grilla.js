@@ -6,7 +6,7 @@
 {
 const CELL=.3, GX0=-X, GZ0=-ZR;
 const GRI={CELL,on:1,hint:0,last:null};
-window.__grilla=GRI;
+window.__grilla=GRI; GRI.room=[-X,X,-ZR,ZR];
 /* cuántos cuadros ocupa: lo que mide redondeado hacia arriba (con 3 cm de tolerancia, así 62 cm son 2 cuadros) */
 const nC=v=>Math.max(1,Math.ceil(v/CELL-.12));
 function cellsOf(d,rot){ const a=nC(d.w), b=nC(d.d); return rot%2?[b,a]:[a,b]; }
