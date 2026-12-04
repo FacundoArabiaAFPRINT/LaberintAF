@@ -30,10 +30,10 @@ r=await pg.evaluate(()=>{ const c={root:{p:[window.__capa.cam.p[0]+3,0,window.__
 T('2.3 el machete pega de cerca (daño 2) y de lejos no', r.lejos===5&&r.cerca===3, r);
 await pg.keyboard.press('KeyX'); await pg.waitForTimeout(400);
 /* la Glock en la ciudad */
-r=await pg.evaluate(()=>{ const b=window.__armas.BUS(); return b; });
-T('3.1 la Glock está en la ciudad, al lado de la parada', !!r, r);
+r=await pg.evaluate(()=>{ const g=window.__ty.GUNS.find(g=>g.id==='glock'); return {how:g.how,suelta:!!window.__ty.TY.arm.gp}; });
+T('3.1 la Glock no está tirada: la tiene El Pintor (historia de tres misiones)', /Pintor/.test(r.how)&&!r.suelta, r);
 await pg.evaluate(()=>{ window.__ty.TY.st=window.__ty.TY.st||{}; });
-await pg.evaluate(()=>{ const A=window.__armas; window.__ph.phAct('arm_glock'); });
+await pg.evaluate(()=>{ window.__ty.TY.arm.gp=[0,0]; window.__ph.phAct('arm_glock'); });
 r=await pg.evaluate(()=>({g:window.__ty.TY.gun,own:window.__armas.own('glock')}));
 T('3.2 al agarrarla es tuya y queda en la mano', r.g==='glock'&&r.own, r);
 await pg.keyboard.press('KeyX'); await pg.waitForTimeout(700); await pg.screenshot({path:dir+'/2-glock.png'});
@@ -53,14 +53,14 @@ await cam(0,1.2,0,-.05); await pg.keyboard.press('KeyX'); await pg.waitForTimeou
 /* automática: dejando apretado tira varias veces */
 r=await pg.evaluate(()=>{ const H=window.__armas.HOLD; let n=0; const sb=window.__armas; H.k=1; const GU=window.__ty; let last=0;
   for(let i=0;i<40;i++){ window.__ty.step(1,.05); } H.k=0; return true; });
-await pg.keyboard.down('KeyE'); await pg.waitForTimeout(900); await pg.screenshot({path:dir+'/3b-ak47-rafaga.png'}); await pg.keyboard.up('KeyE');
+await pg.evaluate(()=>{ window.__armas.HOLD.m=1; }); await pg.waitForTimeout(900); await pg.screenshot({path:dir+'/3b-ak47-rafaga.png'}); await pg.evaluate(()=>{ window.__armas.HOLD.m=0; });
 /* la minigun en el taller de Marta */
 r=await pg.evaluate(()=>{ window.__AMPL=window.__AMPL||1; window.__ph.phAct('arm_lona'); window.__ph.phAct('arm_mini'); return {g:window.__ty.TY.gun}; });
 T('5.1 la minigun se saca del cajón del taller de Marta', r.g==='minigun', r);
 await pg.waitForTimeout(400); await pg.screenshot({path:dir+'/4-minigun.png'});
 r=await pg.evaluate(()=>{ const H=window.__armas.HOLD, G=window.__armas.G2; H.k=1; window.__ty.step(4,.05); const a=G.spin; window.__ty.step(20,.05); const b=G.spin; H.k=0; return {a,b}; });
 T('5.2 la minigun tarda en arrancar a girar', r.a<.5&&r.b>=1, r);
-await pg.keyboard.down('KeyE'); await pg.waitForTimeout(1500); await pg.screenshot({path:dir+'/4b-minigun-tirando.png'}); await pg.keyboard.up('KeyE');
+await pg.evaluate(()=>{ window.__armas.HOLD.m=1; }); await pg.waitForTimeout(1500); await pg.screenshot({path:dir+'/4b-minigun-tirando.png'}); await pg.evaluate(()=>{ window.__armas.HOLD.m=0; });
 /* Z cambia de arma */
 r=await pg.evaluate(()=>{ const L=[]; for(let i=0;i<6;i++){ window.__armas.cycle(); L.push(window.__ty.TY.gun); } return L; });
 T('6.1 Z recorre las armas que tenés', new Set(r).size>=5, r);
