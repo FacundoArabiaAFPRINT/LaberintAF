@@ -13,11 +13,11 @@ function unlock(){ const I=window.__intro;
   money=Math.max(money,9999); bump&&bump();
   for(const g of GUNS) (TY.guns||(TY.guns={}))[g.id]=1;
   const A=TY.arm||(TY.arm={}); Object.assign(A,{glock:1,plano:1,lona:1,mini:1});
-  const pk=ST().pk; Object.assign(pk,{rin:1,tuercas:1,chaleco:1,collar:1,escudo:1,mate:1,map:1,correo:1,recic:1}); TY.mira=1; TY.permiso=1; ST().rosa=1;
+  const pk=ST().pk; Object.assign(pk,{rin:1,tuercas:1,chaleco:1,collar:1,escudo:1,mate:1,map:1,correo:1,recic:1}); TY.mira=1; TY.permiso=1; TY.arms={casco:1,antibalas:1,rodilleras:1,botines:1,tapa:1}; ST().rosa=1;
   for(const c of FILA) STOCK[c]=Math.max(STOCK[c]||0,5);
   if(CLK.day<2){ CLK.day=2; TY.rumor=3; TY.rumorD=1; }
   if(!TY.gun) TY.gun='machete'; gunLook(); labels();
-  done=true; toast('Versión de prueba: todo desbloqueado. Tab abre la mochila, Z cambia de arma, X saca el arma.',false,6500); }
+  done=true; toast('Versión de prueba: todo desbloqueado. Tab abre el inventario, 1-9 eligen el arma de la barra, X la saca.',false,6500); }
 const iv=setInterval(()=>{ if(!started) { done=false; return; } if(!done) unlock(); },400);
 window.__prueba={unlock};
 }
