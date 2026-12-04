@@ -4,7 +4,9 @@
    - Tab abre la ventana: el personaje en el medio con lo puesto; a la izquierda casco, pecho, piernas y pies; a la derecha el arma
      y la otra mano (escudo). Se toca una casilla y abajo aparecen las piezas desbloqueadas para ese lugar (y «Nada», para sacarla);
      se toca una y queda puesta. El arma se elige igual, entre las desbloqueadas.
-   - Cada armadura baja el daño que te hacen (se multiplica, `vitHurt`); el escudo para golpes con el arma afuera.
+   - Cada armadura protege un porcentaje y se suman, con tope: nunca te sacan menos de la mitad del daño (con el escudo levantado,
+     del cuarto). El escudo cuenta con el arma afuera. Se gastan: cada golpe que parás le saca un punto a una pieza; rota, no
+     protege, y se repara con filamento en el Banco de armas (en el taller), donde también se imprimen refuerzos (`vitHurt`).
    - Armaduras nuevas en la armería: casco de moto, chaleco antibalas, rodilleras, botines y la tapa de tacho. El chaleco casero y el
      escudo impreso (misión del galpón, que sigue abriendo el galpón) protegen solo si están puestos. Lo nuevo se pone solo la primera
      vez si su lugar está libre. Los datos van en `TY.mc.e` (`TY.inv` es del juego: las piezas impresas). */
@@ -12,27 +14,49 @@
 const MO=window.__mochila={on:false};
 const AR=()=>window.__armas;
 /* ---------- las piezas ---------- */
-const ARM={casco:{slot:'head',n:'Casco de moto',d:'Rojo, con visera. Huele a nafta.',k:.85,p:90},
-  chaleco:{slot:'chest',n:'Chaleco casero',d:'Guías telefónicas y cinta.',k:.75},
-  antibalas:{slot:'chest',n:'Chaleco antibalas',d:'De verdad. No preguntes de dónde salió.',k:.6,p:260},
-  rodilleras:{slot:'legs',n:'Rodilleras de skate',d:'Con stickers de una banda que ya no existe.',k:.9,p:50},
-  botines:{slot:'feet',n:'Botines con punta de acero',d:'Para pisar fuerte.',k:.92,p:70},
-  tapa:{slot:'shield',n:'Tapa de tacho',d:'Escudo de barrio: para un golpe de cada tanto.',k:.85,p:40},
-  escudo:{slot:'shield',n:'Escudo impreso',d:'El del Pasante. Abre el galpón de AF PRINT.',k:.7}};
+const ARM={casco:{slot:'head',n:'Casco de moto',d:'Rojo, con visera. Huele a nafta.',r:.15,dur:14,p:90},
+  chaleco:{slot:'chest',n:'Chaleco casero',d:'Guías telefónicas y cinta.',r:.25,dur:10},
+  antibalas:{slot:'chest',n:'Chaleco antibalas',d:'De verdad. No preguntes de dónde salió.',r:.4,dur:22,p:260},
+  rodilleras:{slot:'legs',n:'Rodilleras de skate',d:'Con stickers de una banda que ya no existe.',r:.1,dur:10,p:50},
+  botines:{slot:'feet',n:'Botines con punta de acero',d:'Para pisar fuerte.',r:.08,dur:12,p:70},
+  tapa:{slot:'shield',n:'Tapa de tacho',d:'Escudo de barrio: para un golpe de cada tanto.',r:.15,dur:8,p:40},
+  escudo:{slot:'shield',n:'Escudo impreso',d:'El del Pasante. Abre el galpón de AF PRINT.',r:.3,dur:18}};
+for(const id in ARM) ARM[id].k=1-ARM[id].r;
+const CAP=.5, CAPUP=.75;
 const SLOTS=[['head','Casco'],['chest','Pecho'],['legs','Piernas'],['feet','Pies']];
 const armOwn=id=>id==='chaleco'?!!ST().pk.chaleco:id==='escudo'?!!ST().pk.escudo:!!(TY.arms&&TY.arms[id]);
 const gunOwn=g=>AR()?AR().own(g.id):(g.id==='trabuco'||!!(TY.guns&&TY.guns[g.id]));
 const key=id=>id&&id.slice(2);
-function I(){ const s=TY.mc||(TY.mc={}); if(!s.e) s.e={head:null,chest:null,legs:null,feet:null,shield:null}; if(!s.seen) s.seen={}; delete s.s; delete s.sel; return s; }
+function I(){ const s=TY.mc||(TY.mc={}); if(!s.e) s.e={head:null,chest:null,legs:null,feet:null,shield:null}; if(!s.seen) s.seen={}; if(!s.d) s.d={}; if(!s.rf) s.rf={}; delete s.s; delete s.sel; return s; }
 /* lo puesto tiene que estar desbloqueado; lo nuevo se pone solo la primera vez si su lugar está libre */
 function sync(){ const S=I(); for(const k in S.e) if(S.e[k]&&!armOwn(key(S.e[k]))) S.e[k]=null;
   for(const id in ARM){ if(!armOwn(id)||S.seen[id]) continue; S.seen[id]=1; const sl=ARM[id].slot; if(!S.e[sl]) S.e[sl]='a:'+id; } }
 /* ---------- daño: armaduras y escudo ---------- */
 const shield=()=>{ const id=I().e.shield; return id?key(id):null; };
-function armK(){ let k=1; for(const [sl] of SLOTS){ const id=I().e[sl]; if(id) k*=ARM[key(id)].k; } return k; }
-{ const vh=vitHurt; vitHurt=function(n,by){ const pk=ST().pk, c0=pk.chaleco, e0=pk.escudo, sh=shield(); let k=armK();
-    pk.chaleco=0; pk.escudo=sh==='escudo'?e0:0; if(sh==='tapa'&&GUN.on){ k*=ARM.tapa.k; TR.tapJ=1; tone(300,.1,'square',.07,.6); tone(1400,.05,'triangle',.04,.6); }
-    try{ return vh(n*k,by); } finally{ pk.chaleco=c0; pk.escudo=e0; } }; }
+/* desgaste: `TY.mc.d[id]` = golpes que le quedan; los refuerzos (`TY.mc.rf[id]`) suman la mitad de aguante y 5 puntos de protección */
+const rf=id=>!!(I().rf&&I().rf[id]);
+const dmax=id=>Math.round(ARM[id].dur*(rf(id)?1.5:1));
+function durOf(id){ const D=I().d; if(D[id]==null) D[id]=dmax(id); return D[id]; }
+const rOf=id=>durOf(id)>0?ARM[id].r+(rf(id)?.05:0):0;
+const raised=()=>!!(window.__combate&&window.__combate.raised());
+function prot(gun,up){ let p=0; for(const [sl] of SLOTS){ const id=key(I().e[sl]); if(id) p+=rOf(id); } const sh=shield(); if(sh&&gun) p+=rOf(sh)*(up?2:1); return Math.min(up&&sh?CAPUP:CAP,p); }
+function armK(){ return 1-prot(false,false); }
+function wear(gun,up){ const sh=shield(), L=[]; for(const [sl] of SLOTS){ const id=key(I().e[sl]); if(id&&durOf(id)>0) L.push(id); }
+  let id=null; if(sh&&gun&&durOf(sh)>0&&(up||Math.random()<.45)) id=sh; else if(L.length){ let t=0; for(const x of L) t+=ARM[x].r; let q=Math.random()*t; id=L.find(x=>(q-=ARM[x].r)<=0)||L[0]; }
+  if(!id) return; I().d[id]=durOf(id)-1;
+  if(id===sh){ if(sh==='tapa') TR.tapJ=1; else TR.escJ=1; tone(300,.1,'square',.07,.6); tone(1400,.05,'triangle',.04,.6); }
+  if(I().d[id]<=0){ tone(160,.25,'sawtooth',.07,.4); toast(ARM[id].n+': se rompió. Ya no protege. Se repara con filamento en el Banco de armas (Tab, en el taller).',true,4800); } }
+{ const vh=vitHurt; vitHurt=function(n,by){ const pk=ST().pk, c0=pk.chaleco, e0=pk.escudo, up=raised(), k=1-prot(GUN.on,up);
+    if(!(VIT.dn>0||dayOpen)&&k<1) wear(GUN.on,up);
+    pk.chaleco=0; pk.escudo=0; try{ return vh(n*k,by); } finally{ pk.chaleco=c0; pk.escudo=e0; } }; }
+const pct=v=>Math.round(v*100)+' %';
+function rotas(){ const L=[]; for(const id in ARM) if(armOwn(id)&&durOf(id)<=0) L.push(ARM[id].n); return L; }
+/* lo que va en el Banco de armas: reparar y reforzar */
+function bancoItems(home){ const CB=window.__combate, L=[]; if(!CB) return L; const f=CB.fil;
+  for(const id in ARM){ if(!armOwn(id)) continue; const a=ARM[id], d=durOf(id), m=dmax(id);
+    if(d<m){ const c=Math.max(1,Math.ceil((m-d)/m*4)); L.push({n:'Reparar · '+a.n,d:(d<=0?'Rota.':'Le quedan '+d+' de '+m+' golpes.')+' Gasta '+c+' de filamento (tenés '+f()+').',p:0,btn:'Reparar',ok:()=>home&&f()>=c,run:()=>{ CB.useFil(c); I().d[id]=dmax(id); sfx.place&&sfx.place(); }}); }
+    L.push({n:'Refuerzo impreso · '+a.n,d:'Placas impresas: +5 puntos de protección y aguanta la mitad más. Gasta 5 de filamento (tenés '+f()+').',p:45,done:rf(id),dn:'Reforzado',btn:'Imprimir',ok:()=>home&&f()>=5,run:()=>{ CB.useFil(5); (I().rf||(I().rf={}))[id]=1; I().d[id]=dmax(id); toast(a.n+' reforzado',false,2400); }}); }
+  return L; }
 /* la tapa de tacho en la otra mano (el escudo impreso ya tenía su modelo: se ve solo si está puesto) */
 const tapaG=node(WP,{p:[-.34,-.9,-.68],r:[.05,.42,.06],s:[.72,.72,.72],vis:false});
 { const M=hex('#9aa0a8'), D=hex('#6b7078'); node(tapaG,{g:'cyl',s:[.42,.03,.42],r:[PI/2,0,0],c:M,fp:1}); for(const r of [.32,.22,.12]) node(tapaG,{g:'cyl',p:[0,0,-.018],s:[r,.012,r],r:[PI/2,0,0],c:r===.22?M:D,fp:1,ol:0});
@@ -42,8 +66,8 @@ const tapaG=node(WP,{p:[-.34,-.9,-.68],r:[.05,.42,.06],s:[.72,.72,.72],vis:false
     const k=GUN.k; tapaG.vis=sh==='tapa'&&k>.02; if(tapaG.vis){ TR.tapJ=Math.max(0,(TR.tapJ||0)-dt*5); const j=TR.tapJ; tapaG.p[0]=-.4-sin(cam.ph)*.012*cam.bob; tapaG.p[1]=-.3-(1-easeOutBack(clamp(k,0,1)))*.6+Math.abs(cos(cam.ph))*.012*cam.bob; tapaG.p[2]=-.68+j*.07; tapaG.r[0]=.05-j*.22; } }; }
 /* la armería vende las armaduras */
 { const it=PANELS.armas.items; PANELS.armas.items=function(){ const L=it.call(PANELS.armas).filter(x=>x.n!=='Chaleco casero');
-    for(const id of ['casco','antibalas','rodilleras','botines','tapa']){ const a=ARM[id]; L.push({n:a.n,d:a.d+' Daño que recibís × '+String(a.k).replace('.',',')+(a.slot==='shield'?' (con el arma afuera)':'')+'.',p:armOwn(id)?0:a.p,done:armOwn(id),dn:'En el inventario',run:()=>{ (TY.arms||(TY.arms={}))[id]=1; sync(); toast(a.n+': ya está en tu inventario (Tab)',false,3000); }}); }
-    if(!ST().pk.chaleco) L.push({n:'Chaleco casero',d:'Guías telefónicas y cinta. Daño que recibís × 0,75.',p:120,run:()=>{ ST().pk.chaleco=1; sync(); }}); return L; }; }
+    for(const id of ['casco','antibalas','rodilleras','botines','tapa']){ const a=ARM[id]; L.push({n:a.n,d:a.d+' Protege '+pct(a.r)+(a.slot==='shield'?' con el arma afuera (el doble levantado)':'')+'. Aguanta '+a.dur+' golpes.',p:armOwn(id)?0:a.p,done:armOwn(id),dn:'En el inventario',run:()=>{ (TY.arms||(TY.arms={}))[id]=1; sync(); toast(a.n+': ya está en tu inventario (Tab)',false,3000); }}); }
+    if(!ST().pk.chaleco) L.push({n:'Chaleco casero',d:'Guías telefónicas y cinta. Protege 25 %. Aguanta 10 golpes.',p:120,run:()=>{ ST().pk.chaleco=1; sync(); }}); return L; }; }
 /* ---------- dibujos (pixel art de 16 × 16) ---------- */
 function px(rows,pal){ let r=''; rows.forEach((row,y)=>{ for(let x=0;x<row.length;x++){ const c=pal[row[x]]; if(c) r+='<rect x="'+x+'" y="'+y+'" width="1.02" height="1.02" fill="'+c+'"/>'; } }); return '<svg viewBox="0 0 16 16" shape-rendering="crispEdges">'+r+'</svg>'; }
 const K='#15101f';
@@ -111,7 +135,18 @@ const st=document.createElement('style'); st.textContent=`
 #mochila .op .ic svg{width:86%;height:86%}
 #mochila .op b{display:block;font-size:13px;text-shadow:1px 1px 0 #3f3f3f}
 #mochila .op span{display:block;font-size:11px;font-weight:600;color:#f0f0f0;text-shadow:1px 1px 0 #3f3f3f}
-#mochila .vac{font-size:12px;color:#555}`;
+#mochila .vac{font-size:12px;color:#555}
+#mochila .sl{position:relative}
+#mochila .du{position:absolute;left:6px;right:6px;bottom:5px;height:5px;background:#3a3a3a;display:block}
+#mochila .du i{display:block;height:100%;background:#5fd35f}
+#mochila .du.lo i{background:#ffb347}
+#mochila .du.x i{background:#ff4d6d}
+#mochila .sl.broke svg{filter:grayscale(1) brightness(.7)}
+#mochila .rot{color:#b3202a;font-weight:800}
+#mochila .bk{margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#mochila .bk span{font-size:12px;color:#3a3a3a}
+#mochila .bb{background:#6f8f6f;color:#fff;border:2px solid;border-color:#fff #373737 #373737 #fff;padding:6px 12px;font:700 13px inherit;cursor:pointer;text-shadow:1px 1px 0 #3f3f3f}
+#mochila .bb:disabled{background:#8b8b8b;cursor:default;opacity:.7}`;
 document.head.appendChild(st);
 const el=document.createElement('div'); el.id='mochila'; el.hidden=true; document.body.appendChild(el);
 let pickS=null;
@@ -119,23 +154,25 @@ const SLN={head:'Casco',chest:'Pecho',legs:'Piernas',feet:'Pies',shield:'Otra ma
 const fmt=v=>String(Math.round(v*100)/100).replace('.',',');
 function gunLine(g){ const r=1/(1.5*g.cool); return 'Daño '+fmt(g.dmg)+' · '+(r<10?r.toFixed(1).replace('.',','):Math.round(r))+(g.melee?' golpes':' tiros')+'/s'+(g.melee?' · cuerpo a cuerpo':g.auto?' · automática':''); }
 function slot(s){ const E=I().e, id=s==='weapon'?'w:'+TY.gun:E[s], gh=s==='weapon'?'':GHOST[s];
-  return '<div><div class="sl'+(pickS===s?' act':'')+'" data-s="'+s+'">'+(id?icon(id):'<div class="gh">'+gh+'</div>')+'</div><div class="lab">'+SLN[s]+'</div></div>'; }
+  let bar=''; if(id&&id[0]==='a'){ const k=key(id), d=durOf(k), m=dmax(k); bar='<i class="du'+(d<=0?' x':d/m<.34?' lo':'')+'"><i style="width:'+Math.round(clamp(d/m,0,1)*100)+'%"></i></i>'; }
+  return '<div><div class="sl'+(pickS===s?' act':'')+(id&&id[0]==='a'&&durOf(key(id))<=0?' broke':'')+'" data-s="'+s+'">'+(id?icon(id):'<div class="gh">'+gh+'</div>')+bar+'</div><div class="lab">'+SLN[s]+'</div></div>'; }
 function picker(){ if(!pickS) return '<div class="pick"><p class="vac">Tocá una casilla (la pechera, el casco, el arma…) para elegir entre lo que tenés desbloqueado.</p></div>';
   const E=I().e; let ops=[];
   if(pickS==='weapon') ops=GUNS.filter(gunOwn).map(g=>({v:'w:'+g.id,n:g.t||g.n,d:gunLine(g),on:TY.gun===g.id}));
-  else { ops=Object.keys(ARM).filter(id=>ARM[id].slot===pickS&&armOwn(id)).map(id=>({v:'a:'+id,n:ARM[id].n,d:'Daño que recibís × '+fmt(ARM[id].k)+(pickS==='shield'?' (con el arma afuera)':''),on:E[pickS]==='a:'+id}));
+  else { ops=Object.keys(ARM).filter(id=>ARM[id].slot===pickS&&armOwn(id)).map(id=>({v:'a:'+id,n:ARM[id].n,d:'Protege '+pct(rOf(id))+(pickS==='shield'?' con el arma afuera, el doble levantado (clic derecho)':'')+' · '+(durOf(id)<=0?'ROTA':durOf(id)+'/'+dmax(id)+' golpes'),on:E[pickS]==='a:'+id}));
     ops.unshift({v:'',n:'Nada',d:'Sacártelo',on:!E[pickS]}); }
   const none=pickS!=='weapon'&&ops.length===1;
   return '<div class="pick"><h5>'+SLN[pickS]+' · elegí entre lo desbloqueado</h5><div class="ops">'+ops.map(o=>'<button type="button" class="op'+(o.on?' on':'')+'" data-v="'+o.v+'"><span class="ic">'+(o.v?icon(o.v):'')+'</span><span><b>'+o.n+'</b><span>'+o.d+'</span></span></button>').join('')+'</div>'+
     (none?'<p class="vac" style="margin-top:8px">Todavía no desbloqueaste nada para este lugar. Se consiguen en la armería.</p>':'')+'</div>'; }
 function draw(){ if(!MO.on) return; const sh=shield(), g=GUNS.find(x=>x.id===TY.gun)||{};
   el.innerHTML='<div class="mc"><h4>Inventario <small>Tab o Esc cierra</small></h4><div class="top"><div class="col">'+['head','chest','legs','feet'].map(slot).join('')+'</div><div class="pjw">'+pj()+'</div><div class="col">'+slot('weapon')+slot('shield')+'</div></div>'+
-    '<div class="det"><span><b>Arma:</b> '+(g.t||g.n||'')+'</span><span><b>Protección:</b> daño que recibís × '+fmt(armK())+(sh?' · con el arma afuera × '+fmt(armK()*ARM[sh].k):'')+'</span></div>'+picker()+'</div>'; }
+    '<div class="det"><span><b>Arma:</b> '+(g.t||g.n||'')+'</span><span><b>Protección:</b> '+pct(prot(false))+(sh?' · con el arma afuera '+pct(prot(true))+' · escudo arriba '+pct(prot(true,true)):'')+' (tope '+pct(CAP)+')</span>'+(rotas().length?'<span class="rot">Rota: '+rotas().join(', ')+'</span>':'')+'</div>'+
+    '<div class="bk"><button type="button" class="bb"'+(ZONE?' disabled':'')+'>🖨 Banco de armas: balas, mejoras y reparaciones</button><span>'+(ZONE?'Solo en el taller.':'Con el filamento de tu estantería.')+'</span></div>'+picker()+'</div>'; }
 function choose(v){ const E=I().e;
   if(pickS==='weapon'){ if(v&&v[0]==='w'){ TY.gun=key(v); gunLook(); } }
   else if(pickS){ E[pickS]=v||null; }
   tone(660,.04,'square',.04,1); labels(); draw(); }
-el.addEventListener('pointerdown',e=>{ const sl=e.target.closest('.sl'); if(sl){ e.preventDefault(); pickS=pickS===sl.dataset.s?null:sl.dataset.s; tone(520,.03,'square',.03,1); draw(); return; }
+el.addEventListener('pointerdown',e=>{ if(e.target.closest('.bb')){ e.preventDefault(); if(!ZONE&&window.__combate) window.__combate.open(); return; } const sl=e.target.closest('.sl'); if(sl){ e.preventDefault(); pickS=pickS===sl.dataset.s?null:sl.dataset.s; tone(520,.03,'square',.03,1); draw(); return; }
   const op=e.target.closest('.op'); if(op){ e.preventDefault(); choose(op.dataset.v); return; } if(e.target===el) open(false); });
 el.addEventListener('contextmenu',e=>e.preventDefault());
 function open(v){ v=v==null?!MO.on:v; if(v&&(!started||shopOpen||mapOpen||(typeof cpOpen!=='undefined'&&cpOpen)||(typeof dayOpen!=='undefined'&&dayOpen)||placing)) return;
@@ -155,5 +192,5 @@ const SVG={
   glock:'<path d="M30 16 h66 v12 h-66z" fill="#b3202a"/><path d="M30 28 h58 v6 h-58z" fill="#b3202a"/><path d="M34 34 l-6 16 h14 l4-16z" fill="#b3202a"/><path d="M48 34 q3 9 12 0" stroke="#b3202a" stroke-width="3" fill="none"/><path d="M96 18 h6 v8 h-6z" fill="#ff8a1f"/><path d="M50 18 c10 4 18 -2 30 4 c-8 4 -18 2 -26 6z M36 40 c4 -2 6 2 4 6z" fill="#3ec8e0"/><path d="M60 16 h14 v3 h-14z" fill="#141419"/>',
   ak47:'<path d="M6 30 l26-6 v10 l-24 8z" fill="#b5532a"/><path d="M32 22 h36 v12 h-36z" fill="#1e1e24"/><path d="M68 23 h22 v10 h-22z" fill="#b5532a"/><path d="M68 20 h18 v4 h-18z" fill="#b5532a"/><path d="M90 26 h22 v4 h-22z" fill="#1e1e24"/><path d="M106 21 h3 v6 h-3z" fill="#1e1e24"/><path d="M112 25 h5 v6 h-5z" fill="#ff8a1f"/><path d="M52 34 c0 8 4 14 10 16 l4-5 c-4-2-6-6-6-11z" fill="#1e1e24"/><path d="M38 34 l-4 12 h6 l4-12z" fill="#1e1e24"/>',
   minigun:'<path d="M8 22 l14 -6 v24 l-14 4z" fill="#24251f"/><rect x="22" y="14" width="38" height="24" rx="8" fill="#3d3f3a"/><rect x="28" y="36" width="24" height="12" fill="#4a4b35"/><path d="M60 18 h52 v3 h-52z M60 23 h52 v3 h-52z M60 28 h52 v3 h-52z M60 33 h52 v3 h-52z" fill="#8d9094"/><path d="M66 15 h4 v24 h-4z M86 15 h4 v24 h-4z M106 14 h6 v26 h-6z" fill="#24251f"/><path d="M30 10 h22 v4 h-22z" fill="#24251f"/><rect x="40" y="18" width="4" height="3" fill="#ffd23f"/>'};
-Object.assign(MO,{open,draw,sync,choose,I,ARM,SVG,armK,shield,pick:s=>{ pickS=s; draw(); }});
+Object.assign(MO,{open,draw,sync,choose,I,ARM,SVG,armK,prot,shield,tapaG,durOf,dmax,rotas,bancoItems,pick:s=>{ pickS=s; draw(); }});
 }

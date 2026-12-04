@@ -6,7 +6,7 @@
   "scripts": {
     "build:prueba": "python3 tools/patch_menu.py juego-v35-base.html prueba.html prueba.js",
     "build": "python3 tools/patch_menu.py juego-v35-base.html index.html && python3 tools/patch_iso.py juego-v35-base.html vista-desde-arriba.html",
-    "test": "node tests/t-menu.mjs && node tests/t-casa.mjs && node tests/t-grilla.mjs && node tests/t-trastos.mjs && node tests/t-intro.mjs && node tests/t-primerdia.mjs && node tests/t-rigs.mjs && node tests/t-armas.mjs && npm run build:prueba && node tests/t-mochila.mjs && node tests/t-revisor.mjs && node tests/t-movimiento.mjs"
+    "test": "node tests/t-menu.mjs && node tests/t-casa.mjs && node tests/t-grilla.mjs && node tests/t-trastos.mjs && node tests/t-intro.mjs && node tests/t-primerdia.mjs && node tests/t-rigs.mjs && node tests/t-armas.mjs && node tests/t-glock.mjs && npm run build:prueba && node tests/t-mochila.mjs && node tests/t-revisor.mjs && node tests/t-movimiento.mjs"
   },
   "devDependencies": {
     "playwright": "1.56.0"

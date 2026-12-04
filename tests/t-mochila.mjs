@@ -45,11 +45,12 @@ await pg.screenshot({path:dir+'/2-inventario-todo.png'});
 await pg.click('#mochila .sl[data-s="chest"]').catch(()=>{}); await pg.evaluate(()=>window.__mochila.pick('chest')); await pg.waitForTimeout(200);
 r=await ops(pg);
 T('3.1 la pechera ofrece Nada, chaleco casero y chaleco antibalas', r.length===3&&r.includes('a:chaleco')&&r.includes('a:antibalas'), r);
+await pg.evaluate(()=>{ const E=window.__mochila.I().e; E.head=E.legs=E.feet=null; }); /* solo el pecho: con todo puesto se llega al tope */
 await pg.click('#mochila .op[data-v="a:antibalas"]'); await pg.waitForTimeout(200);
 const k1=(await st(pg)).k;
 await pg.click('#mochila .op[data-v="a:chaleco"]'); await pg.waitForTimeout(200);
 r=await st(pg);
-T('3.2 elegir cambia lo puesto (y protege distinto)', r.e.chest==='a:chaleco'&&r.k>k1, {k1,k:r.k});
+T('3.2 elegir cambia lo puesto (y protege distinto: el casero menos que el antibalas)', r.e.chest==='a:chaleco'&&r.k>k1, {k1,k:r.k});
 await pg.click('#mochila .op[data-v=""]'); await pg.waitForTimeout(200);
 r=await st(pg);
 T('3.3 «Nada» la saca', !r.e.chest, r.e);

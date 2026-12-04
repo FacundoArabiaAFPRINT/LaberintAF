@@ -15,9 +15,10 @@ function unlock(){ const I=window.__intro;
   const A=TY.arm||(TY.arm={}); Object.assign(A,{glock:1,plano:1,lona:1,mini:1});
   const pk=ST().pk; Object.assign(pk,{rin:1,tuercas:1,chaleco:1,collar:1,escudo:1,mate:1,map:1,correo:1,recic:1}); TY.mira=1; TY.permiso=1; TY.arms={casco:1,antibalas:1,rodilleras:1,botines:1,tapa:1}; ST().rosa=1;
   for(const c of FILA) STOCK[c]=Math.max(STOCK[c]||0,5);
+  if(window.__combate){ for(const id in window.__combate.MAG){ const am=window.__combate.amOf(id); am.r=Math.max(am.r,window.__combate.magOf(id)*6); } }
   if(CLK.day<2){ CLK.day=2; TY.rumor=3; TY.rumorD=1; }
   if(!TY.gun) TY.gun='machete'; gunLook(); labels();
-  done=true; toast('Versión de prueba: todo desbloqueado. Tab abre el inventario: tocá la pechera, el casco o el arma y elegí. X saca el arma.',false,6500); }
+  done=true; toast('Versión de prueba: todo desbloqueado. La historia de la Glock está para jugar: Doña Chela, en la parada del colectivo. Tab: inventario y Banco de armas. X saca el arma, clic tira, clic derecho levanta el escudo, R recarga.',false,8000); }
 const iv=setInterval(()=>{ if(!started) { done=false; return; } if(!done) unlock(); },400);
 window.__prueba={unlock};
 }

@@ -6,7 +6,7 @@
      —el tiempo real es 1,5 × cool, menos con tuercas y con la habilidad—, puntería `cone`). El machete va primero: es el de arranque.
    - El machete es cuerpo a cuerpo: solo pega hasta MELEE metros (los golpes de más lejos no hacen nada) y no tira fogonazo.
    - AK-47 y minigun son automáticas: con E o el clic apretados siguen tirando (`HOLD`); la minigun primero tiene que girar.
-   - Dónde se consiguen: la Glock está tirada en la ciudad, al lado de la parada del colectivo; el plano del AK-47 lo suelta
+   - Dónde se consiguen: la Glock se gana con la historia de las tres misiones de Los Bichos (`glock.js`); el plano del AK-47 lo suelta
      El Comisario al caer (queda en el piso) y con el plano se imprime en la impresora; la minigun está en un cajón tapado con una
      lona en el taller de Marta (detrás de la pared, cuando ya se abrió). Z cambia de arma. */
 {
@@ -16,7 +16,7 @@ const MELEE=1.9;
 /* ---------- las armas ---------- */
 const NEW=[
   {id:'machete',n:'machete',t:'Machete',art:'el',d:'Con el que arrancás. Cuerpo a cuerpo: pega fuerte, pero hay que estar al lado.',p:0,cool:.42,cone:.5,dmg:2,melee:1,how:'Lo tenés desde el principio.'},
-  {id:'glock',n:'Glock',t:'Glock pintada',art:'la',d:'Semiautomática, liviana y rápida: un tiro por cada vez que apretás.',p:0,cool:.2,cone:.9,dmg:1,how:'No se vende: dicen que hay una tirada en la ciudad, cerca de la parada del colectivo.'},
+  {id:'glock',n:'Glock',t:'Glock pintada',art:'la',d:'Semiautomática, liviana y rápida: un tiro por cada vez que apretás.',p:0,cool:.2,cone:.9,dmg:1,how:'No se vende: la tiene El Pintor, de Los Bichos. Preguntá en la parada del colectivo (desde el día 2).'},
   {id:'ak47',n:'AK-47',t:'AK-47 impreso',art:'el',d:'Automático: dejá apretado y tira en ráfaga. Daño medio, cadencia alta.',p:0,cool:.075,cone:.86,dmg:1.3,auto:1,how:'No se vende: el plano lo tiene El Comisario. Con el plano, se imprime.'},
   {id:'minigun',n:'minigun',t:'Minigun de Marta',art:'la',d:'Seis caños que giran: tarda en arrancar y después no para. Mucho plomo, poca puntería.',p:0,cool:.03,cone:.8,dmg:.6,auto:1,spin:.65,how:'No se vende: Marta la escondió en su taller.'}];
 GUNS.unshift(NEW[0]); GUNS.push(...NEW.slice(1));
@@ -129,12 +129,12 @@ const PM=(()=>{ const g=node(scene,{p:[MP[0],0,MP[1]],vis:false}); node(g,{g:'bo
   node(g,{g:'box',p:[0,.3,.28],s:[.5,.08,.01],c:hex('#d8d3b8'),ol:0}); const m=node(g,{p:[.05,.62,0],r:[0,PI/2,0],s:[1.25,1.25,1.25],vis:false}); MK.minigun(m,0); return {g,lona,m}; })();
 const near=(x,z,r)=>Math.hypot(cam.p[0]-x,cam.p[2]-z)<r;
 function pkTick(dt){ const S=A();
-  const b=BUS(); PG.g.vis=!!b&&!S.glock&&!!ZONE; if(PG.g.vis){ PG.g.p=[b[0],YO,b[1]]; PG.m.r[1]+=dt*1.4; PG.m.p[1]=.5+.05*Math.sin(time*2.4); const k=.6+.15*Math.sin(time*4); PG.ring.s=[k,.01,k]; }
+  const b=S.gp; PG.g.vis=!!b&&!S.glock&&!!ZONE; if(PG.g.vis){ PG.g.p=[b[0],YO,b[1]]; PG.m.r[1]+=dt*1.4; PG.m.p[1]=.5+.05*Math.sin(time*2.4); const k=.6+.15*Math.sin(time*4); PG.ring.s=[k,.01,k]; }
   PL.g.vis=!!S.pp&&!S.plano&&!!ZONE; if(PL.g.vis){ PL.g.p=[S.pp[0],YO,S.pp[1]]; const k=.6+.15*Math.sin(time*4); PL.ring.s=[k,.01,k]; }
   PM.g.vis=!!window.__AMPL&&!S.mini; PM.lona.vis=!S.lona; PM.m.vis=!!S.lona&&!S.mini;
   if(S.akT>0){ S.akT-=dt; if(S.akT<=0){ S.akT=0; give('ak47',true); toast('Salió el AK-47 de la impresora. Dejá apretado para tirar en ráfaga.',false,5200); sfx.done&&sfx.done(); } } }
 /* la ciudad: agarrar la Glock o el plano */
-{ const za=TYC.zoneAct; TYC.zoneAct=function(){ const a=za.call(TYC); if(a) return a; const S=A(), b=BUS();
+{ const za=TYC.zoneAct; TYC.zoneAct=function(){ const a=za.call(TYC); if(a) return a; const S=A(), b=S.gp;
     if(b&&!S.glock&&near(b[0],b[1],1.6)) return 'arm_glock'; if(S.pp&&!S.plano&&near(S.pp[0],S.pp[1],1.6)) return 'arm_plano'; return null; }; }
 /* la casa: la minigun en el taller de Marta, y el AK-47 en la impresora */
 { const ha=TYC.houseAct; TYC.houseAct=function(){ const S=A();
@@ -143,7 +143,7 @@ function pkTick(dt){ const S=A();
     return ha.call(TYC); }; }
 Object.assign(TYC.lab,{arm_glock:()=>'Agarrar la Glock',arm_plano:()=>'Agarrar el plano que soltó El Comisario',arm_lona:()=>'Levantar la lona del cajón',arm_mini:()=>'Llevarte la minigun de Marta',arm_ak:()=>'Imprimir el AK-47 del plano · $120'});
 { const pa=phAct; phAct=function(a){ const S=A();
-    if(a==='arm_glock'){ S.glock=1; give('glock',true); sfx.coin&&sfx.coin(1); toast('Una Glock pintada, tirada al lado de la parada. Ahora es tuya. ('+stat(NEW[1])+')',false,5200); return true; }
+    if(a==='arm_glock'){ S.glock=1; S.gp=null; give('glock',true); sfx.coin&&sfx.coin(1); toast('La Glock pintada de El Pintor. Ahora es tuya. ('+stat(NEW[1])+')',false,5200); if(window.__glock) window.__glock.got(); return true; }
     if(a==='arm_plano'){ S.plano=1; sfx.coin&&sfx.coin(1); toast('El plano de un AK-47, con sello de la comisaría. Imprimilo en tu impresora.',false,5600); return true; }
     if(a==='arm_lona'){ S.lona=1; sfx.place&&sfx.place(); toast('Debajo de la lona, un cajón con una nota: «Por si vuelven. — M.»',false,5200); return true; }
     if(a==='arm_mini'){ S.mini=1; give('minigun',true); sfx.coin&&sfx.coin(2); toast('La minigun de Marta. Tarda en arrancar: dejá apretado. ('+stat(NEW[3])+')',false,5600); return true; }
