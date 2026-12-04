@@ -53,7 +53,8 @@ T('3.1 con un pedido en la mano, la estantería muestra sus casillas de 1 cuadro
 await p.evaluate(() => { window.__ph.CARRY = null; });
 /* guardar y volver */
 await p.evaluate(() => { window.__menu.act('quit'); }); await p.waitForTimeout(4500);
-await p.evaluate(() => window.__menu.act('cont')); await p.waitForTimeout(1500);
+await p.waitForLoadState('load'); await p.waitForFunction(() => window.__menu && window.__menu.act, null, { timeout: 30000 });
+await p.evaluate(() => window.__menu.act('cont')).catch(async () => { await p.waitForFunction(() => window.__menu && window.__menu.act, null, { timeout: 30000 }); await p.evaluate(() => window.__menu.act('cont')); }); await p.waitForTimeout(1500);
 r = await p.evaluate(() => { const C = window.__capa, t = C.FURN.find(f => f.def.id === 'mesatrab'); return t ? C.FURN.filter(f => f.u && f.rk === t && Math.abs(f.ry - .76) < .01).length : -1; });
 T('4.1 al guardar y volver, las impresoras siguen arriba de la mesa', r === 2, r);
 T('sin errores', !errs.length, errs.slice(0, 3));

@@ -1,0 +1,23 @@
+/* ============ versión de prueba: todo desbloqueado ============ */
+/* Solo para la versión de prueba (npm run build:prueba → prueba.html; no se publica). Al empezar a jugar: sin la llegada,
+   con la impresora instalada, el tutorial terminado, $9.999, las siete armas, todos los objetos, filamento de todos los colores
+   y ya en el día 2 (pedidos web y la trama). Arriba dice que es la versión de prueba. */
+{
+const tag=document.createElement('div'); tag.textContent='VERSIÓN DE PRUEBA · todo desbloqueado'; tag.style.cssText='position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:9;pointer-events:none;background:#ff4d6d;color:#fff;font:800 12px system-ui,sans-serif;padding:3px 10px;border-radius:8px;border:2px solid #15101f;letter-spacing:.5px';
+document.body.appendChild(tag);
+let done=false;
+function unlock(){ const I=window.__intro;
+  if(I&&I.on){ try{ I.skip(); }catch(e){} return; }
+  if(!TUT.done){ TUT.bought=true; if(!TUT.installed){ try{ phAct('install'); }catch(e){} TUT.installed=true; }
+    const o=PH.list.find(x=>x.tut||x.intro); if(o) try{ phDone(o); }catch(e){} if(!TUT.done){ try{ finishTut(); }catch(e){ TUT.done=true; } } }
+  money=Math.max(money,9999); bump&&bump();
+  for(const g of GUNS) (TY.guns||(TY.guns={}))[g.id]=1;
+  const A=TY.arm||(TY.arm={}); Object.assign(A,{glock:1,plano:1,lona:1,mini:1});
+  const pk=ST().pk; Object.assign(pk,{rin:1,tuercas:1,chaleco:1,collar:1,escudo:1,mate:1,map:1,correo:1,recic:1}); TY.mira=1; TY.permiso=1; ST().rosa=1;
+  for(const c of FILA) STOCK[c]=Math.max(STOCK[c]||0,5);
+  if(CLK.day<2){ CLK.day=2; TY.rumor=3; TY.rumorD=1; }
+  if(!TY.gun) TY.gun='machete'; gunLook(); labels();
+  done=true; toast('Versión de prueba: todo desbloqueado. Tab abre la mochila, Z cambia de arma, X saca el arma.',false,6500); }
+const iv=setInterval(()=>{ if(!started) { done=false; return; } if(!done) unlock(); },400);
+window.__prueba={unlock};
+}

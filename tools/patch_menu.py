@@ -108,7 +108,7 @@ for a, b, n in [('Marcalo como terminado en el celular', 'Marcalo como terminado
     ("toast('Pedido nuevo de '+o.nick);", "toast('Pedido nuevo de '+o.nick+': está en la compu');", 2)]:
     rep(a, b, n)
 
-parts = ''.join(open(P + f, encoding='utf-8').read() + '\n' for f in ['rigs.js', 'pc.js', 'casa.js', 'grilla.js', 'ambiente.js', 'dialogos.js', 'menu.js', 'intro.js', 'primerdia.js', 'armas.js'] if os.path.exists(P + f))
+parts = ''.join(open(P + f, encoding='utf-8').read() + '\n' for f in ['rigs.js', 'pc.js', 'casa.js', 'grilla.js', 'ambiente.js', 'dialogos.js', 'menu.js', 'intro.js', 'primerdia.js', 'armas.js', 'inventario.js'] + sys.argv[3:] if os.path.exists(P + f))
 rep("\nrequestAnimationFrame(frame);\n})();\n</script>", "\n" + parts + "requestAnimationFrame(frame);\n})();\n</script>")
 open(dst, 'w', encoding='utf-8').write(s)
 print('ok', n0, '->', len(s))
