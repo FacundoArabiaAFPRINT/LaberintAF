@@ -17,7 +17,7 @@ function unlock(){ const I=window.__intro;
   for(const c of FILA) STOCK[c]=Math.max(STOCK[c]||0,5);
   if(CLK.day<2){ CLK.day=2; TY.rumor=3; TY.rumorD=1; }
   if(!TY.gun) TY.gun='machete'; gunLook(); labels();
-  done=true; toast('Versión de prueba: todo desbloqueado. Tab abre el inventario, 1-9 eligen el arma de la barra, X la saca.',false,6500); }
+  done=true; toast('Versión de prueba: todo desbloqueado. Tab abre el inventario: tocá la pechera, el casco o el arma y elegí. X saca el arma.',false,6500); }
 const iv=setInterval(()=>{ if(!started) { done=false; return; } if(!done) unlock(); },400);
 window.__prueba={unlock};
 }
