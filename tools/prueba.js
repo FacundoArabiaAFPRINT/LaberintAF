@@ -18,7 +18,8 @@ function unlock(){ const I=window.__intro;
   if(window.__combate){ for(const id in window.__combate.MAG){ const am=window.__combate.amOf(id); am.r=Math.max(am.r,window.__combate.magOf(id)*6); } }
   if(CLK.day<2){ CLK.day=2; TY.rumor=3; TY.rumorD=1; }
   if(!TY.gun) TY.gun='machete'; gunLook(); labels();
-  done=true; toast('Versión de prueba: todo desbloqueado. La historia de la Glock está para jugar: Doña Chela, en la parada del colectivo. Tab: inventario y Banco de armas. X saca el arma, clic tira, clic derecho levanta el escudo, R recarga.',false,8000); }
+  window.__pruebaEmp=1;
+  done=true; toast('Versión de prueba: todo desbloqueado. Empresa (pestaña de la compu): las obras se pueden comprar sin las metas y terminan al día siguiente. La historia de la Glock está para jugar: Doña Chela, en la parada del colectivo. Tab: inventario y Banco de armas. X saca el arma, clic tira, clic derecho levanta el escudo, R recarga.',false,8000); }
 const iv=setInterval(()=>{ if(!started) { done=false; return; } if(!done) unlock(); },400);
 window.__prueba={unlock};
 }
