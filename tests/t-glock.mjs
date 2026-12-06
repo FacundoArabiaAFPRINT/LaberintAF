@@ -40,9 +40,9 @@ r=await ev(()=>{ const MO=window.__mochila, I=MO.I(); I.d.casco=1; I.e.head='a:c
 T('1.9 una armadura rota deja de proteger', r.p1<r.p0&&r.rot.includes('Casco de moto'), r);
 r=await ev(()=>{ const T=window.__ty, P=T.PANELS.banco3d; const it=P.items(); return it.map(x=>x.n); });
 T('1.10 el Banco de armas: balas, mejoras, reparar y reforzar', r.some(n=>/^Balas · Glock/.test(n))&&r.some(n=>/^Mira impresa/.test(n))&&r.some(n=>/^Reparar · Casco/.test(n))&&r.some(n=>/^Refuerzo impreso/.test(n)), r);
-r=await ev(()=>{ const T=window.__ty, CB=window.__combate, P=T.PANELS.banco3d; for(const c of ['#ffd23f','#2ec4b6']) T.STOCK[c]=20; const f0=CB.fil(); const it=P.items().find(x=>/^Cañón reforzado · Glock/.test(x.n)); const d0=window.__ty.TY.gun&&0; const g0=JSON.parse(JSON.stringify({d:1})); it.run(); window.__armas.look(); return {f0,f1:CB.fil(),wu:T.TY.wu.glock}; });
-T('1.11 una mejora gasta filamento y queda puesta', r.f1<r.f0&&r.wu&&r.wu.canon, r);
-r=await ev(()=>{ const T=window.__ty, P=T.PANELS.banco3d; const it=P.items().find(x=>/^Reparar · Casco/.test(x.n)); it.run(); return window.__mochila.durOf('casco'); });
+r=await ev(()=>{ const T=window.__ty, CB=window.__combate, P=T.PANELS.banco3d; for(const c of ['#ffd23f','#2ec4b6']) T.STOCK[c]=20; const f0=CB.fil(); const it=P.items().find(x=>/^Cañón reforzado · Glock/.test(x.n)); const d0=window.__ty.TY.gun&&0; const g0=JSON.parse(JSON.stringify({d:1})); const m0=window.__casa.money; it.run(); const o=CB.jobs()[0], q=o&&o.qty; const w0=!!(T.TY.wu.glock&&T.TY.wu.glock.canon); if(o) for(let i=0;i<q;i++) T.pieceDone(o); window.__armas.look(); return {q,w0,m:window.__casa.money-m0,wu:T.TY.wu.glock,left:CB.jobs().length}; });
+T('1.11 una mejora se imprime en la impresora (sin pagar) y queda puesta al sacar la última pieza', r.q>0&&!r.w0&&r.m===0&&r.wu&&r.wu.canon&&r.left===0, r);
+r=await ev(()=>{ const T=window.__ty, P=T.PANELS.banco3d; const it=P.items().find(x=>/^Reparar · Casco/.test(x.n)); it.run(); const CB=window.__combate, o=CB.jobs()[0]; if(o) for(let i=0;i<o.qty;i++) T.pieceDone(o); return window.__mochila.durOf('casco'); });
 T('1.12 reparar el casco lo deja nuevo', r===14, r);
 await pg.keyboard.press('KeyX'); await pg.waitForTimeout(300);
 /* ---------- 2. la ciudad: Doña Chela y la misión 1 ---------- */
@@ -60,7 +60,7 @@ r=await ev(()=>{ const CB=window.__combate, c=window.__glock.chela(), cam=window
 T('2.2b la mira: el que está en el centro recibe, a 1,6 m al costado o apuntando por arriba de la cabeza no', r.centro>=9&&r.costado===0&&r.arriba===0&&r.piernas>=8, r);
 await ev(()=>{ window.__ty.ST().pk.rin=1; window.__ty.TY.gun='glock'; window.__armas.look(); });
 await pg.keyboard.press('KeyX'); await pg.waitForTimeout(400);
-r=await ev(()=>{ const CB=window.__combate, n0=CB.TRC.length; window.__ph.doAction(); const n1=CB.TRC.length; window.__ty.step(1,.05); return {n0,n1,mira:!document.getElementById('mira').hidden}; });
+r=await ev(()=>{ window.__ty.step(20,.05); const CB=window.__combate, n0=CB.TRC.length; window.__ph.doAction(); const n1=CB.TRC.length; window.__ty.step(1,.05); return {n0,n1,mira:!document.getElementById('mira').hidden}; });
 T('2.2c con el arma afuera hay un punto de mira en el centro y cada tiro dibuja la bala', r.mira&&r.n1>r.n0, r);
 await ev(()=>{ const CB=window.__combate; CB.TRC.forEach(q=>{ q.T=30; q.t=q.T*.45; }); }); await pg.waitForTimeout(200); await pg.screenshot({path:dir+'/3b-mira-y-bala.png'}); await ev(()=>{ window.__combate.TRC.forEach(q=>{ q.T=.1; q.t=1; }); });
 await ev(()=>{ window.__ty.step(20,.05); }); await pg.keyboard.press('KeyX'); await pg.waitForTimeout(300);

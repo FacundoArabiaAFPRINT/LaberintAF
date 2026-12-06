@@ -63,14 +63,38 @@ function mkMini(g,fp){ const M='#3d3f3a', D='#24251f', St='#8d9094', Ol='#4a4b35
   for(let k=0;k<6;k++){ const a=k/6*PI*2; RL.push(['cyl',[Math.cos(a)*.045,Math.sin(a)*.045,-.25],[.022,.5,.022],St,RX]); }
   for(const z of [-.06,-.26,-.46]) RL.push(['cyl',[0,0,z],[.13,.018,.13],D,RX]); RL.push(['cyl',[0,0,-.5],[.135,.03,.135],M,RX]);
   for(const q of RL) part(rot,fp,q); return {muzzle:[0,.06,-.88],rot}; }
-const MK={machete:mkMachete,glock:mkGlock,ak47:mkAK,minigun:mkMini};
+/* las tres de siempre (trabuco, revólver y escopeta) también con modelo detallado (Facu, diciembre 2026: «las armas se ven básicas») */
+function mkTrabuco(g,fp){ const O='#ff8c42', OD='#d96a26', Gd='#e8b830', Wd='#7a4a2b', WdD='#5a341d', M='#9aa0a8', K='#2b2d42';
+  const L=[['box',[0,-.01,0],[.044,.12,.055],Wd,[.35,0,0]],['box',[0,-.075,.03],[.05,.03,.062],WdD,[.35,0,0],1],['box',[0,.07,-.05],[.056,.07,.2],O],
+    ['box',[0,.07,-.05],[.058,.01,.202],OD,0,1],['box',[0,.045,-.05],[.058,.006,.202],OD,0,1],['box',[.03,.075,-.03],[.004,.04,.1],M,0,1],
+    ['box',[.034,.118,.016],[.012,.045,.014],K,[-.45,0,0]],['box',[.034,.106,-.045],[.01,.035,.012],M,[.3,0,0],1],['cyl',[.034,.075,-.01],[.012,.006,.012],Gd,[0,0,PI/2],1],
+    ['box',[0,.02,-.04],[.014,.006,.075],K,0,1],['box',[0,.038,-.002],[.012,.035,.006],K,0,1],['box',[0,.035,-.032],[.008,.03,.008],K,[.35,0,0],1],
+    ['cyl',[0,.1,-.27],[.034,.3,.034],O,RX],['bucket',[0,.1,-.47],[.058,.14,.058],O,RX],['cyl',[0,.1,-.545],[.082,.02,.082],Gd,RX,1],['cyl',[0,.1,-.545],[.06,.022,.06],'#3a2410',RX,1],
+    ['cyl',[0,.1,-.17],[.04,.02,.04],Gd,RX,1],['cyl',[0,.1,-.33],[.04,.02,.04],Gd,RX,1],['cyl',[0,.052,-.24],[.008,.3,.008],WdD,RX,1],['box',[0,.137,-.16],[.008,.012,.02],K,0,1]];
+  for(const q of L) part(g,fp,q); return {muzzle:[0,.1,-.56]}; }
+function mkRevolver(g,fp){ const St='#4a4e5a', SL='#6b7078', K='#1e1f26', Wd='#7a4a2b', WdD='#5a341d', Br='#c99a3a';
+  const L=[['box',[0,-.01,.012],[.034,.11,.046],Wd,[.45,0,0]],['box',[0,-.066,.04],[.036,.02,.05],K,[.45,0,0],1],['box',[.018,-.005,.012],[.003,.07,.03],WdD,[.45,0,0],1],['box',[-.018,-.005,.012],[.003,.07,.03],WdD,[.45,0,0],1],
+    ['box',[0,.07,-.025],[.038,.06,.1],St],['box',[0,.106,-.065],[.03,.012,.13],St,0,1],['cyl',[0,.074,-.075],[.052,.078,.052],SL,RX],['cyl',[0,.074,-.075],[.02,.082,.02],K,RX,1],
+    ['cyl',[0,.09,-.2],[.017,.2,.017],St,RX],['box',[0,.071,-.19],[.014,.02,.16],St,0,1],['box',[0,.111,-.29],[.005,.014,.012],K,0,1],['cyl',[0,.09,-.301],[.01,.004,.01],K,RX,1],
+    ['box',[0,.116,.022],[.012,.03,.016],K,[-.6,0,0]],['box',[0,.022,-.03],[.012,.006,.062],St,0,1],['box',[0,.038,-.002],[.01,.03,.006],St,0,1],['box',[0,.036,-.03],[.007,.028,.007],Br,[.35,0,0],1]];
+  for(let k=0;k<6;k++){ const a=k/6*PI*2+PI/6; L.push(['cyl',[Math.cos(a)*.031,.074+Math.sin(a)*.031,-.115],[.011,.004,.011],K,RX,1],['box',[Math.cos(a)*.05,.074+Math.sin(a)*.05,-.075],[.006,.006,.05],K,[0,0,a],1]); }
+  for(const q of L) part(g,fp,q); return {muzzle:[0,.09,-.305]}; }
+function mkEscopeta(g,fp){ const St='#3d4048', SL='#5c616c', K='#16171c', Wd='#7a4a2b', WdD='#5a341d', Br='#c99a3a';
+  const L=[['box',[0,-.01,.03],[.042,.12,.055],Wd,[.4,0,0]],['box',[0,.025,.105],[.044,.07,.11],Wd,[-.12,0,0]],['box',[0,.03,.163],[.046,.08,.014],K,[-.12,0,0],1],
+    ['box',[0,.075,-.04],[.06,.062,.115],St],['box',[.031,.075,-.04],[.002,.04,.08],Br,0,1],['box',[-.031,.075,-.04],[.002,.04,.08],Br,0,1],
+    ['box',[0,.112,-.3],[.008,.006,.4],SL,0,1],['box',[0,.058,-.2],[.052,.036,.17],Wd],['box',[0,.04,-.2],[.054,.006,.172],WdD,0,1],
+    ['box',[0,.022,-.03],[.012,.006,.07],St,0,1],['box',[0,.038,.004],[.01,.034,.006],St,0,1],['box',[0,.036,-.02],[.007,.028,.007],Br,[.35,0,0],1],['box',[0,.036,-.042],[.007,.028,.007],Br,[.35,0,0],1],
+    ['box',[0,.12,-.01],[.016,.012,.03],K,0,1]];
+  for(const sx of [-1,1]) L.push(['cyl',[sx*.019,.09,-.3],[.02,.42,.02],St,RX],['cyl',[sx*.019,.09,-.512],[.014,.004,.014],K,RX,1],['cyl',[sx*.019,.09,-.49],[.023,.02,.023],SL,RX,1],['box',[sx*.019,.118,.012],[.01,.032,.012],K,[-.5,0,0]]);
+  for(const q of L) part(g,fp,q); return {muzzle:[0,.09,-.52]}; }
+const MK={machete:mkMachete,glock:mkGlock,ak47:mkAK,minigun:mkMini,trabuco:mkTrabuco,revolver:mkRevolver,escopeta:mkEscopeta};
 /* en primera persona: dónde va cada una (la mano de siempre agarra la empuñadura) */
-const FPP={machete:{p:[0,-.04,-.02],r:[.32,.6,0],s:1},glock:{p:[-.03,0,-.12],r:[0,.35,0],s:1.35},ak47:{p:[-.03,-.03,-.02],r:[0,.2,0],s:.95},minigun:{p:[-.06,-.05,0],r:[0,.15,0],s:.95}};
+const FPP={machete:{p:[0,-.04,-.02],r:[.32,.6,0],s:1},glock:{p:[-.03,0,-.12],r:[0,.35,0],s:1.35},ak47:{p:[-.03,-.03,-.02],r:[0,.2,0],s:.95},minigun:{p:[-.06,-.05,0],r:[0,.15,0],s:.95},trabuco:{p:[-.02,-.03,-.02],r:[0,.25,0],s:1.15},revolver:{p:[-.03,-.01,-.1],r:[0,.32,0],s:1.3},escopeta:{p:[-.03,-.03,-.02],r:[0,.22,0],s:1.1}};
 const FP={}; for(const id in MK){ const g=node(wpG,{vis:false}), o=MK[id](g,1), f=FPP[id]; g.p=f.p.slice(); g.r=f.r.slice(); g.s=[f.s,f.s,f.s]; FP[id]={g,m:o.muzzle,rot:o.rot,base:f}; }
 const TRAB=wpG.kids.slice(0,5), HAND=wpG.kids[5], ARM=wpG.kids[6], H0=HAND.p.slice(), A0=ARM.p.slice();
 /* la mano agarra la empuñadura del arma que esté en uso (y el brazo la sigue) */
 function hand(F){ const q=F?[F.g.p[0],F.g.p[1]-.01,F.g.p[2]+.015]:H0; HAND.p=q.slice(); ARM.p=[A0[0]+q[0]-H0[0],A0[1]+q[1]-H0[1],A0[2]+q[2]-H0[2]]; }
-const GL=gunLook; gunLook=function(){ GL(); const id=W().id, n=isN(id);
+const GL=gunLook; gunLook=function(){ GL(); const id=W().id, n=!!FP[id];
   for(const k of TRAB) k.vis=!n; for(const k in FP) FP[k].g.vis=k===id; hand(n?FP[id]:null);
   if(n){ const F=FP[id], s=F.base.s; flagQ.p=[F.base.p[0]+F.m[0]*s,F.base.p[1]+F.m[1]*s,F.base.p[2]+F.m[2]*s-.2]; flagPole.p[2]=flagQ.p[2]; } labels(); };
 /* ---------- tiro: sonido, cuerpo a cuerpo, ráfagas y la minigun que gira ---------- */

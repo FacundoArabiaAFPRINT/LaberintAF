@@ -149,11 +149,47 @@ function useFil(n){ let left=n; while(left>0){ let best=null; for(const c of FIL
 CB.fil=fil; CB.useFil=useFil;
 const ownG=id=>id==='trabuco'||!!(TY.guns&&TY.guns[id])||!!(window.__armas&&window.__armas.own(id));
 const fTag=f=>' Gasta '+f+' de filamento (tenés '+fil()+').';
-PANELS.banco3d={t:'BANCO DE ARMAS',h:[0,48],sub:()=>ZONE?'Esto se imprime en el taller: volvé a casa.':'Impresiones con filamento de tu estantería. Tenés '+fil()+' de filamento.',items:()=>{ const L=[], home=!ZONE;
-  for(const g of GUNS){ if(!ownG(g.id)||!MAG[g.id]) continue; const a=amOf(g.id), n=magOf(g.id), cap=n*8;
-    L.push({n:'Balas · '+(g.t||g.n),d:'Un cargador más ('+n+' balas). Tenés '+a.m+' + '+a.r+'.'+fTag(2),p:5,ok:()=>home&&fil()>=2&&a.r<cap,btn:'Imprimir',run:()=>{ useFil(2); a.r=Math.min(cap,a.r+n); sfx.place&&sfx.place(); }}); }
-  for(const g of GUNS){ if(!ownG(g.id)) continue; for(const k in UPW){ const u=UPW[k]; if(!u.ok(g)) continue; if(g.id==='trabuco'&&k==='carg') continue; const has=!!WU(g.id)[k];
-    L.push({n:u.n+' · '+(g.t||g.n),d:u.d+fTag(u.f),p:u.p,done:has,dn:'Puesta',ok:()=>home&&fil()>=u.f,btn:'Imprimir',run:()=>{ useFil(u.f); WU(g.id)[k]=1; UC.clear(); if(k==='carg'){ const a=amOf(g.id); if(a) a.m=Math.min(a.m,magOf(g.id)); } toast(u.n+' lista en '+(g.art||'el')+' '+g.n,false,2600); }}); } }
+/* se imprime en la impresora, sin pagar (Facu, diciembre 2026: «al imprimir balas, esto se hace directo desde la impresora, y se
+   imprimen las partes de armadura también desde la impresora, no se paga y listo, se hace»): cada cosa del Banco es un trabajo
+   «Para vos» de tantas piezas como filamento gasta (`CB.job`); va primero en la impresora y, si estás al lado y está libre, arranca
+   en el acto. Al sacar la última pieza se aplica solo (cargador, mejora, reparación o refuerzo: `CB.GA`). `TY.gj` = pedido → trabajo. */
+const GJ=()=>TY.gj||(TY.gj={});
+const GPR={bala:{id:'g_bala',name:'balas impresas',h:.12,pts:[[0,0],[.032,0],[.032,.012],[.028,.016],[.028,.075],[.022,.09],[.014,.11],[0,.12]]},
+  pieza:{id:'g_pieza',name:'una pieza de arma',h:.12,pts:[[0,0],[.065,0],[.065,.022],[.036,.032],[.036,.088],[.052,.098],[.052,.12],[0,.12]]},
+  placa:{id:'g_placa',name:'una placa de armadura',h:.05,seg:6,pts:[[0,0],[.105,0],[.105,.018],[.088,.036],[.05,.048],[0,.05]]}};
+for(const k in GPR){ const p=Object.assign({lv:99,mat:1,price:0,gear:1},GPR[k]); PRODUCTS.push(p); reg('p_'+p.id,geoLathe(p.pts,p.seg||22)); GPR[k]=p; }
+const GA=CB.GA={};
+const jobs=()=>PH.list.filter(o=>o.gear&&o.state!=='gone');
+const jobOf=key=>jobs().find(o=>o.gear.key===key);
+const colFor=n=>{ if(LOAD&&FILA.includes(LOAD)&&(STOCK[LOAD]||0)>=n) return LOAD; let b=null; for(const c of FILA) if((STOCK[c]||0)>=n&&canMat(PM,c)&&(!b||STOCK[c]>STOCK[b])) b=c; return b; };
+const jobOk=n=>!ZONE&&!!colFor(n);
+function job(g){ const col=colFor(g.n); if(!col) return null; const pr=GPR[g.pr]||GPR.pieza;
+  const o={ph:1,id:PH.n++,nick:'Para vos',sp:CLIENTS[0],pr,col,col2:col,state:'acc',left:1e9,max:1e9,tut:false,shady:false,qty:g.n,done:0,inp:0,stk:1,val:0,gear:g};
+  PH.list.push(o); GJ()[o.id]=g; phSig='';
+  if(typeof nearPrinter==='function'&&nearPrinter()&&P.state==='idle'&&!P.order&&(!LOAD||LOAD===col)){ beginPrint(o); toast(g.t+': arrancó en la impresora ('+g.n+' pieza'+(g.n>1?'s':'')+')',false,2600); }
+  else toast(g.t+': en la cola de la impresora ('+g.n+' pieza'+(g.n>1?'s':'')+', va primero)',false,2800);
+  sfx.place&&sfx.place(); return o; }
+Object.assign(CB,{job,jobOf,jobs,jobOk,GPR,next:()=>nextPh(),printing:()=>P.state!=='idle'?P.order:null});
+/* la impresora arranca por lo tuyo */
+{ const np=nextPh; nextPh=function(){ const g=PH.list.find(o=>o.gear&&o.state==='acc'&&!o.made&&pend(o)>0&&!(P.order===o&&P.state!=='idle')&&canMat(PM,o.col)&&(!LOAD||o.col===LOAD||(STOCK[LOAD]||0)<1)); return g||np(); }; }
+/* cada pieza que sale suma; con la última, se aplica */
+{ const pd=pieceDone; pieceDone=function(o){ if(!o||!o.gear) return pd(o); const g=o.gear; o.inp=Math.max(0,(o.inp||0)-1); o.done=(o.done||0)+1; phSig='';
+    if(o.done>=o.qty){ const i=PH.list.indexOf(o); if(i>=0) PH.list.splice(i,1); o.state='gone'; delete GJ()[o.id]; try{ GA[g.k]&&GA[g.k](g); }catch(e){ console.error(e); } toast('Listo: '+g.t,false,2600); sfx.coin&&sfx.coin(1); }
+    else toast(g.t+': '+o.done+' de '+o.qty+' piezas',false,1600); }; }
+{ const cn=TYC.cancel; TYC.cancel=function(o){ if(o&&o.gear) delete GJ()[o.id]; return cn.apply(TYC,arguments); };
+  const ap=TYC.apply; TYC.apply=function(sv){ ap.apply(TYC,arguments); const G=GJ(), keep={}; for(const o of PH.list) if(G[o.id]&&o.stk){ o.gear=G[o.id]; o.pr=GPR[o.gear.pr]||o.pr; keep[o.id]=o.gear; } TY.gj=keep; };
+  const cd=TYC.card; TYC.card=function(o,sw){ if(!o.gear) return cd.apply(TYC,arguments); const q=o.qty, d=o.done||0;
+    return '<div class="po"><div class="poh"><span>Para vos · impresora</span><span>'+d+'/'+q+'</span></div><p>'+o.gear.t+' · '+sw(o.col)+'</p><div class="bars"><i style="width:'+Math.round(d/q*100)+'%"></i></div><div class="pob"><button type="button" class="alt" data-rej="'+o.id+'">Cancelar</button></div></div>'; }; }
+if(MO()&&MO().gear) Object.assign(GA,MO().gear);
+GA.bala=g=>{ const a=amOf(g.id); if(a) a.r=Math.min(magOf(g.id)*8,a.r+magOf(g.id)); };
+GA.up=g=>{ WU(g.id)[g.u]=1; UC.clear(); if(g.u==='carg'){ const a=amOf(g.id); if(a) a.m=Math.min(a.m,magOf(g.id)); } };
+const fTag2=(f,key)=>{ const o=jobOf(key); return o?' En la impresora: '+(o.done||0)+' de '+o.qty+' piezas.':' Se imprime: '+f+' pieza'+(f>1?'s':'')+' ('+f+' de filamento, tenés '+fil()+'). Gratis.'; };
+CB.fTag2=fTag2;
+PANELS.banco3d={t:'BANCO DE ARMAS',h:[0,48],sub:()=>ZONE?'Esto se imprime en el taller: volvé a casa.':'Se imprime en la impresora con tu filamento, sin pagar: elegís y arranca. Tenés '+fil()+' de filamento.',items:()=>{ const L=[], home=!ZONE;
+  for(const g of GUNS){ if(!ownG(g.id)||!MAG[g.id]) continue; const a=amOf(g.id), n=magOf(g.id), cap=n*8, key='bala:'+g.id, w=jobOf(key);
+    L.push({n:'Balas · '+(g.t||g.n),d:'Un cargador más ('+n+' balas). Tenés '+a.m+' + '+a.r+'.'+fTag2(2,key),p:0,done:!!w,dn:'En la impresora',ok:()=>home&&jobOk(2)&&a.r<cap&&!jobOf(key),btn:'Imprimir',run:()=>job({k:'bala',key,id:g.id,n:2,pr:'bala',t:'Cargador para '+(g.art||'el')+' '+(g.n||g.t)})}); }
+  for(const g of GUNS){ if(!ownG(g.id)) continue; for(const k in UPW){ const u=UPW[k]; if(!u.ok(g)) continue; if(g.id==='trabuco'&&k==='carg') continue; const has=!!WU(g.id)[k], key='up:'+g.id+':'+k, w=jobOf(key);
+    L.push({n:u.n+' · '+(g.t||g.n),d:u.d+fTag2(u.f,key),p:0,done:has||!!w,dn:has?'Puesta':'En la impresora',ok:()=>home&&jobOk(u.f)&&!jobOf(key),btn:'Imprimir',run:()=>job({k:'up',key,id:g.id,u:k,n:u.f,pr:'pieza',t:u.n+' para '+(g.art||'el')+' '+g.n})}); } }
   const m=MO(); if(m&&m.bancoItems) for(const it of m.bancoItems(home)) L.push(it);
   return L; }};
 CB.open=()=>{ if(MO()&&MO().on) MO().open(false); openCP('banco3d'); };
