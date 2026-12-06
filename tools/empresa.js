@@ -22,7 +22,7 @@ const ST=[
   g:[['s4a','Entregá 50 pedidos',()=>TY.stats.sales,50,80],['s4b','Tené 10 impresoras andando',housePr,10,80],['s4c','Tené 3 empleados',()=>empN(),3,80],['s4d','Completá 5 pedidos por mayor',()=>TY.stats.bulk,5,100]]},
  {n:'La fábrica de la manzana',d:'La cuadra es tuya: casa, taller, oficina y una nave con tu nombre.',
   g:[['s5a','Entregá 100 pedidos',()=>TY.stats.sales,100,150],['s5b','Tené 16 impresoras andando',housePr,16,150],['s5c','Facturá $600 en un solo día',()=>Math.max(TY.stats.best,__DAY.earn),600,200],['s5d','Llegá a 5 estrellas',()=>TY.rep,4.9,200]]}];
-EMP.ST=ST;
+EMP.ST=ST; EMP.extra=[];   // secciones que suman otros módulos (equipo, línea de fábrica, clientes)
 function stage(){ let i=0; for(;i<ST.length-1;i++){ if(dur(ST[i].obra)<2) break; } return i; }
 EMP.stage=stage;
 const gv=g=>{ try{ return +g[2]()||0; }catch(e){ return 0; } };
@@ -74,12 +74,13 @@ function html(){ const i=stage(), s=ST[i], b=B(), ok=s.g.filter(gOk).length;
     h+='<div class="po'+(allOk(i)&&!st?' nw':'')+'"><div class="poh"><span>Próxima obra: '+s.on+'</span><span>$'+s.p+'</span></div><p>'+s.od+'</p><div class="pob">'+
       (st===1?'<button type="button" disabled>En obra: '+(left?'faltan '+left+' día'+(left>1?'s':''):'termina mañana')+'</button>':
        '<button type="button" data-x="empb"'+(allOk(i)&&money>=s.p?'':' disabled')+'>'+(allOk(i)?money>=s.p?'Arrancar la obra':'Te faltan $'+(s.p-money):'Cumplí las 4 metas')+'</button>')+'</div></div>'; }
-  else h+='<div class="po"><div class="poh"><span>La manzana es tuya</span><span>★</span></div><p>Casa, taller, oficina y fábrica. Lo que sigue: líneas de producción y equipo con turnos.</p></div>';
+  else h+='<div class="po"><div class="poh"><span>La manzana es tuya</span><span>★</span></div><p>Casa, taller, oficina y fábrica. Ahora: la línea de la fábrica, el turno noche y los clientes grandes.</p></div>';
   const H=b.h, last=H.slice(-7), sum=k=>last.reduce((a,x)=>a+x[k],0), net=last.reduce((a,x)=>a+x.e-x.s-x.c,0);
   h+='<div class="po emp-wide"><div class="poh"><span>Facturación de los últimos días</span><span>hoy '+money$(__DAY.earn)+'</span></div>'+chart()+'</div>';
   const tiles=[['Pedidos entregados',TY.stats.sales],['Impresoras andando',machN()+' / '+(TYC.uCap?TYC.uCap()+(PR.vis?1:0):'')],['Empleados',empN()],['Reputación',TY.rep.toFixed(1)+' ★'],['Mejor día',money$(Math.max(TY.stats.best,__DAY.earn))],
     ['Ganancia de la semana',money$(net)],['Ingresos de la semana',money$(sum('e'))],['Pedidos por mayor',TY.stats.bulk]];
   h+='<div class="po emp-wide"><div class="poh"><span>Números</span><span>día '+CLK.day+'</span></div><div class="emt">'+tiles.map(t=>'<div><small>'+t[0]+'</small><b>'+t[1]+'</b></div>').join('')+'</div></div>';
+  for(const f of EMP.extra) try{ h+=f()||''; }catch(e){ console.error(e); }
   return h; }
 EMP.html=html;
 const TB=document.querySelector('#phone .phtabs');

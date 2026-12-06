@@ -53,14 +53,27 @@ const pct=v=>Math.round(v*100)+' %';
 function rotas(){ const L=[]; for(const id in ARM) if(armOwn(id)&&durOf(id)<=0) L.push(ARM[id].n); return L; }
 /* lo que va en el Banco de armas: reparar y reforzar */
 function bancoItems(home){ const CB=window.__combate, L=[]; if(!CB) return L; const f=CB.fil;
-  for(const id in ARM){ if(!armOwn(id)) continue; const a=ARM[id], d=durOf(id), m=dmax(id);
-    if(d<m){ const c=Math.max(1,Math.ceil((m-d)/m*4)); L.push({n:'Reparar · '+a.n,d:(d<=0?'Rota.':'Le quedan '+d+' de '+m+' golpes.')+' Gasta '+c+' de filamento (tenés '+f()+').',p:0,btn:'Reparar',ok:()=>home&&f()>=c,run:()=>{ CB.useFil(c); I().d[id]=dmax(id); sfx.place&&sfx.place(); }}); }
-    L.push({n:'Refuerzo impreso · '+a.n,d:'Placas impresas: +5 puntos de protección y aguanta la mitad más. Gasta 5 de filamento (tenés '+f()+').',p:45,done:rf(id),dn:'Reforzado',btn:'Imprimir',ok:()=>home&&f()>=5,run:()=>{ CB.useFil(5); (I().rf||(I().rf={}))[id]=1; I().d[id]=dmax(id); toast(a.n+' reforzado',false,2400); }}); }
+  for(const id in ARM){ if(!armOwn(id)) continue; const a=ARM[id], d=durOf(id), m=dmax(id), kr='rep:'+id, kf='rf:'+id;
+    if(d<m){ const c=Math.max(1,Math.ceil((m-d)/m*4)), w=CB.jobOf(kr); L.push({n:'Reparar · '+a.n,d:(d<=0?'Rota.':'Le quedan '+d+' de '+m+' golpes.')+CB.fTag2(c,kr),p:0,btn:'Imprimir',done:!!w,dn:'En la impresora',ok:()=>home&&CB.jobOk(c)&&!CB.jobOf(kr),run:()=>CB.job({k:'rep',key:kr,id,n:c,pr:'placa',t:'Placas para reparar '+a.n.toLowerCase()})}); }
+    const w=CB.jobOf(kf); L.push({n:'Refuerzo impreso · '+a.n,d:'Placas impresas: +5 puntos de protección y aguanta la mitad más.'+CB.fTag2(5,kf),p:0,done:rf(id)||!!w,dn:rf(id)?'Reforzado':'En la impresora',btn:'Imprimir',ok:()=>home&&CB.jobOk(5)&&!CB.jobOf(kf),run:()=>CB.job({k:'rf',key:kf,id,n:5,pr:'placa',t:'Refuerzo para '+a.n.toLowerCase()})}); }
   return L; }
+MO.gear={rep:g=>{ I().d[g.id]=dmax(g.id); },rf:g=>{ (I().rf||(I().rf={}))[g.id]=1; I().d[g.id]=dmax(g.id); }};   // los aplica el Banco de combate.js (se carga después)
 /* la tapa de tacho en la otra mano (el escudo impreso ya tenía su modelo: se ve solo si está puesto) */
 const tapaG=node(WP,{p:[-.34,-.9,-.68],r:[.05,.42,.06],s:[.72,.72,.72],vis:false});
 { const M=hex('#9aa0a8'), D=hex('#6b7078'); node(tapaG,{g:'cyl',s:[.42,.03,.42],r:[PI/2,0,0],c:M,fp:1}); for(const r of [.32,.22,.12]) node(tapaG,{g:'cyl',p:[0,0,-.018],s:[r,.012,r],r:[PI/2,0,0],c:r===.22?M:D,fp:1,ol:0});
   node(tapaG,{g:'box',p:[0,0,.03],s:[.2,.04,.03],c:hex('#2b2d42'),fp:1}); node(tapaG,{g:'sph',p:[0,-.005,.065],s:[.115,.115,.12],c:hex('#f2b58a'),fp:1}); node(tapaG,{g:'cyl',p:[-.05,-.2,.24],s:[.1,.42,.1],r:[1.0,0,.22],c:hex('#6c4bd1'),fp:1}); }
+/* el brazo que sostiene el escudo (Facu, diciembre 2026: «el escudo se ve volando»): la mano agarra la manija, el antebrazo baja
+   pegado al escudo y pasa por la correa, y el brazo sale por abajo de la pantalla; borde, remaches y líneas de impresión en la cara de atrás */
+function limb(g,a,b,r,c,o){ const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]], L=Math.hypot(d[0],d[1],d[2]), u=d.map(x=>x/L), rz=Math.asin(clamp(-u[0],-1,1)), cz=Math.cos(rz)||1;
+  return node(g,Object.assign({g:'cyl',p:[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],s:[r*2,L,r*2],r:[Math.atan2(u[2]/cz,u[1]/cz),0,rz],c:hex(c),fp:1},o||{})); }
+function brazo(g,fr,rim,lin){ const K=g.kids; K[K.length-1].vis=false; const SK='#f2b58a', BZ='#6c4bd1', BD='#4b3299', W=[0,-.02,.075], E=[-.07,-.32,.11], O=[-.26,-.78,.75];
+  limb(g,W,[-.012,-.085,.083],.042,SK); limb(g,[-.012,-.08,.083],E,.05,BZ); node(g,{g:'cyl',p:[-.014,-.09,.084],s:[.112,.03,.112],r:[-.23,0,.04],c:hex(BD),fp:1});
+  node(g,{g:'sph',p:E,s:[.1,.1,.1],c:hex(BZ),fp:1}); limb(g,E,O,.058,BZ);
+  node(g,{g:'box',p:[-.06,-.25,.03],s:[.2,.05,.012],r:[0,0,.2],c:hex('#3a2a20'),fp:1}); for(const x of [-.15,.03]) node(g,{g:'cyl',p:[x,-.25+x*.2,.038],s:[.018,.01,.018],r:[PI/2,0,0],c:hex('#c8ccd4'),fp:1,ol:0});
+  node(g,{g:'ring',s:[.452,.05,.452],r:[PI/2,0,0],c:hex(rim),fp:1});
+  for(let i=0;i<8;i++){ const t=i/8*PI*2+PI/8; node(g,{g:'sph',p:[Math.cos(t)*.19,Math.sin(t)*.19,.017],s:[.018,.018,.012],c:hex('#c8ccd4'),fp:1,ol:0}); }
+  if(lin) for(const r of [.15,.1]) node(g,{g:'ring',p:[0,0,.016],s:[r*2,.004,r*2],r:[PI/2,0,0],c:hex(lin),fp:1,ol:0}); }
+if(typeof shG!=='undefined') brazo(shG,1,'#1d8f85','#25a89c'); brazo(tapaG,0,'#6b7078',null);
 { const gt=gunTick; gunTick=function(dt){ gt(dt); const sh=shield();
     if(sh!=='escudo'&&typeof shG!=='undefined') shG.vis=false;
     const k=GUN.k; tapaG.vis=sh==='tapa'&&k>.02; if(tapaG.vis){ TR.tapJ=Math.max(0,(TR.tapJ||0)-dt*5); const j=TR.tapJ; tapaG.p[0]=-.4-sin(cam.ph)*.012*cam.bob; tapaG.p[1]=-.3-(1-easeOutBack(clamp(k,0,1)))*.6+Math.abs(cos(cam.ph))*.012*cam.bob; tapaG.p[2]=-.68+j*.07; tapaG.r[0]=.05-j*.22; } }; }
