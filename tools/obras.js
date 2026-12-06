@@ -17,6 +17,7 @@ const NAVE={x0:-7.65,x1:2.55,z0:-19.85,z1:-11.45}, PORT=[-1.5,1.5], NH=5.4;
 const OFI={x0:-400.4,x1:-391.4,z0:-4.2,z1:3.9};
 const ESC={x0:-5.55,x1:-4.35,z0:-10.85,z1:-8.45};   // escalera a la oficina, contra el fondo del taller
 const OSUB=[-394.6,0,3.3];                             // dónde aparecés arriba (al lado de la escalera)
+OBR.extraStatic=[];   // lo que suman otros módulos a la geometría fija (la línea de fábrica)
 OBR.LADO=LADO; OBR.NAVE=NAVE; OBR.OFI=OFI; OBR.ESC=ESC;
 const has=id=>(S()[id]|0)>=2;
 OBR.has=has; OBR.st=id=>S()[id]|0;
@@ -214,13 +215,13 @@ function openAll(){ let ch=0;
   if(has('nave')&&!OPEN.nave){ OPEN.nave=1; ch=1; ar(NAVE); AREAS.push([PORT[0],PORT[1],-12.1,-10.2]); const B=[blk([PORT[0]-.2,PORT[1]+.2,-10.85,-10.0]),blk([PORT[0]-.2,PORT[1]+.2,-12.3,-11.45])]; nudge(B); }
   if(ch){ NAV.G={}; NAV.S={}; restatic(); }
   buildExt(); }
-OBR.openAll=openAll;
+OBR.openAll=openAll; OBR.nudge=nudge; OBR.blk=blk;
 
 /* el recorrido de los que trabajan (Kevin, Norma…) también tiene que llegar al taller de al lado y a la fábrica */
 NAV.z0=-20.2; NAV.NZ=Math.round((7.3+20.2)/NAV.r); NAV.G={}; NAV.S={};
 
 { const rs=restatic; restatic=function(){ SB=[]; buildRoom(); buildBack(); if(window.__GALP) buildGalpon(); if(window.__AMPL) buildAmpl();
-    if(OPEN.lado) buildLado(); if(OPEN.nave) buildNave(); if(OPEN.ofi) buildOfi();
+    if(OPEN.lado) buildLado(); if(OPEN.nave) buildNave(); if(OPEN.ofi) buildOfi(); for(const f of OBR.extraStatic) f();
     gl.bindBuffer(gl.ARRAY_BUFFER,sbuf); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(SB),gl.STATIC_DRAW); SBN=SB.length/12; }; }
 
 /* ---------- muebles e impresoras en los ambientes nuevos (la grilla los encastra) ---------- */
