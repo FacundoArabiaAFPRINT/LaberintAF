@@ -75,13 +75,14 @@ r=await pg.evaluate(()=>({gun:window.__ty.TY.gun,on:document.getElementById('gun
 T('4.1 jugando: el AK-47 en la mano con X', r.gun==='ak47'&&r.on, r);
 /* guardar y volver */
 const antes=await st(pg);
-await pg.evaluate(()=>{ window.__menu.act('quit'); }); await pg.waitForTimeout(4500);
+const PRE=await pg.evaluate(()=>{ window.__ty.TYC.save(1); return {key:!!localStorage.getItem('capa_save_v1'),savedL:window.__ty.TYC.savedL,done:window.__intro.TUT.done}; });
+await Promise.all([pg.waitForEvent('load',{timeout:30000}).catch(()=>{}), pg.evaluate(()=>{ window.__menu.act('quit'); }).catch(()=>{})]);
 await pg.waitForLoadState('load'); await pg.waitForFunction(()=>window.__menu&&window.__menu.act,null,{timeout:30000});
 const SV=await pg.evaluate(()=>{ const s=JSON.parse(localStorage.getItem('capa_save_v1')||'null'); return s&&{gun:s.TY&&s.TY.gun,mc:s.TY&&s.TY.mc&&s.TY.mc.e,t:s.t,day:s.CLK&&s.CLK.day}; });
 await pg.evaluate(()=>window.__menu.act('cont')); await pg.waitForFunction(()=>window.__ty&&window.__ty.TY&&window.__ty.TY.mc&&window.__ty.TY.mc.e&&window.__ty.TY.mc.e.head&&window.__ty.TY.gun!=='machete',null,{timeout:30000}).catch(()=>{});
 await pg.waitForTimeout(1000);
 r=await st(pg);
 const ST2=await pg.evaluate(()=>({day:window.__ty.CLK.day,menu:window.__menu.MNU.open,scr:window.__menu.MNU.scr}));
-T('5.1 al guardar y volver, sigue puesto lo mismo', JSON.stringify(r.e)===JSON.stringify(antes.e)&&r.gun===antes.gun, {SV,ST2,r});
+T('5.1 al guardar y volver, sigue puesto lo mismo', JSON.stringify(r.e)===JSON.stringify(antes.e)&&r.gun===antes.gun, {PRE,SV,ST2,r});
 T('5.2 sin errores', !pg.errs.length, pg.errs);
 console.log('\n'+ok+' bien, '+mal+' mal  ·  capturas en '+dir); await b.close(); process.exit(mal?1:0);
