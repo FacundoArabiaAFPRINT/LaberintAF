@@ -390,17 +390,45 @@ function prog(vs,fs,attrs){const p=gl.createProgram();gl.attachShader(p,sh(gl.VE
   const u={},n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);
   for(let i=0;i<n;i++){const inf=gl.getActiveUniform(p,i);u[inf.name]=gl.getUniformLocation(p,inf.name);} return {p,u};}
 const FP='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n';
+/* ---- estilo de historieta: rayado a tinta pegado a las superficies (lo usan la casa, los objetos y el barrio) ----
+   Trazos en diagonal que se cortan y afinan en las puntas, como hechos a pluma. La separación acompaña la distancia
+   (de cerca finos, de lejos más abiertos) para que en pantalla siempre se lean como rayas y nunca como ruido. */
+const INKFN=`
+float ih2(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+float ivn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(ih2(i),ih2(i+vec2(1.0,0.0)),f.x),mix(ih2(i+vec2(0.0,1.0)),ih2(i+vec2(1.0,1.0)),f.x),f.y); }
+float iline(vec2 q,float w){ float u=q.x, id=floor(u), f=abs(fract(u)-0.5), aa=fwidth(u)+0.0002;
+  float t=q.y*0.21+ih2(vec2(id,1.7))*13.0, sg=floor(t), k=fract(t);
+  float on=step(0.42,ih2(vec2(id,sg))), tip=smoothstep(0.0,0.1,k)*smoothstep(1.0,0.86,k);
+  float ww=w*on*(0.35+0.65*tip)*(0.7+0.6*ih2(vec2(sg,id+3.0)))*step(0.02,tip);
+  return (1.0-smoothstep(ww-aa,ww+aa,f))*step(0.004,ww)*(1.0-smoothstep(0.28,0.6,aa)); }
+vec2 iplane(vec3 p,vec3 n){ vec3 a=abs(n); return a.y>0.7?p.xz:(a.x>a.z?vec2(p.z,p.y):vec2(p.x,p.y)); }
+float ioct(float dist,out float fr){ float lg=log2(max(dist,0.5)*1.5), oc=floor(lg); fr=lg-oc; return exp2(oc); }
+float hatch(vec3 p,vec3 n,float dist,float dens){ vec2 s=iplane(p,n); float fr, sp=ioct(dist,fr)*0.019;
+  vec2 d1=vec2(s.x+s.y,s.x-s.y)*0.7071;
+  float pat=smoothstep(0.36,0.58,ivn(s*0.9+3.7)*0.65+ivn(s*2.7+1.3)*0.35);   // se raya por manchas, no todo parejo
+  float a=mix(iline(d1/sp,0.13*dens),iline(d1/(sp*2.0)+7.3,0.13*dens),fr);
+  return a*pat*(1.0-smoothstep(45.0,80.0,dist)); }
+float hatch2(vec3 p,vec3 n,float dist,float dens){ vec2 s=iplane(p,n); float fr, sp=ioct(dist,fr)*0.024;   // rayado cruzado: para la sombra más honda
+  vec2 d2=vec2(s.x-s.y*0.5,s.x*0.5+s.y)*0.894;
+  return mix(iline(d2.yx/sp+2.1,0.12*dens),iline(d2.yx/(sp*2.0)+5.9,0.12*dens),fr)*(1.0-smoothstep(45.0,80.0,dist)); }
+float iscr1(vec2 q){ vec2 id=floor(q), f=fract(q)-0.5; float r=ih2(id+0.37); if(r>0.3) return 0.0;
+  float a=(ih2(id+7.1)-0.5)*1.1+0.785; vec2 d=vec2(cos(a),sin(a)), c0=(vec2(ih2(id+1.3),ih2(id+2.9))-0.5)*0.36, pq=f-c0;
+  float L=0.12+0.2*ih2(id+4.4), t=clamp(dot(pq,d),-L,L), ds=length(pq-d*t), aa=max(fwidth(q.x),fwidth(q.y))+0.0002, w=0.016*(1.0-abs(t)/L*0.7);
+  return (1.0-smoothstep(w-aa,w+aa,ds))*(1.0-smoothstep(0.1,0.3,aa)); }
+float scratch(vec3 p,vec3 n,float dist){ vec2 s=iplane(p,n); float fr, sp=ioct(dist,fr)*0.16;                 // rasguños sueltos de pluma: le dan mano a las superficies lisas
+  return mix(iscr1(s/sp),iscr1(s/(sp*2.0)+3.3),fr)*(1.0-smoothstep(30.0,60.0,dist)); }
+`;
 const TOON=prog(`#version 300 es
 layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor; layout(location=2) in vec3 aSN; layout(location=3) in vec3 aCol;
 uniform mat4 uVP; uniform mat4 uM; uniform mat3 uN; uniform mat4 uSVP; uniform vec3 uOS;
-out vec3 vN; out vec3 vCol; out float vLY; out vec3 vH; out vec3 vW; out vec4 vSh; out vec3 vO;
-void main(){ vec4 w=uM*vec4(aPos,1.0); vN=uN*aNor; vCol=aCol; vLY=aPos.y; vO=aPos*uOS; vH=(uM*vec4(aPos,0.0)).xyz; vW=w.xyz; vSh=uSVP*vec4(w.xyz+normalize(vN)*0.05,1.0); gl_Position=uVP*w; }`,
+out vec3 vN; out vec3 vCol; out float vLY; out vec3 vH; out vec3 vW; out vec4 vSh; out vec3 vO; out vec3 vK; out vec3 vKN;
+void main(){ vec4 w=uM*vec4(aPos,1.0); vN=uN*aNor; vCol=aCol; vLY=aPos.y; vO=aPos*uOS; vK=aPos*vec3(length(uM[0].xyz),length(uM[1].xyz),length(uM[2].xyz)); vKN=aNor; vH=(uM*vec4(aPos,0.0)).xyz; vW=w.xyz; vSh=uSVP*vec4(w.xyz+normalize(vN)*0.05,1.0); gl_Position=uVP*w; }`,
 `#version 300 es
 precision highp float; precision highp sampler2DShadow;
 uniform vec3 uL; uniform float uClip,uLines,uAmb,uUnlit,uBands,uStat,uShOn,uFogD,uReal,uNight; uniform vec3 uCol2,uEye,uFogC,uTint,uSunC,uSkyC,uGndC,uFogL,uLitC,uShC; uniform vec3 uLP[8]; uniform sampler2DShadow uSh;
-in vec3 vN; in vec3 vCol; in float vLY; in vec3 vH; in vec3 vW; in vec4 vSh; in vec3 vO;
+in vec3 vN; in vec3 vCol; in float vLY; in vec3 vH; in vec3 vW; in vec4 vSh; in vec3 vO; in vec3 vK; in vec3 vKN;
 layout(location=0) out vec4 oC; layout(location=1) out vec4 oN;
-vec3 aces(vec3 x){return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0);}
+`+INKFN+`vec3 aces(vec3 x){return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0);}
 float hsh(vec3 p){p=fract(p*vec3(0.1031,0.1030,0.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 float vns(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
  return mix(mix(mix(hsh(i),hsh(i+vec3(1.0,0.0,0.0)),f.x),mix(hsh(i+vec3(0.0,1.0,0.0)),hsh(i+vec3(1.0,1.0,0.0)),f.x),f.y),
@@ -415,18 +443,24 @@ void main(){ if(vLY>uClip) discard; vec3 c=vCol; if(uBands>0.0) c=mix(c,uCol2,st
     vec3 alb=pow(c,vec3(2.2)); vec3 v=normalize(uEye-vW); float nd=dot(n,uL), sh2=smoothstep(0.3,0.7,sh);
     float lit=(uReal<1.5?0.2+0.8*smoothstep(-0.25,0.15,nd):smoothstep(0.0,0.07,nd))*sh2;
     vec3 col=alb*mix(uShC*(0.84+0.3*(n.y*0.5+0.5)),uLitC,lit);
+    { float fd0=length(vW-uEye), hk=hatch(vK,vKN,fd0,1.0)*(1.0-lit)*(1.0-0.6*uNight); col=mix(col,col*vec3(0.36,0.32,0.54),hk*0.6); }
     if(uNight>0.01){ float l=0.0; for(int i=0;i<8;i++){ vec3 Lv=uLP[i]-vW; float dl=length(Lv); float a=max(dot(n,Lv/dl),0.0)*0.75+0.25; float k=max(1.0-dl/22.0,0.0); l+=a*k*k; } l=smoothstep(0.05,0.11,l)*0.5+smoothstep(0.3,0.4,l)*0.5; col+=alb*vec3(1.0,0.72,0.38)*l*uNight*0.9; }
     if(uReal>3.5) col+=uLitC*smoothstep(0.9,0.94,dot(n,normalize(v+uL)))*sh2*(uReal>4.5?0.55:0.25);
     if(uFogD>0.0){ float fd=length(vW-uEye); col=mix(col,uFogL,1.0-exp(-pow(fd*uFogD,1.5))); }
     vec3 hh=max(col-0.8,0.0); oC=vec4(pow(min(min(col,vec3(0.8))+hh/(1.0+2.5*hh),1.0),vec3(1.0/2.2)),1.0); return; }
   if(!gl_FrontFacing){ oC=vec4(c*0.45*uAmb*uTint,1.0); return; }
-  float d=dot(n,uL); float wl=clamp(d*0.55+0.45,0.0,1.0); wl=wl*wl*(3.0-2.0*wl); wl=mix(wl,floor(wl*3.0+0.5)/3.0,0.8); wl*=mix(0.3,1.0,smoothstep(0.3,0.7,sh));
-  float b=0.44+0.56*wl;
-  float g1=vns(vH*2.3),wr=vns(vH*0.8+3.1);
-  c*=0.97+0.05*g1; c=mix(c,c*0.88,smoothstep(0.62,0.8,wr)*0.18);
-  if(uStat>0.5) c*=mix(0.84,1.0,smoothstep(0.0,0.8,vW.y));
-  float l=dot(c,vec3(0.3,0.59,0.11)); c=max(mix(vec3(l),c,1.16),0.0);
-  c*=b*uAmb; c*=mix(vec3(0.74,0.78,1.0),vec3(1.04,1.0,0.94),wl); c*=0.9+0.1*clamp(n.y*0.5+0.5,0.0,1.0); c*=uTint;
+  // tres tonos planos (luz de lleno, luz, sombra) con borde neto; la sombra tira al violeta y lleva rayado a tinta
+  float d=dot(n,uL), sh2=smoothstep(0.3,0.7,sh), fd=length(vW-uEye);
+  float lit=smoothstep(-0.02,0.04,d)*sh2, hi=smoothstep(0.66,0.7,d)*sh2, deep=1.0-smoothstep(-0.62,-0.56,d);
+  float wr=vns(vH*0.8+3.1);
+  c=mix(c,c*0.9,smoothstep(0.62,0.8,wr)*0.14);
+  if(uStat>0.5) c*=mix(0.88,1.0,smoothstep(0.0,0.8,vW.y));
+  float l=dot(c,vec3(0.3,0.59,0.11)), mx=max(c.r,max(c.g,c.b)), mn=min(c.r,min(c.g,c.b));
+  c=max(mix(vec3(l),c,1.14+0.3*(1.0-(mx-mn)/(mx+0.001))),0.0);              // más vivo: lo apagado se aleja del gris
+  vec3 cs=c*mix(vec3(0.6,0.58,0.82),vec3(0.52,0.49,0.76),deep), cl=c*vec3(1.03,1.0,0.95)+c*0.08*hi+vec3(0.035,0.03,0.02)*hi;
+  float hk=hatch(vK,vKN,fd,1.0)*(1.0-lit), hk2=hatch2(vK,vKN,fd,1.0)*deep*(1.0-lit), sc=scratch(vK,vKN,fd);
+  c=mix(cs,cl,lit); c=mix(c,c*vec3(0.4,0.36,0.56),max(max(hk,hk2)*0.6,sc*0.3));
+  c*=mix(1.0,uAmb,0.82)*uTint*(0.94+0.06*clamp(n.y*0.5+0.5,0.0,1.0));
   if(uFogD>0.0){ float fd=length(vW-uEye); c=mix(c,uFogC,1.0-exp(-pow(fd*uFogD,1.5))); }
   if(uLines>0.0){ c*=1.0-0.1*step(0.5,fract(vLY*uLines)); if(fract(uLines)>0.25&&abs(vLY-0.021)<0.0032) c*=0.3; if(uClip<100.0&&uClip-vLY<0.007) c=mix(c,vec3(1.0,0.96,0.75),0.6); }
   oC=vec4(c,1.0); }`,
@@ -1146,17 +1180,17 @@ const SKYFN='vec3 aces(vec3 x){return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0
 const MAIN=program(`#version 300 es
 layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor; layout(location=2) in vec2 aUV; layout(location=3) in vec3 aCol;
 uniform mat4 uVP; uniform mat4 uSVP; uniform mat4 uMod;
-out vec3 vW; out vec3 vN; out vec2 vUV; out vec3 vC; out vec4 vS; out vec3 vL;
-void main(){ vec4 w=uMod*vec4(aPos,1.0); vW=w.xyz; vL=aPos; vN=mat3(uMod)*aNor; vUV=aUV; vC=aCol; vS=uSVP*vec4(vW+vN*0.07,1.0); gl_Position=uVP*w; }`,
+out vec3 vW; out vec3 vN; out vec2 vUV; out vec3 vC; out vec4 vS; out vec3 vL; out vec3 vNL;
+void main(){ vec4 w=uMod*vec4(aPos,1.0); vW=w.xyz; vL=aPos; vNL=aNor; vN=mat3(uMod)*aNor; vUV=aUV; vC=aCol; vS=uSVP*vec4(vW+vN*0.07,1.0); gl_Position=uVP*w; }`,
 `#version 300 es
 precision highp float; precision highp sampler2DShadow;
-in vec3 vW; in vec3 vN; in vec2 vUV; in vec3 vC; in vec4 vS; in vec3 vL;
+in vec3 vW; in vec3 vN; in vec2 vUV; in vec3 vC; in vec4 vS; in vec3 vL; in vec3 vNL;
 uniform sampler2D uTex; uniform sampler2D uNoise; uniform sampler2DShadow uSh;
 uniform vec3 uSun,uSunC,uSkyC,uGndC,uFogC,uEye,uHor,uTop,uEmC,uLitC,uShC;
 uniform vec4 uM; uniform vec2 uM2; uniform float uNight,uFogD,uWT; uniform vec4 uWx; uniform mat4 uRVP; uniform sampler2DShadow uRf;
 uniform vec3 uLP[8];
 layout(location=0) out vec4 oC; layout(location=1) out vec4 oN;
-vec3 tono(vec3 c){ vec3 h=max(c-0.8,0.0); return pow(min(min(c,vec3(0.8))+h/(1.0+2.5*h),1.0),vec3(1.0/2.2)); }
+`+INKFN+`vec3 tono(vec3 c){ vec3 h=max(c-0.8,0.0); return pow(min(min(c,vec3(0.8))+h/(1.0+2.5*h),1.0),vec3(1.0/2.2)); }
 void main(){
   vec4 t=texture(uTex,vUV*uM.x);
   if(uM2.y>0.5&&t.a<0.02) discard;
@@ -1184,6 +1218,8 @@ void main(){
     if(n.y>0.92&&vW.y<0.4&&wet>0.003){ float pm=texture(uNoise,vW.xz*0.093).r*0.6+texture(uNoise,vW.xz*0.029+0.31).r*0.4, th=0.76-0.13*uWx.z;
       pud=smoothstep(th,th+0.012,pm)*op; rim=(1.0-smoothstep(0.0,0.014,abs(pm-th-0.004)))*op; } }
   vec3 c=alb*mix(uShC*(0.84+0.3*(n.y*0.5+0.5)),uLitC,lit);
+  // rayado a tinta en la sombra (el follaje y lo transparente no se rayan; de noche, mucho menos)
+  if(uM2.x<0.5&&uM2.y<0.5){ float fd0=length(uEye-vW), hk=hatch(vL,vNL,fd0,1.0)*(1.0-lit)*(1.0-0.65*uNight)*(1.0-0.5*uWx.y), sc=scratch(vL,vNL,fd0)*(1.0-0.5*uNight); c=mix(c,c*vec3(0.34,0.3,0.52),max(hk*0.62,sc*0.34)); }
   vec3 v=normalize(uEye-vW);
   if(uNight>0.01){ float l=0.0; vec3 rfl=reflect(-v,n), tw=normalize(cross(n,v)+vec3(0.0001,0.0,0.0)); for(int i=0;i<8;i++){ vec3 L=uLP[i]-vW; float d=length(L); float a=max(dot(n,L/d),0.0)*0.75+0.25; float k=max(1.0-d/22.0,0.0); l+=a*k*k;
       if(wet>0.003){ vec3 dd=L/d-rfl; float da=dot(dd,tw); lsp+=exp(-(da*da*190.0+(dot(dd,dd)-da*da)*7.0))*k; } }   // el farol se refleja en el piso mojado como una raya hacia el que mira
@@ -1245,29 +1281,39 @@ in vec2 vUV; uniform sampler2D tC,tD,tN; uniform vec2 uPx; uniform float uNear,u
 vec3 vp(vec2 uv,float zz){ vec2 q=uv*2.0-1.0; return vec3(q.x*uTA.x*zz,q.y*uTA.y*zz,-zz); }
 float iz(vec2 uv){ float nd=texture(tD,uv).x*2.0-1.0; return (uFar+uNear-nd*(uFar-uNear))/(2.0*uNear*uFar); }
 vec3 nr(vec2 uv){ return texture(tN,uv).xyz*2.0-1.0; }
+float ph2(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+float pvn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(ph2(i),ph2(i+vec2(1.0,0.0)),f.x),mix(ph2(i+vec2(0.0,1.0)),ph2(i+vec2(1.0,1.0)),f.x),f.y); }
 void main(){
-  vec2 dx=vec2(uPx.x*uW,0.0), dy=vec2(0.0,uPx.y*uW), h=uPx*0.5;
+  vec2 h=uPx*0.5;
   vec3 c=(texture(tC,vUV+vec2(-h.x,-h.y)).rgb+texture(tC,vUV+vec2(h.x,-h.y)).rgb+texture(tC,vUV+vec2(-h.x,h.y)).rgb+texture(tC,vUV+h).rgb)*0.25;
   float w0=iz(vUV), z=1.0/w0;
-  // tinta: saltos de profundidad y cambios de cara, con trazo grueso
-  float lap=iz(vUV+dx)+iz(vUV-dx)+iz(vUV+dy)+iz(vUV-dy)-4.0*w0;
-  float ed=smoothstep(0.02,0.06,max(-lap,lap*0.3)*z);
-  vec3 n0=nr(vUV);
-  float en=max(max(1.0-dot(n0,nr(vUV+dx)),1.0-dot(n0,nr(vUV-dx))),max(1.0-dot(n0,nr(vUV+dy)),1.0-dot(n0,nr(vUV-dy))));
-  en=smoothstep(0.3,0.75,en);
-  float e=max(ed,en*0.92)*(1.0-smoothstep(70.0,260.0,z));
+  // tinta a pluma: el contorno (saltos de profundidad) va con trazo grueso y las aristas con uno más fino.
+  // El trazo tiembla apenas, cambia de grosor a lo largo como si variara la presión, y de cerca es más gordo que de lejos
+  vec2 pp=vUV/uPx;
+  vec2 jit=(vec2(pvn(pp/41.0),pvn(pp/41.0+17.3))-0.5)*uPx*uW*1.1;
+  float press=0.7+0.6*pvn(pp/110.0+4.1), wd=uW*press*clamp(4.5/z,0.6,1.75);
+  vec2 uv=vUV+jit, dx=vec2(uPx.x*wd*1.45,0.0), dy=vec2(0.0,uPx.y*wd*1.45), dg=uPx*wd*1.03;
+  float wc=iz(uv);
+  float lap=iz(uv+dx)+iz(uv-dx)+iz(uv+dy)+iz(uv-dy)-4.0*wc, lap2=iz(uv+dg)+iz(uv-dg)+iz(uv+vec2(dg.x,-dg.y))+iz(uv-vec2(dg.x,-dg.y))-4.0*wc;
+  float ed=smoothstep(0.02,0.055,max(max(-lap,lap*0.3),max(-lap2,lap2*0.3))/wc);
+  vec2 ex=dx*0.52, ey=dy*0.52; vec3 n0=nr(uv);
+  float en=max(max(1.0-dot(n0,nr(uv+ex)),1.0-dot(n0,nr(uv-ex))),max(1.0-dot(n0,nr(uv+ey)),1.0-dot(n0,nr(uv-ey))));
+  en=smoothstep(0.3,0.7,en);
+  float e=max(ed,en*0.9)*(1.0-smoothstep(90.0,300.0,z));
+  n0=nr(vUV);
   float ao=0.0; float rad=clamp(uFocal*uAOR/z,3.0,70.0); vec3 P0=vp(vUV,z), nv=normalize(uV3*n0);
   for(int i=0;i<8;i++){ float an=float(i)*0.7854+0.35; vec2 dir=vec2(cos(an),sin(an))*uPx*rad;
-    for(int j=1;j<=2;j++){ vec2 uv=vUV+dir*(float(j)*0.5-mod(float(i),2.0)*0.17); vec3 dv=vp(uv,1.0/iz(uv))-P0; float l2=dot(dv,dv);
+    for(int j=1;j<=2;j++){ vec2 uv2=vUV+dir*(float(j)*0.5-mod(float(i),2.0)*0.17); vec3 dv=vp(uv2,1.0/iz(uv2))-P0; float l2=dot(dv,dv);
       ao+=max(dot(nv,dv)*inversesqrt(l2+0.000001)-0.14,0.0)/(1.0+l2/(uAOR*uAOR*0.5)); } }
   ao=clamp(ao/16.0*uAOT,0.0,1.0)*(1.0-smoothstep(40.0,90.0,z))*step(uNear*1.2,z);
-  c*=mix(vec3(1.0),vec3(0.5,0.46,0.66),ao*uAO);
-  // color: más saturado y con más contraste; la luz se agrupa en escalones suaves
-  float l=dot(c,vec3(0.299,0.587,0.114));
-  c=max(mix(vec3(l),c,uSat),0.0)*uGrade; c=mix(c,c*c*(3.0-2.0*c),0.3);
-  float q=floor(l*6.0+0.5)/6.0; c*=mix(1.0,q/max(l,0.02),0.16);
-  c=mix(c,vec3(0.06,0.04,0.085),e*uInk);
-  vec2 v=vUV-0.5; c*=1.0-dot(v,v)*0.16;
+  ao=smoothstep(0.18,0.5,ao)*0.8+ao*0.2;                                   // la sombra de los rincones también en un tono plano
+  c*=mix(vec3(1.0),vec3(0.62,0.56,0.8),ao*uAO);
+  // color: vivo y claro. Lo apagado se satura más que lo que ya es fuerte; un poco de contraste y los medios tonos levantados
+  float l=dot(c,vec3(0.299,0.587,0.114)), mx=max(c.r,max(c.g,c.b)), mn=min(c.r,min(c.g,c.b));
+  c=max(mix(vec3(l),c,uSat*(1.0+0.3*(1.0-(mx-mn)/(mx+0.001)))),0.0)*uGrade;
+  c=mix(c,c*c*(3.0-2.0*c),0.2); c=pow(c,vec3(0.93));
+  c=mix(c,vec3(0.045,0.03,0.07),e*uInk);
+  vec2 v=vUV-0.5; c*=1.0-dot(v,v)*0.08;
   o=vec4(c,1.0);
 }
 `);
