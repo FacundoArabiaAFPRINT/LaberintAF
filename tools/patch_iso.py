@@ -32,11 +32,7 @@ rep("const TU=TOON.u; gl.useProgram(TOON.p); gl.enable(gl.CULL_FACE); gl.cullFac
 rep("bindMesh(sbuf,48,true); gl.drawArrays(gl.TRIANGLES,0,SBN);", "bindMesh(sbuf,48,true); if(isoNow()) gl.disable(gl.CULL_FACE); gl.drawArrays(gl.TRIANGLES,0,SBN); gl.enable(gl.CULL_FACE);")
 rep("for(const n of DL){ if(!n.v||n.fr!==fr||(n.ns&&n.ch&&n.ch.lod)) continue;", "const io=isoNow(); for(const n of DL){ if(!n.v||n.fr!==fr||(n.ns&&n.ch&&n.ch.lod)||(io&&n.fp)) continue;")
 rep("for(const q of quads){ if(q.blend!==!!pass) continue; if(q.node&&!q.node.v) continue;", "for(const q of quads){ if(q.blend!==!!pass) continue; if(q.node&&!q.node.v) continue; if(q.fp&&isoNow()) continue;")
-# --- la gente: carteles que miran a la cámara de arriba ---
-rep("uniform mat4 uVP; uniform mat4 uSVP; uniform vec3 uC,uR,uL; uniform vec2 uS;\nout vec2 vUV; out vec3 vW; out vec4 vSh;\nvoid main(){ vec3 w=uC+uR*(aPos.x*uS.x)+vec3(0.0,(aPos.y+0.5)*uS.y,0.0);",
-    "uniform mat4 uVP; uniform mat4 uSVP; uniform vec3 uC,uR,uL,uUp; uniform vec2 uS;\nout vec2 vUV; out vec3 vW; out vec4 vSh;\nvoid main(){ vec3 w=uC+uR*(aPos.x*uS.x)+uUp*((aPos.y+0.5)*uS.y);")
-rep("const SU=SPR.u; gl.useProgram(SPR.p);", "const SU=SPR.u; gl.useProgram(SPR.p); if(isoNow()){ const ux=VW[1], uy=VW[5], uz=VW[9], k=.55; gl.uniform3f(SU.uUp,ux*k,uy*k+(1-k),uz*k); } else gl.uniform3f(SU.uUp,0,1,0);")
-rep("fr=c.root.fr, K=fr?CW:CI,", "fr=c.root.fr, K=isoNow()?(fr?ISO.ew:ISO.ei):fr?CW:CI,")
+# --- la gente: son cuerpos en 3D (bodyDraw), se ven bien desde cualquier cámara sin tocar nada ---
 # --- el barrio: cortado a la misma altura; el follaje solo cerca tuyo; los cortes se ven macizos ---
 rep("uniform vec4 uM; uniform vec2 uM2; uniform float uNight,uFogD,uWT;", "uniform vec4 uM; uniform vec2 uM2; uniform float uNight,uFogD,uWT,uCut,uIsoM,uIsoH,uIsoR; uniform vec3 uPC; uniform vec2 uIsoF;")
 rep("vec3 tono(vec3 c){ vec3 h=max(c-0.8,0.0); return pow(min(min(c,vec3(0.8))+h/(1.0+2.5*h),1.0),vec3(1.0/2.2)); }", "vec3 tono(vec3 c){ vec3 h=max(c-0.8,0.0); return pow(min(min(c,vec3(0.8))+h/(1.0+2.5*h),1.0),vec3(1.0/2.2)); }\nbool isoCut(vec3 w,float lo){ if(uIsoM<0.5) return false; vec2 d=w.xz-uPC.xz; float al=dot(d,uIsoF); if(uIsoM<1.5) return (w.y>lo&&al<0.35)||(w.y>uIsoH&&length(d)<uIsoR); float la=abs(d.x*uIsoF.y-d.y*uIsoF.x); return w.y>lo&&al<0.35&&al>-18.0&&la<2.4; }\n")
