@@ -446,7 +446,7 @@ void main(){ if(vLY>uClip) discard; vec3 c=vCol; if(uBands>0.0) c=mix(c,uCol2,st
     { float fd0=length(vW-uEye), hk=hatch(vK,vKN,fd0,1.0)*(1.0-lit)*(1.0-0.6*uNight); col=mix(col,col*vec3(0.36,0.32,0.54),hk*0.6); }
     if(uNight>0.01){ float l=0.0; for(int i=0;i<8;i++){ vec3 Lv=uLP[i]-vW; float dl=length(Lv); float a=max(dot(n,Lv/dl),0.0)*0.75+0.25; float k=max(1.0-dl/22.0,0.0); l+=a*k*k; } l=smoothstep(0.05,0.11,l)*0.5+smoothstep(0.3,0.4,l)*0.5; col+=alb*vec3(1.0,0.72,0.38)*l*uNight*0.9; }
     if(uReal>3.5) col+=uLitC*smoothstep(0.9,0.94,dot(n,normalize(v+uL)))*sh2*(uReal>4.5?0.55:0.25);
-    if(uFogD>0.0){ float fd=length(vW-uEye); col=mix(col,uFogL,1.0-exp(-pow(fd*uFogD,1.5))); }
+    if(uFogD>0.0){ float fd=length(vW-uEye); col=mix(col,uFogL,1.0-exp(-pow(max(fd-480.0,0.0)*uFogD,1.5))); }
     vec3 hh=max(col-0.8,0.0); oC=vec4(pow(min(min(col,vec3(0.8))+hh/(1.0+2.5*hh),1.0),vec3(1.0/2.2)),1.0); return; }
   if(!gl_FrontFacing){ oC=vec4(c*0.45*uAmb*uTint,1.0); return; }
   // tres tonos planos (luz de lleno, luz, sombra) con borde neto; la sombra tira al violeta y lleva rayado a tinta
@@ -461,7 +461,7 @@ void main(){ if(vLY>uClip) discard; vec3 c=vCol; if(uBands>0.0) c=mix(c,uCol2,st
   float hk=hatch(vK,vKN,fd,1.0)*(1.0-lit), hk2=hatch2(vK,vKN,fd,1.0)*deep*(1.0-lit), sc=scratch(vK,vKN,fd);
   c=mix(cs,cl,lit); c=mix(c,c*vec3(0.4,0.36,0.56),max(max(hk,hk2)*0.6,sc*0.3));
   c*=mix(1.0,uAmb,0.82)*uTint*(0.94+0.06*clamp(n.y*0.5+0.5,0.0,1.0));
-  if(uFogD>0.0){ float fd=length(vW-uEye); c=mix(c,uFogC,1.0-exp(-pow(fd*uFogD,1.5))); }
+  if(uFogD>0.0){ float fd=length(vW-uEye); c=mix(c,uFogC,1.0-exp(-pow(max(fd-480.0,0.0)*uFogD,1.5))); }
   if(uLines>0.0){ c*=1.0-0.1*step(0.5,fract(vLY*uLines)); if(fract(uLines)>0.25&&abs(vLY-0.021)<0.0032) c*=0.3; if(uClip<100.0&&uClip-vLY<0.007) c=mix(c,vec3(1.0,0.96,0.75),0.6); }
   oC=vec4(c,1.0); }`,
  ['aPos','aNor','aSN','aCol']);
@@ -892,7 +892,7 @@ layout(location=0) out vec4 oC; layout(location=1) out vec4 oN;
   col=mix(col,col*vec3(0.36,0.32,0.54),max(hk*0.55*(1.0-0.6*sk),sc*0.3)*(1.0-eyeW)); col*=1.0-0.3*smoothstep(0.7,0.86,rim)*(1.0-eyeW);
   if(uNight>0.01){ float l=0.0; for(int i=0;i<8;i++){ vec3 Lv=uLP[i]-vW; float dl=length(Lv); float a=max(dot(n,Lv/dl),0.0)*0.75+0.25; float k=max(1.0-dl/22.0,0.0); l+=a*k*k; } l=smoothstep(0.05,0.11,l)*0.5+smoothstep(0.3,0.4,l)*0.5; col+=alb*vec3(1.0,0.72,0.38)*l*uNight*0.9; }
   col=mix(col,alb*mix(vec3(0.6,0.6,0.78),vec3(0.98,0.95,0.9),lit*0.6+0.4),uIn);
-  if(uFogD>0.0) col=mix(col,uFogL,1.0-exp(-pow(fd*uFogD,1.5)));
+  if(uFogD>0.0) col=mix(col,uFogL,1.0-exp(-pow(max(fd-480.0,0.0)*uFogD,1.5)));
   vec3 hh=max(col-0.8,0.0); oC=vec4(pow(min(min(col,vec3(0.8))+hh/(1.0+2.5*hh),1.0),vec3(1.0/2.2)),1.0); }`,
  ['aPos','aNor','aBP']);
 const BODYS=prog(`#version 300 es
@@ -1323,7 +1323,7 @@ void main(){
     c*=1.0-0.4*rim; }
   c+=alb*vec3(0.4,0.44,0.58)*uWx.w;
   vec3 em=mix(vec3(0.32),t.rgb,0.68)*vC*uEmC*uM.z; c+=em/(1.0+0.9*max(em.r,max(em.g,em.b)))*1.3;
-  float d=length(uEye-vW); c=mix(c,uFogC,1.0-exp(-pow(d*uFogD,1.5)));
+  float d=length(uEye-vW); c=mix(c,uFogC,1.0-exp(-pow(max(d-480.0,0.0)*uFogD,1.5)));
   oC=vec4(tono(c),t.a); oN=vec4(n*0.5+0.5,t.a);
 }
 `);
@@ -2605,7 +2605,9 @@ function dSeg(x,z){ let m=1e9; for(const g of SEGS){ const px=x-g.P[0], pz=z-g.P
 function where(x,z){ let m=1e9, S=STS[0]; for(const g of SEGS){ const px=x-g.P[0], pz=z-g.P[1], t=clamp(px*g.u[0]+pz*g.u[1],0,g.len), d=Math.hypot(px-g.u[0]*t,pz-g.u[1]*t); if(d<m){ m=d; S=g.S; } } return {st:S.n,zone:zoneOf(x,z)}; }
 /* la vereda del fondo del pasaje: el rectángulo entre la rotonda y la fachada */
 function culEn(x,z,r){ for(const L of CULS){ const px=x-L.cul.p[0], pz=z-L.cul.p[1], T=px*L.o[0]+pz*L.o[1], X=px*L.l[0]+pz*L.l[1]; if(T>-.5&&T<FZ-r&&Math.abs(X)<FZ-r) return true; } return false; }
-function walkable(x,z){ const r=.32, az=OPT.ride?0:afZone(x,z); if(!az&&dSeg(x,z)>FZ-r&&!inPoly(PLZ.P,x,z)&&!culEn(x,z,r)&&(OPT.ride||!tiendaEn(x,z))) return false; for(const c of COLL) if(Math.hypot(x-c[0],z-c[1])<c[2]+r) return false; for(const c of DYN) if(Math.hypot(x-c[0],z-c[1])<c[2]+r) return false; return true; }
+/* la plaza, con un margen: su borde se pisa con la franja caminable de la calle (si no, quedaba una raya de 30 cm sin piso y no se podía entrar) */
+function plazaEn(x,z){ if(!PLZ.P.length) return false; if(!PLZ.W) PLZ.W=PLZ.P.map(p=>v2add(p,v2n(v2sub(p,PLZ.c)),1.3)); return inPoly(PLZ.W,x,z); }
+function walkable(x,z){ const r=.32, az=OPT.ride?0:afZone(x,z); if(!az&&dSeg(x,z)>FZ-r&&!plazaEn(x,z)&&!culEn(x,z,r)&&(OPT.ride||!tiendaEn(x,z))) return false; for(const c of COLL) if(Math.hypot(x-c[0],z-c[1])<c[2]+r) return false; for(const c of DYN) if(Math.hypot(x-c[0],z-c[1])<c[2]+r) return false; return true; }
 const DYN=[], OPT={ride:0};
 function slide(ox,oz,nx,nz){ for(let it=0;it<2;it++) for(const A of [COLL,DYN]) for(const c of A){ const dx=nx-c[0], dz=nz-c[1], d=Math.hypot(dx,dz), m=c[2]+.321; if(d<m&&d>1e-5){ nx=c[0]+dx/d*m; nz=c[1]+dz/d*m; } }
   if(!walkable(nx,nz)){ const dx=nx-ox, dz=nz-oz; let ok=false;
@@ -3721,7 +3723,7 @@ function sleepNow(forced){ if(dayOpen) return; dayOpen=true; const f=$('fade'); 
     const row=(a,b,neg)=>'<div><span>'+a+'</span><span'+(neg?' class="neg"':'')+'>'+b+'</span></div>';
     $('dayl').innerHTML=row('Pedidos entregados',__DAY.sales)+row('Ingresos','+$'+E)+(__DAY.tips?row('De eso, propinas','$'+__DAY.tips):'')+row('Compras','-$'+S,S>0)+(rent?row('Alquiler','-$'+rent,true):'')+row('Luz','-$'+luz,true)+TC.rows.map(r=>row(r[0],r[1],r[2])).join('')+(intr?row('Interés del banco','-$'+intr+' (debés $'+DEBT+')',true):'')+
       '<div class="tot"><span>Balance</span><span'+(net<0?' class="neg"':'')+'>'+(net<0?'-':'+')+'$'+Math.abs(net)+'</span></div>'+
-      (lost.length?'<p>'+lost.length+' pedido'+(lost.length>1?'s':'')+' sin responder se perdieron.</p>':'')+(forced?'<p>Te dormiste en el piso a las 2. Arrancás a las 10, con el cuello torcido.</p>':'')+(money<0?'<p>Estás en rojo. El kiosco ya no te fía.</p>':'');
+      (lost.length?'<p>'+lost.length+' pedido'+(lost.length>1?'s':'')+' sin responder se perdieron.</p>':'')+(forced?'<p>A las 2 no dabas más: llegaste a tu casa como pudiste. Arrancás a las 10, con el cuello torcido.</p>':'')+(money<0?'<p>Estás en rojo. El kiosco ya no te fía.</p>':'');
     CLK.day++; CLK.min=forced?600:480; BUFF={}; __DAY.earn=0; __DAY.spent=0; __DAY.sales=0; __DAY.tips=0; warned={}; TYC.newDay();
     $('dayp').hidden=false; if(document.pointerLockElement&&document.exitPointerLock) document.exitPointerLock(); for(const k in keys) keys[k]=false; f.classList.remove('on'); },650); }
 function closeDay(){ dayOpen=false; $('dayp').hidden=true; $('dayx').textContent='Arrancar el día'; canvas.focus(); sfx.start(); }
@@ -7154,6 +7156,18 @@ function f47Try(sleep){ if(!started||!TUT.done||FIGHT||ROB||AMB||COUR||dayOpen||
   if(!s.on){ s.on=1; s.s=0; phSig=''; TYC.banner('MISIÓN NUEVA',M.t); sfx.vib(); } s.s=0;
   if(sleep&&CLK.min<F47.T){ CLK.min=F47.T; const f=$('fade'); f.classList.add('on'); setTimeout(()=>f.classList.remove('on'),900); setTimeout(()=>{ if(!FIGHT) fightStart(); },700); }
   else fightStart(); return true; }
+/* al terminar el día amanecés en tu casa, al lado de la cama, estés donde estés (antes quedabas parado donde te agarraba la noche) */
+function wakeHome(){ if(!ZONE&&!inTall()&&nearBed()) return false;
+  GUN.on=false; ffStop(); if(TR.cf) cfFail(); if(TY.ride||TY.vp){ TY.ride=0; TY.vp=null; }
+  if(ZONE||CARRYD.length){ ZONE=0; TYC.onZone(0); } ZONE=0;
+  let x=1.85, z=4.0, yaw=PI/2; const f=bedF();
+  if(f){ const r=f.rect, cx=(r[0]+r[1])/2, cz=(r[2]+r[3])/2, R=.29, O=BLOCK.concat(FURN.filter(g=>!g.def.flat).map(g=>g.rect)), busy=(px,pz)=>!inArea(px,pz)||O.some(b=>px>b[0]-R&&px<b[1]+R&&pz>b[2]-R&&pz<b[3]+R);
+    /* el lugar libre más cerca de la cama: se busca en anillos cada vez más abiertos alrededor de ella */
+    let best=null; for(const d of [.45,.7,1,1.4,1.9,2.5]){ const x0=r[0]-d, x1=r[1]+d, z0=r[2]-d, z1=r[3]+d, C=[]; for(let t=x0;t<=x1+1e-6;t+=.25) C.push([t,z0],[t,z1]); for(let t=z0;t<=z1+1e-6;t+=.25) C.push([x0,t],[x1,t]);
+      for(const q of C){ if(busy(q[0],q[1])) continue; const dd=Math.hypot(q[0]-cx,q[1]-cz); if(!best||dd<best[2]) best=[q[0],q[1],dd]; } if(best) break; }
+    if(best){ x=best[0]; z=best[1]; yaw=Math.atan2(cx-x,cz-z); } }
+  cam.p[0]=x; cam.p[1]=1.55; cam.p[2]=z; cam.yaw=yaw; cam.pitch=-.1; MOV.vx=MOV.vz=0; MOV.gnd=null; labels(); setHint(); camSync(); return true; }
+{ const sl=sleepNow; sleepNow=function(forced){ const was=dayOpen; sl(forced); if(!was&&dayOpen) setTimeout(wakeHome,430); }; window.__wakeHome=wakeHome; }
 { const sl=sleepNow; sleepNow=function(forced){ if(FIGHT) return; if(!forced&&f47Try(1)) return; sl(forced); };
   const tk=TYC.tick; TYC.tick=function(dt){ tk.call(TYC,dt); if(started&&TUT.done){ f47Due(); if(CLK.min>=F47.T) f47Try(0); } };   /* f47Due anota desde qué día está pendiente */
   /* guardados de antes: las fotos del arreglo, el aviso del color y el paso que ya no existe */

@@ -70,6 +70,15 @@ const O = await p.evaluate(() => { const LT = window.__LOTS, hi = LT.findIndex(l
     feria: B.walk(s.feria.x + s.feria.nx * 1.2, s.feria.z + s.feria.nz * 1.2), plaza: B.walk(B.plaza.c[0] + 6, B.plaza.c[1] + 3), tris: B.tris, chunks: B.chunks.length, draw: typeof window.__barrioDraw, lv: !!window.__lineVAO }; });
 T('tu casa, el baldío de al lado y la casa que sigue están donde las obras los buscan', O.hi > 1 && O.w[0] === 11 && O.w[1] === 8.66 && O.w[2] === 9, O.w);
 T('están la parada, el pasacalle, la feria, el desaguadero y las rutas', O.spots.length === 0 && O.rutas.includes('N2') && O.rutas.includes('W1'), [O.spots, O.rutas]);
+// caminar de verdad (con el mismo paso del jugador, 6 cm): a la plaza desde sus cuatro veredas y hasta la puerta de cada lugar desde su vereda (probando desde varios puntos, por si justo hay un poste adelante).
+// La cuenta de arriba salta de a 80 cm y no ve una raya angosta sin piso; esta sí.
+const W = await p.evaluate(() => { const C = window.__capa, B = C.BARRIO, P = B.plaza.P, c = B.plaza.c;
+  const andar = (x, z, tx, tz, cerca) => { for (let n = 0; n < 1500; n++) { const dx = tx - x, dz = tz - z, l = Math.hypot(dx, dz); if (l < cerca) return 0; const q = B.slide(x, z, x + dx / l * .062, z + dz / l * .062); if (Math.hypot(q[0] - x, q[1] - z) < 1e-4) return +l.toFixed(2); x = q[0]; z = q[1]; } return -1; };
+  const plaza = []; for (let i = 0; i < P.length; i++) { const a = P[i], b2 = P[(i + 1) % P.length], m = [(a[0] + b2[0]) / 2, (a[1] + b2[1]) / 2], d = [m[0] - c[0], m[1] - c[1]], L = Math.hypot(d[0], d[1]); plaza.push(andar(m[0] + d[0] / L * 4, m[1] + d[1] / L * 4, c[0], c[1], 6)); }
+  const puertas = []; for (const q of C.PLACES) { if (q.k === 'desag' || q.k === 'plaza' || q.n === 'Galpón de la salida') continue; let r = 9; for (const k of [0, 1.2, -1.2, 2.4, -2.4]) { r = andar(q.x + q.nx * 2.5 + q.nz * k, q.z + q.nz * 2.5 - q.nx * k, q.x + q.nx * .5, q.z + q.nz * .5, 1.1); if (!r) break; } if (r) puertas.push([q.n, r]); }
+  return { plaza, puertas }; });
+T('se entra caminando a la plaza desde sus cuatro veredas', W.plaza.every(v => v === 0), W.plaza);
+T('se llega caminando desde la vereda hasta la puerta de cada lugar', W.puertas.length === 0, W.puertas);
 T('se puede estar en la parada, en la feria y en la plaza', O.bus && O.feria && O.plaza, [O.bus, O.feria, O.plaza]);
 T('los ganchos de las obras siguen (dibujar, líneas)', O.draw === 'function' && O.lv, [O.draw, O.lv]);
 T('el barrio no pesa de más (triángulos)', O.tris < 600000, [O.tris, O.chunks]);
