@@ -90,13 +90,13 @@ r=await ev(()=>{ const G=window.__glock, m=G.M(), g=m.g, c=window.__capa.cam, p0
 T('2.8 siguiéndolo a distancia y fuera de su vista, llega al corte de ruta', r.m===1&&r.looks>0, r);
 await pg.waitForTimeout(300); await pg.screenshot({path:dir+'/6-mision1-cumplida.png'}); await closeOv();
 /* ---------- 3. el corte de ruta ---------- */
-const st2=await ev(()=>{ const G=window.__glock, z=-128; return [400+G.roadN(z)-2,z]; });
+const st2=await ev(()=>{ const G=window.__glock, p=G.start(1); return [400+p[0],p[1]]; });
 await cam(st2[0],st2[1]+1.2,0,-.05); await step(2);
 r=await ev(()=>window.__ty.TYC.zoneAct()); T('3.1 el «!» de la misión 2, camino al corte', r==='gk_go', r);
 await ev(()=>window.__ph.phAct('gk_go')); await closeOv();
-r=await ev(()=>{ const G=window.__glock, m=G.M(); const xc=G.roadN(-152); return {i:m.i,n:m.foes.length,cut:!window.__capa.cam&&0,wall:[0,1,2].map(k=>0)}; });
+r=await ev(()=>{ const G=window.__glock, m=G.M(); return {i:m.i,n:m.foes.length,cut:!window.__capa.cam&&0,wall:[0,1,2].map(k=>0)}; });
 T('3.2 tres guardias de Los Bichos', r.i===1&&r.n===3, r);
-await cam(st2[0]+2,-146,0,-.03); await step(10); await pg.waitForTimeout(900); await pg.screenshot({path:dir+'/7-corte-de-ruta.png'});
+await cam(st2[0]+2,await ev(()=>window.__glock.ZB+6),0,-.03); await step(10); await pg.waitForTimeout(900); await pg.screenshot({path:dir+'/7-corte-de-ruta.png'});
 /* ruido: un tiro y se arma */
 r=await ev(()=>{ const G=window.__glock; G.alarm(); const m=G.M(); return {alarm:m.alarm,t:m.foes.map(c=>c.ety)}; });
 T('3.3 si te ven, son enemigos de verdad: de lejos, de cerca y con escudo', r.alarm&&['lejos','cerca','escudo'].every(t=>r.t.includes(t)), r);
@@ -110,15 +110,15 @@ r=await ev(()=>{ const G=window.__glock; window.__ph.phAct('gk_reducir'); const 
 T('3.6 lo reduce sin que se enteren los demás', r.down&&!r.alarm, r);
 r=await ev(()=>{ const G=window.__glock, m=G.M(), c=window.__capa.cam; for(const g of m.foes) g.sus=0; c.p[0]=m.lp[0]+.9; c.p[2]=m.lp[1]; return window.__ty.TYC.zoneAct(); });
 T('3.7 al lado de la caja: «Robar la caja del Pintor»', r==='gk_robar', r);
-r=await ev(()=>{ const G=window.__glock; window.__ph.phAct('gk_robar'); const m=G.M(), c=window.__capa.cam; c.p[0]=400+G.roadN(-110); c.p[2]=-110; for(let i=0;i<40&&G.M();i++) window.__ty.step(1,.05); return {m:G.S().m,M:!!G.M()}; });
+r=await ev(()=>{ const G=window.__glock; window.__ph.phAct('gk_robar'); const m=G.M(), c=window.__capa.cam; { const z=G.ZB+42; c.p[0]=400+G.roadN(z); c.p[2]=z; } for(let i=0;i<40&&G.M();i++) window.__ty.step(1,.05); return {m:G.S().m,M:!!G.M()}; });
 T('3.8 con la caja, lejos del corte: misión cumplida', r.m===2&&!r.M, r);
 await closeOv();
 /* ---------- 4. El Pintor ---------- */
-const st3=await ev(()=>{ const G=window.__glock; return [400-126,G.roadW(-126)-1]; });
+const st3=await ev(()=>{ const G=window.__glock, p=G.start(2); return [400+p[0],p[1]]; });
 await cam(st3[0]-1,st3[1],Math.PI/2,-.05); await step(2);
 r=await ev(()=>window.__ty.TYC.zoneAct()); T('4.1 el «!» de la misión 3, en la ruta oeste', r==='gk_go', r);
 await ev(()=>window.__ph.phAct('gk_go')); await closeOv();
-await cam(400-144,await ev(()=>window.__glock.roadW(-144)),Math.PI/2,-.04); await step(6); await pg.waitForTimeout(900); await pg.screenshot({path:dir+'/8-el-pintor.png'});
+{ const q=await ev(()=>{ const G=window.__glock, x=G.X3+16; return [400+x,G.roadW(x)]; }); await cam(q[0],q[1],Math.PI/2,-.04); } await step(6); await pg.waitForTimeout(900); await pg.screenshot({path:dir+'/8-el-pintor.png'});
 r=await ev(()=>{ const G=window.__glock, m=G.M(), c=window.__capa.cam; c.p[0]=m.p.root.p[0]+14; c.p[2]=m.p.root.p[2]+3; window.__ty.step(2,.05); return {fight:m.fight,t:m.foes.map(c=>c.ety)}; });
 T('4.2 al acercarte, se arma: El Pintor y tres más', r.fight&&r.t.length===4, r);
 r=await ev(()=>{ const G=window.__glock, m=G.M(), p=m.p; window.__ty.TY.hp=100; let n=0; while(p.hp>p.hp0*.44&&n<40){ G.hitFoe(p); n++; } window.__ty.step(4,.05); return {flee:!!p.flee,timer:m.timer,obj:m.obj}; });

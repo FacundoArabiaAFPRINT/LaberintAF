@@ -18,7 +18,8 @@ const CB=()=>window.__combate, AR=()=>window.__armas;
 const S=()=>TY.gk||(TY.gk={m:0});
 const W=(x,z)=>[CX+x,z];
 const dist=(p)=>Math.hypot(cam.p[0]-p[0],cam.p[2]-p[1]);
-const roadN=z=>36+(z+58)*(-33/293), roadW=x=>-(x+62)*(50/288);
+/* las rutas que salen del pueblo: la del norte (el final de Sabattini) y la del oeste (el final de Misiones). Todo lo de las misiones se mide desde ahí */
+const RN=BARRIO.spot.rutas.N2, RW=BARRIO.spot.rutas.W1, roadN=z=>RN.x+(z-RN.z)*RN.ox/RN.oz, roadW=x=>RW.z+(x-RW.x)*RW.oz/RW.ox, ZB=RN.z-40;
 let M=null;
 GK.M=()=>M;
 /* ---------- piezas del mundo ---------- */
@@ -92,11 +93,14 @@ function fail(why){ if(!M) return; const i=M.i; end(); sfx.no(); toast((why||'Se
 function done(i,html,cash){ end(); S().m=Math.max(S().m,i+1); reward(cash); sfx.done&&sfx.done(); brief('<b>MISIÓN CUMPLIDA · '+MIS[i].t+'</b><br><br>'+html+'<br><br><b>+$'+cash+'</b>','Seguir'); TYC.save&&TYC.save(1); }
 /* quién y dónde da cada misión */
 function BUS(){ const b=BARRIO.spot&&BARRIO.spot.bus; return b?{x:b.x+b.ux*3.1+b.nx*.6,z:b.z+b.uz*3.1+b.nz*.6,yaw:Math.atan2(-b.nx,-b.nz)}:{x:60,z:2,yaw:0}; }
-const START=[()=>{ const b=BUS(); return [b.x,b.z]; },()=>[roadN(-128)-2,-128],()=>[-126,roadW(-126)-1]];
+const START=[()=>{ const b=BUS(); return [b.x,b.z]; },()=>[roadN(RN.z-16)-2,RN.z-16],()=>[RW.x-12,roadW(RW.x-12)-1]];
 const avail=()=>started&&TUT.done&&CLK.day>=2&&S().m<3&&!M;
 /* ---------- misión 1: La pintada ---------- */
-const TAIL=[[33,-47],[35.5,-70],[38.5,-95],[41.5,-118],[44,-136],[45.5,-146]];
-function m1(){ const P=[wallSpot(51,6.5),wallSpot(38.5,-26),wallSpot(29,-36)], cols=['#2b9348','#ff4d6d','#3a86ff'];
+/* El Grafa sale de la juguetería, va por la vereda de Misiones hasta Sabattini y sube por ahí hasta la ruta norte */
+const JUG=(()=>{ const j=PLACES.find(p=>p.k==='jugue'); return j?[j.x,j.z]:[-12,-6]; })();
+const TAIL=(()=>{ const N=BARRIO.plan.ND, A=[[JUG[0],JUG[1]+6]].concat(['B','X','D','n2','N2'].map(k=>N[k]),[[RN.x+RN.ox*14,RN.z+RN.oz*14]]), O=5.6, dir=(a,b)=>{ const dx=b[0]-a[0], dz=b[1]-a[1], l=Math.hypot(dx,dz)||1; return [dx/l,dz/l]; }, out=[];
+  for(let i=0;i<A.length;i++){ const d0=i?dir(A[i-1],A[i]):dir(A[0],A[1]), d1=i<A.length-1?dir(A[i],A[i+1]):d0, n0=[d0[1],-d0[0]], n1=[d1[1],-d1[0]]; let mx=n0[0]+n1[0], mz=n0[1]+n1[1]; const k=O/Math.max(.45,(mx*n0[0]+mz*n0[1])); out.push([A[i][0]+mx*k,A[i][1]+mz*k]); } return out; })();
+function m1(){ const b0=BARRIO.spot.bus, nB=BARRIO.plan.ND.B, P=[wallSpot(b0.x-b0.ux*8+b0.nx*2.2,b0.z-b0.uz*8+b0.nz*2.2),wallSpot(nB[0]-13,nB[1]-6.4),wallSpot(JUG[0]+6.5,JUG[1]-.5)], cols=['#2b9348','#ff4d6d','#3a86ff'];
   M={i:0,st:'pistas',seen:[0,0,0],P,obj:'Encontrá las pintadas de Los Bichos (0 de 3)',sub:'Acercate y mirá cada una con E'};
   P.forEach((q,k)=>pintada(q,cols[k]));
   M.tgt=()=>{ const L=P.map((q,k)=>M.seen[k]?null:W(q.x,q.z)).filter(Boolean); if(!L.length) return null; L.sort((a,b)=>dist(a)-dist(b)); return L[0]; }; }
@@ -119,20 +123,20 @@ function m1Tick(dt){ if(M.st!=='seguir'&&M.st!=='busted') return; const c=M.g; i
   if(dd<24) M.near=1; if(dd>30&&M.near){ fail('Lo perdiste de vista.'); return; }
   if(M.sus>=1){ M.st='busted'; M.bt=2.2; say(c,'¡Eh! ¡Me están siguiendo!',2.2); c.spK=2.4; const last=TAIL[TAIL.length-1]; c.path=[[CX+last[0],0,last[1]]]; sfx.scream&&sfx.scream(); } }
 /* ---------- misión 2: El corte de ruta ---------- */
-const Z2=-158, X2=z=>roadN(z);
-function m2(){ const zb=-152, xc=X2(zb); M={i:1,st:'sigilo',sus:0,obj:'Robá la caja del Pintor sin que te vean',sub:'Los guardias ven lo que tienen dibujado adelante. Por la espalda, E los reduce sin ruido.',foes:[],alarm:0,loot:0};
+const Z2=ZB-6, X2=z=>roadN(z);
+function m2(){ const zb=ZB, xc=X2(zb); M={i:1,st:'sigilo',sus:0,obj:'Robá la caja del Pintor sin que te vean',sub:'Los guardias ven lo que tienen dibujado adelante. Por la espalda, E los reduce sin ruido.',foes:[],alarm:0,loot:0};
   /* las gomas cortan la ruta: dejan un paso por la banquina del este */
   for(let x=xc-5.6;x<=xc+3.4;x+=.85){ const h=[.25,.5,.75][Math.floor(Math.abs(Math.sin(x*7))*3)]; for(let y=0;y<h;y+=.25) cyl(x-xc+xc,zb,.4,.24,'#1d1d22',y); solid(x-0,zb,.45); }
   OBS=[]; for(let x=xc-5;x<=xc+5;x+=1.2){ OBS.push([x,zb+2]); OBS.push([x,zb-20]); }
-  box(xc-3.2,-155.5,1.1,.08,1.0,'#a9744f',.0); for(let y=.1;y<.6;y+=.15) box(xc-3.2,-155.5,1.1,.04,1.0,'#a9744f',y);
-  const bar=cyl(xc-2.4,-157.2,.32,.9,'#6b7078'); M.fire=put({g:'cone',p:[CX+xc-2.4,1.05,-157.2],s:[.5,.6,.5],c:hex('#ff8c42'),ol:0}); solid(xc-2.4,-157.2,.4);
+  box(xc-3.2,(ZB-3.5),1.1,.08,1.0,'#a9744f',.0); for(let y=.1;y<.6;y+=.15) box(xc-3.2,(ZB-3.5),1.1,.04,1.0,'#a9744f',y);
+  const bar=cyl(xc-2.4,(ZB-5.2),.32,.9,'#6b7078'); M.fire=put({g:'cone',p:[CX+xc-2.4,1.05,(ZB-5.2)],s:[.5,.6,.5],c:hex('#ff8c42'),ol:0}); solid(xc-2.4,(ZB-5.2),.4);
   /* la camioneta vieja: tapa */
-  const vx=xc+2.6, vz=-163; box(vx,vz,2.0,1.1,4.2,'#7a8b99',.35); box(vx,vz-.3,1.9,.7,2.4,'#6c7a86',1.45); for(const s of [-1,1]) for(const t of [-1.3,1.3]) cyl(vx+s*.95,vz+t,.33,.25,'#15101f',.0);
+  const vx=xc+2.6, vz=(ZB-11); box(vx,vz,2.0,1.1,4.2,'#7a8b99',.35); box(vx,vz-.3,1.9,.7,2.4,'#6c7a86',1.45); for(const s of [-1,1]) for(const t of [-1.3,1.3]) cyl(vx+s*.95,vz+t,.33,.25,'#15101f',.0);
   for(const t of [-1.6,-.6,.4,1.4]) solid(vx,vz+t,1.05);
   /* la caja del Pintor sobre unos cajones */
-  const lx=xc-3.6, lz=-166; box(lx,lz,.9,.6,.6,'#8b5a2b'); M.box=box(lx,lz,.55,.32,.4,'#3a86ff',.6); M.lp=[CX+lx,lz]; solid(lx,lz,.5);
+  const lx=xc-3.6, lz=(ZB-14); box(lx,lz,.9,.6,.6,'#8b5a2b'); M.box=box(lx,lz,.55,.32,.4,'#3a86ff',.6); M.lp=[CX+lx,lz]; solid(lx,lz,.5);
   /* los guardias */
-  const g1=guard(BICHOS[0],xc-4,-154.2,[[xc-4.5,-154.2,0,2.4],[xc+2.5,-154.2,0,2.4]]), g2=guard(BICHOS[1],xc+.8,-160,[[xc+.8,-159.5],[xc+.8,-170],[xc-3,-170,0,2],[xc-3,-161]]), g3=guard(BICHOS[2],xc-1.2,-165.5,null,.4);
+  const g1=guard(BICHOS[0],xc-4,(ZB-2.2),[[xc-4.5,(ZB-2.2),0,2.4],[xc+2.5,(ZB-2.2),0,2.4]]), g2=guard(BICHOS[1],xc+.8,(ZB-8),[[xc+.8,(ZB-7.5)],[xc+.8,(ZB-18)],[xc-3,(ZB-18),0,2],[xc-3,(ZB-9)]]), g3=guard(BICHOS[2],xc-1.2,(ZB-13.5),null,.4);
   M.foes=[g1,g2,g3]; M.tgt=()=>M.loot?null:M.lp; }
 function guard(spec,x,z,wp,look){ const c=npc(spec,x,z,look||0); c.foe=1; c.fierro=1; c.wp=wp?wp.map(w=>[w[0],w[1],w[2],w[3]]):null; c.wi=0; c.wait=0; c.look=look; c.ph=Math.random()*6; c.sus=0; c.spK=.85;
   c.hp=c.hp0=Math.max(2,Math.round(2.2*secDps())); cone(c,11,.85); return c; }
@@ -157,7 +161,7 @@ function alarm(by){ if(!M||M.alarm||M.i!==1) return; M.alarm=1; M.sus=null; M.fi
   const T=['lejos','cerca','escudo']; M.foes.forEach((c,k)=>{ if(c.state==='shot') return; if(c.coneN) c.coneN.vis=false; c.home=[c.root.p[0],c.root.p[2]]; CB().setType(c,T[k%3]); c.fireT=1.2+k*.6; });
   if(by) say(by,'¡Ahí! ¡Agárrenlo!',2); toast('¡Te vieron! Ahora es a los tiros.',true,2600); }
 /* ---------- misión 3: El Pintor ---------- */
-const X3=-160, Z3=()=>roadW(X3);
+const X3=RW.x-46, Z3=()=>roadW(X3);
 function m3(){ const z0=Z3(); M={i:2,st:'llegar',obj:'Encontrá a El Pintor en el cartel de la ruta oeste',sub:'',foes:[],fight:0};
   /* el cartel de la ruta, a medio pintar */
   const bz=z0-5.6; for(const s of [-1,1]) box(X3+s*2.2,bz,.18,4.2,.18,'#5c5f66'); box(X3,bz,5.4,2.2,.12,'#efe6d2',2.1); box(X3-1.4,bz+.07,1.6,1.3,.02,'#2b9348',2.5); box(X3+.4,bz+.07,1.2,.9,.02,'#ffd23f',2.8); box(X3+1.6,bz+.07,.9,1.5,.02,'#ff4d6d',2.3);
@@ -165,7 +169,7 @@ function m3(){ const z0=Z3(); M={i:2,st:'llegar',obj:'Encontrá a El Pintor en e
   box(X3+.9,bz+.6,.5,.05,.06,'#8d9094',1.2); for(let y=.2;y<2.8;y+=.35) box(X3+.9,bz+.55,.5,.04,.04,'#8d9094',y); for(const s of [-1,1]) box(X3+.9+s*.25,bz+.55,.05,3,.05,'#8d9094');
   solid(X3-2.2,bz,.35); solid(X3+2.2,bz,.35);
   /* la moto para escaparse */
-  M.esc=[-179,roadW(-179)+1]; const mg=put({p:[CX+M.esc[0],.34,M.esc[1]],r:[0,PI/2,0]}); if(typeof trMoto==='function') trMoto(mg,'#2b9348'); else node(mg,{g:'box',s:[1.6,.6,.4],c:hex('#2b9348')});
+  M.esc=[X3-19,roadW(X3-19)+1]; const mg=put({p:[CX+M.esc[0],.34,M.esc[1]],r:[0,PI/2,0]}); if(typeof trMoto==='function') trMoto(mg,'#2b9348'); else node(mg,{g:'box',s:[1.6,.6,.4],c:hex('#2b9348')});
   const p=npc(PINTOR,X3-.4,bz+1.4,PI); p.foe=1; p.fierro=1; p.boss=true; p.who='El Pintor'; p.hp=p.hp0=Math.max(8,Math.round(6*secDps())); p.dmg=18; p.pa=.06; p.rt=[1.6,2.4]; p.fl=['¡Me arruinaste el mural!','¡Esto es arte, gil!','¡Los Bichos no perdonan!']; p.paint=1;
   const T=['escudo','cerca','lejos'], at=[[X3+4,z0-1.5],[X3-3,z0+3.5],[X3-6.5,z0-2.5]]; at.forEach((q,k)=>{ const c=npc(GUARD3[k],q[0],q[1],-PI/2); c.foe=1; c.fierro=1; c.hp=c.hp0=Math.max(2,Math.round(2.4*secDps())); c.idleT=k; M.foes.push(c); M.ty=T; });
   M.foes.unshift(p); M.p=p; M.tgt=()=>[p.root.p[0],p.root.p[2]]; }
@@ -220,7 +224,7 @@ Object.assign(TYC.lab,{gk_go:()=>S().m===0?'Hablar con Doña Chela':'Empezar: '+
     return false; }; }
 const MIS=[{t:'La pintada',go:m1,brief:'<b>DOÑA CHELA</b><br><br>«Vos sos el de las impresiones, ¿no? Mirá, te cuento porque sos de acá. Ayer unos pibes se agarraron a las trompadas en la parada y a uno se le cayó una pistola, una Glock toda pintada. La levantó el más grande, uno que le dicen <b>El Pintor</b>.<br><br>Son de una banda nueva, <b>Los Bichos</b>: pintan un bicho con corona por todos lados. Si querés saber dónde paran, seguí las pintadas. Pero yo no te dije nada.»',btn:'Buscar las pintadas'},
   {t:'El corte de ruta',go:m2,brief:'<b>EL CORTE DE RUTA</b><br><br>Los Bichos cortaron la ruta norte con gomas. Del otro lado tienen la <b>caja del Pintor</b>: ahí tiene que estar dónde para.<br><br>Son tres. Si te quedás fuera de lo que ven (lo que tienen dibujado en el piso), no se enteran. Por la espalda, <b>E</b> o el machete los reduce sin ruido. Un tiro y se arma.',btn:'Entrar'},
-  {t:'El Pintor',go:m3,brief:'<b>EL PINTOR</b><br><br>Según el cuaderno, El Pintor está pintando el cartel de la ruta oeste, pasando la gomería. Anda con tres más de Los Bichos.<br><br>Tiene la Glock. Y una moto estacionada por las dudas: si se escapa, chau.',btn:'Ir a buscarlo'}];
+  {t:'El Pintor',go:m3,brief:'<b>EL PINTOR</b><br><br>Según el cuaderno, El Pintor está pintando el cartel de la ruta oeste, pasando el galpón de la salida. Anda con tres más de Los Bichos.<br><br>Tiene la Glock. Y una moto estacionada por las dudas: si se escapa, chau.',btn:'Ir a buscarlo'}];
 function startMis(i){ if(M) return; const B=MIS[i]; brief(B.brief,B.btn,()=>{ if(M||!ZONE) return; B.go(); toast('Misión: '+B.t,false,2400); }); }
 GK.start=startMis; GK.MIS=MIS;
 /* ---------- el tic ---------- */
@@ -242,5 +246,5 @@ function tick(dt){ if(!started) return;
 { const ap=TYC.apply; TYC.apply=function(s){ const r=ap.call(TYC,s); if(M) end(); if(TY.arm&&TY.arm.glock&&!TY.gk) TY.gk={m:3}; return r; }; }
 /* el día de resumen */
 if(CB()) CB().rows.push(()=>{ const m=S().m; return m>0&&m<3?['Historia de la Glock',m+' de 3 misiones']:null; });
-Object.assign(GK,{S,end,fail,hitFoe,silentKill,alarm,m3Start,m3Down,tick,TAIL,roadN,roadW,wallSpot,chela:()=>chela,X2,Z2,X3,Z3});
+Object.assign(GK,{S,end,fail,hitFoe,silentKill,alarm,m3Start,m3Down,tick,TAIL,roadN,roadW,wallSpot,chela:()=>chela,X2,Z2,X3,Z3,ZB,RN,RW,start:i=>START[i]()});
 }
