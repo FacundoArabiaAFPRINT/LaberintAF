@@ -84,7 +84,7 @@ let amK='';
     /* con el escudo arriba: el escudo al medio, el arma abajo */
     if(SH.k>.01){ const s=SH.k, ease=s*s*(3-2*s); wpG.p[1]-=.35*ease; wpG.p[0]+=.05*ease;
       for(const n of [typeof shG!=='undefined'?shG:null,MO()&&MO().tapaG]){ if(!n||!n.vis) continue; n.p[0]=lerp(n.p[0],-.04,ease); n.p[1]=lerp(n.p[1],-.16,ease); n.p[2]=lerp(n.p[2],-.5,ease); n.r[1]=lerp(n.r[1],.05,ease); n.r[0]=lerp(n.r[0],.02,ease); } }
-    if(RL.t>0&&GUN.on){ const k=RL.t/RL.T; wpG.r[0]+=.5*Math.sin(k*PI); wpG.p[1]-=.08*Math.sin(k*PI); }
+    FPV.I.rl=RL.t>0&&GUN.on?1-RL.t/RL.T:-1;                                  // cada arma hace su recarga (cargador, tambor, caños que se quiebran)
     const g=gunW(), a=GUN.on?amOf(g.id):null; amEl.hidden=!a||!started; if(!a) { amK=''; return; }
     const k=a.m+'|'+a.r+'|'+(RL.t>0?Math.round((1-RL.t/RL.T)*20):-1);
     if(k!==amK){ amK=k; amEl.className=a.m<=0?'out':a.m<=Math.ceil(magOf(g.id)/4)?'low':''; amEl.innerHTML='<b>'+a.m+'</b> <i>/ '+a.r+'</i>'+(RL.t>0?'<span class="rl"><span style="width:'+Math.round((1-RL.t/RL.T)*100)+'%"></span></span>':'<small>'+(isTouch?'':(a.m<magOf(g.id)?'R recarga':''))+'</small>'); } }; }
@@ -246,7 +246,7 @@ function endT(R,max){ let t=max; if(R.d[1]<-1e-3) t=Math.min(t,-R.o[1]/R.d[1]);
 /* la bala: unos puntitos que salen del caño y llegan rápido al lugar del impacto, y un chispazo ahí */
 const TRC=[]; const TRH=hex('#fff1a8'), TRF=hex('#ffb347');
 function tracer(){ const R=RAY.cur||curRay(); if(R.melee) return; const t=RAY.lastT!=null?RAY.lastT:endT(R,ZONE?28:7.5), par=ZONE?cscene:scene;
-  const rx=Math.cos(cam.yaw), rz=-Math.sin(cam.yaw), m=[R.o[0]+R.d[0]*.55+rx*.13,R.o[1]+R.d[1]*.55-.13,R.o[2]+R.d[2]*.55+rz*.13], e=[R.o[0]+R.d[0]*t,R.o[1]+R.d[1]*t,R.o[2]+R.d[2]*t];
+  const rx=Math.cos(cam.yaw), rz=-Math.sin(cam.yaw), m=FPV.muzzle()||[R.o[0]+R.d[0]*.55+rx*.13,R.o[1]+R.d[1]*.55-.13,R.o[2]+R.d[2]*.55+rz*.13], e=[R.o[0]+R.d[0]*t,R.o[1]+R.d[1]*t,R.o[2]+R.d[2]*t];
   const g=node(par,{}), dots=[]; for(let i=0;i<6;i++){ const z=i?.05-.005*i:.065; dots.push(node(g,{g:'sph',s:[z,z,z],c:i<2?TRH:TRF,ol:0,unlit:1})); }
   const sp=node(par,{g:'sph',p:e.slice(),s:[.001,.001,.001],c:TRF,ol:0,unlit:1,vis:false});
   TRC.push({g,sp,dots,m,e,t:0,T:Math.max(.08,Math.min(.22,t/90)),par}); RAY.lastT=null; }

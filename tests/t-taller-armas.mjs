@@ -18,16 +18,16 @@ await ev(()=>{ try{ window.__intro.skip(); }catch(e){} const T=window.__intro.TU
 await pg.waitForTimeout(500);
 const arma=(g,sh)=>ev(([g,sh])=>{ const TY=window.__ty.TY; TY.st=TY.st||{}; TY.st.pk=TY.st.pk||{}; TY.st.pk.escudo=1; TY.arms=TY.arms||{}; TY.arms.tapa=1; window.__mochila.I().e.shield=sh?'a:'+sh:null; window.__armas.give(g,1); },[g,sh]);
 /* ---------- 1. las tres de siempre con modelo y el escudo con brazo ---------- */
-let r;
+let r; const manija=[];
 for(const [g,sh,n] of [['trabuco','escudo','1-trabuco-escudo'],['revolver','tapa','2-revolver-tapa'],['escopeta','escudo','3-escopeta']]){
   await arma(g,sh); await pg.keyboard.press('KeyX'); await pg.waitForTimeout(800);
-  r=await ev(g=>{ const F=window.__armas.FP, w=window.__capa; return {vis:Object.keys(F).filter(k=>F[k].g.vis),kids:F[g]&&F[g].g.kids.length}; },g);
-  T('1.'+n[0]+' '+g+': se ve su modelo detallado ('+r.kids+' piezas) y no el de cajas', r.vis.length===1&&r.vis[0]===g&&r.kids>=14, r);
+  r=await ev(([g,sh])=>{ const F=window.__armas.FP, C=window.__capa, A=C.ARMS[1], n=sh==='escudo'?window.__ty.shG:window.__mochila.tapaG, G=C.HND.G, P=(m,x,y,z)=>[m[0]*x+m[4]*y+m[8]*z+m[12],m[1]*x+m[5]*y+m[9]*z+m[13],m[2]*x+m[6]*y+m[10]*z+m[14]];
+    const a=P(A.W,-G[0],G[1],G[2]), b=P(n.w,0,0,.064); return {vis:Object.keys(F).filter(k=>F[k].g.vis),tri:F[g]&&Math.round(F[g].mesh.n/3),izq:A.on,d:+Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]).toFixed(3)}; },[g,sh]);
+  T('1.'+n[0]+' '+g+': se ve su modelo detallado ('+r.tri+' triángulos) y ningún otro', r.vis.length===1&&r.vis[0]===g&&r.tri>=1200, r); manija.push(r);
   await shot(n);
   if(g!=='escopeta'){ await pg.mouse.move(500,320); await pg.mouse.down({button:'right'}); await pg.waitForTimeout(800); await shot(n+'-levantado'); await pg.mouse.up({button:'right'}); await pg.waitForTimeout(400); }
   await pg.keyboard.press('KeyX'); await pg.waitForTimeout(300); }
-r=await ev(()=>{ const s=window.__ty.shG, t=window.__mochila.tapaG; const arm=g=>g.kids.filter(k=>k.g==='cyl'&&k.c&&Math.abs(k.c[0]-0x6c/255)<.02&&k.vis!==false).map(k=>k.s[1]); return {esc:arm(s),tapa:arm(t)}; });
-T('1.4 el escudo y la tapa con el brazo entero (mano, antebrazo y brazo que sale de la pantalla)', r.esc.length>=2&&r.tapa.length>=2&&Math.max(...r.esc)>.6, r);
+T('1.4 el escudo y la tapa con el brazo de verdad: la mano izquierda en la manija', manija.length===3&&manija.every(q=>q.izq&&q.d<.012), manija.map(q=>q.d));
 /* ---------- 2. el Banco imprime en la impresora, sin pagar ---------- */
 r=await ev(()=>{ const T=window.__ty, CB=window.__combate; for(const c of ['#ffd23f','#2ec4b6']) T.STOCK[c]=20; const it=T.PANELS.banco3d.items(); return {n:it.length,pagos:it.filter(x=>x.p>0).map(x=>x.n),sub:T.PANELS.banco3d.sub()}; });
 T('2.1 en el Banco nada se paga: todo se imprime', r.n>3&&!r.pagos.length&&/impresora/.test(r.sub), r);

@@ -70,7 +70,7 @@ r = await p.evaluate(() => { const C = window.__capa, M = window.__menu, h = M.P
     toast: [...document.querySelectorAll('.toast')].map(e => e.textContent) }; });
 T('5.2 arranca la partida con la plata de «Bravo» ($10)', r.started && r.money === 10, r.money);
 T('5.3 «Bravo»: los golpes duelen 1,5 y los chorros vienen antes', r.crun.dif === 'bravo' && r.crun.dano === 1.5 && r.crun.rob === .6, r.crun);
-T('5.4 las manos y las mangas de primera persona toman la piel y el buzo elegidos', r.nSkin >= 3 && r.nBuzo >= 3 && r.skin.join() === '#6b4226' && r.buzo.join() === '#ff8c42', r);
+T('5.4 las manos y las mangas de primera persona (los dos brazos) toman la piel y el buzo elegidos', r.nSkin === 2 && r.nBuzo === 2 && r.skin.join() === '#6b4226' && r.buzo.join() === '#ff8c42', r);
 T('5.5 se guarda el personaje de la partida', r.run.pj.nombre === 'Nacho' && r.run.dif === 'bravo', r.run);
 T('5.6 te saluda por tu nombre', r.toast.some(t => /Bienvenide, Nacho/.test(t)) || await p.evaluate(() => [...document.querySelectorAll('.toast')].some(e => /Bienvenide, Nacho/.test(e.textContent))));
 r = await p.evaluate(() => { const T = window.__ty; const h0 = T.TY ? 0 : 0; return null; });
