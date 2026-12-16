@@ -81,28 +81,8 @@ R = "(window.__crun||{})"
 rep("TY.hp=Math.max(0,TY.hp-n*(ST().pk.chaleco?.75:1)*escK());", "TY.hp=Math.max(0,TY.hp-n*(ST().pk.chaleco?.75:1)*escK()*(" + R + ".dano||1));")
 rep("Math.min(2.5,SKF.robT())", "Math.min(2.5,SKF.robT())*(" + R + ".rob||1)")
 
-# el revisor del barrio: corrige solo los defectos lógicos del armado (ver tools/revisor.js)
-rev = open(P + 'revisor.js', encoding='utf-8').read()
-rep("/* ============================ piezas del barrio ============================ */", rev + "\n/* ============================ piezas del barrio ============================ */")
-rep(", D=11+fz;", ", D=11+fz; if(REV.H) REV.H.H=H;")
-rep("if(chance(.8)) box(pick(['awnA','awnB','awnC']),sw+.3,.05,1.5,sx,2.62,fz+.78,{rx:.3});", "if(chance(.8)) GRP('toldo',()=>box(pick(['awnA','awnB','awnC']),sw+.3,.05,1.5,sx,2.62,fz+.78,{rx:.3}));", 2)
-rep("if(i===bi){ const bw=Math.min(w/n-.2,2.6);", "if(i===bi) GRP('balcon',()=>{ const bw=Math.min(w/n-.2,2.6);")
-rep("blob(chance(.3)?'flor':'leaf',.27,px,3.72,fz+.6,WHITE,.9); } }", "blob(chance(.3)?'flor':'leaf',.27,px,3.72,fz+.6,WHITE,.9); } });")
-
-# registro de terrenos del barrio (obras.js): dónde quedó cada uno y qué dibujó, para sacar el baldío de al lado cuando construís
-rep("    house(l[1],{lod:o.lod,sp,rich:rk,expL:sgn?first:last,expR:sgn?last:first,type:(first||last)&&!o.lod?pick(['local','local','casa']):null,floors:sp&&sp.floors||((first||last)&&!o.lod?2:0)});",
-    "    { const R0={}; for(const k in BAT) R0[k]=BAT[k].n; const L0=LINES.n, C0=COLL.length, D0=DOORS.length, F0={gx:GX,gz:GZ,ry:GRY,gc:GC,gs:GS};\n    house(l[1],{lod:o.lod,sp,rich:rk,expL:sgn?first:last,expR:sgn?last:first,type:(first||last)&&!o.lod?pick(['local','local','casa']):null,floors:sp&&sp.floors||((first||last)&&!o.lod?2:0)});\n    (window.__LOTS||(window.__LOTS=[])).push(Object.assign(F0,{w:l[1],lod:!!o.lod,home:!!(sp&&sp.k==='home'),R:Object.keys(BAT).map(k=>[BAT[k],R0[k]||0,BAT[k].n]).filter(q=>q[2]>q[1]),L:[L0,LINES.n],C:[C0,COLL.length],D:[D0,DOORS.length]})); }")
-rep("const COLL=[], LAMPS=[], POLES=[], ATT=[], PLIST=[], DOORS=[];", "const COLL=[], LAMPS=[], POLES=[], ATT=[], PLIST=[], DOORS=[]; window.__COLL=COLL; window.__DOORS=DOORS; window.__CHK=()=>CHK;")
-rep("CHK.push({m:MATS[m],k:m,vao,f:off/11,n:b.n/11,c,r,far:fine===1&&m==='metal'});", "CHK.push({m:MATS[m],k:m,vao,f:off/11,n:b.n/11,c,r,far:fine===1&&m==='metal',buf:b});")
-# las ampliaciones de la casa (obras.js) se arman con las mismas piezas del barrio (revoque, molduras, aberturas, carteles) y se suman como pedazos nuevos
-rep("return {fuera,EXT,dyn:DYN,", """window.__barrioDraw=function(fn){ const save=BAT, sv=[PX,PZ,PRY,GX,GZ,GRY,GC,GS,UVX,UVY], n0=CHK.length, s0=SHCH.length; BAT={}; frame(0,0,0);
-  try{ fn({box,plane,quad,lin,mulc,signMat,TRIMW,CURBC,IRON,WHITE,set:(ox,oz,gc,gs)=>{ GX=ox; GZ=oz; GC=gc; GS=gs; GRY=Math.atan2(gs,gc); UVX=0; UVY=0; }}); flush(); }
-  finally{ BAT=save; [PX,PZ,PRY,GX,GZ,GRY,GC,GS,UVX,UVY]=sv; }
-  const add=CHK.splice(n0), sh=SHCH.splice(s0); let bi=CHK.findIndex(d=>d.m.blend); if(bi<0) bi=CHK.length;
-  for(const d of add){ if(d.m.blend) CHK.push(d); else CHK.splice(bi++,0,d); } SHCH.push(...sh); return {add,sh}; };
-window.__barrioUndraw=function(h){ if(!h) return; for(const d of h.add){ const i=CHK.indexOf(d); if(i>=0) CHK.splice(i,1); } for(const d of h.sh){ const i=SHCH.indexOf(d); if(i>=0) SHCH.splice(i,1); } const v=new Set(h.add.map(d=>d.vao)); for(const a of v) gl.deleteVertexArray(a); };
-return {fuera,EXT,dyn:DYN,""")
-rep("const lineVAO=gl.createVertexArray(), lineN=LINES.n/11;", "const lineVAO=window.__lineVAO=gl.createVertexArray(), lineN=LINES.n/11;")
+# el barrio (terrenos, pedazos, revisión de fachadas y los ganchos __LOTS, __COLL, __DOORS, __CHK, __lineVAO, __barrioDraw)
+# ya viene resuelto en la base: se arma desde un plano y no hace falta corregirlo después (ver «El barrio» en CLAUDE.md)
 
 # la pared del fondo del cuarto tiene la puerta al taller de al lado cuando está hecho (obras.js)
 rep("  box([0,.475,-ZR-.025],[5.4,.95,.05],C.wLo); box([0,1.825,-ZR-.025],[5.4,1.75,.05],C.wUp);",
