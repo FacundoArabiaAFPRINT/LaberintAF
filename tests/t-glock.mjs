@@ -102,6 +102,10 @@ r=await ev(()=>{ const G=window.__glock; G.alarm(); const m=G.M(); return {alarm
 T('3.3 si te ven, son enemigos de verdad: de lejos, de cerca y con escudo', r.alarm&&['lejos','cerca','escudo'].every(t=>r.t.includes(t)), r);
 r=await ev(()=>{ const G=window.__glock, c=window.__capa.cam; const f=G.M().foes[0]; c.p[0]=f.root.p[0]+3; c.p[2]=f.root.p[2]+3; window.__ty.TY.hp=8; for(let i=0;i<1200&&G.M();i++) window.__ty.step(1,.05); return {m:!!G.M(),hp:window.__ty.TY.hp,fail:G.lastFail}; });
 T('3.4 si te bajan, la misión se cae (y volvés a tener vida)', !r.m&&r.fail&&r.fail.i===1&&r.hp>=70, r);
+/* al caer aparecés en tu casa; para volver a intentarla hay que salir de nuevo */
+await pg.waitForTimeout(900); r=await ev(()=>({z:window.__capa.ZONE,x:window.__capa.cam.p[0],zz:window.__capa.cam.p[2]}));
+T('3.4b y aparecés en tu casa', r.z===0&&Math.abs(r.x)<3&&Math.abs(r.zz)<5, r);
+await ev(()=>window.__capa.goZone(1)); await pg.waitForFunction(()=>window.__capa.ZONE===1,null,{timeout:30000}); await pg.waitForTimeout(600);
 /* otra vez, en sigilo */
 await cam(st2[0],st2[1]+1.2,0,-.05); await step(2); await ev(()=>window.__ph.phAct('gk_go')); await closeOv();
 r=await ev(()=>{ const G=window.__glock, m=G.M(), g=m.foes[0], c=window.__capa.cam, f=[Math.sin(g.yaw),Math.cos(g.yaw)]; c.p[0]=g.root.p[0]-f[0]*1.1; c.p[2]=g.root.p[2]-f[1]*1.1; return {a:window.__ty.TYC.zoneAct(),n:g.sp.name}; });

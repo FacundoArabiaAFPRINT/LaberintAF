@@ -204,9 +204,9 @@ function noise(){ if(!M) return; const g=gunW(); if(g.melee) return;
 { const cs=cfShot; cfShot=function(){ if(!M) return cs(); noise(); const L=M.foes||[]; if(!L.length) return cs();
     const hit=CB().pick(L,24,c=>c.state!=='shot',c=>trLos(cam.p[0],cam.p[2],c.root.p[0],c.root.p[2]));
     if(hit||M.fight||M.i===1){ if(!CB().RAY.inBang) CB().tracer(); if(hit) hitFoe(hit); return; } return cs(); }; }
-/* te bajaron en la misión: se cae y volvés a empezarla */
+/* te bajaron en la misión: se cae, aparecés en tu casa y volvés a empezarla */
 { const vd=vitDown; vitDown=function(){ if(!M||!(M.fight||M.alarm)) return vd(); VIT.dn=4; const loss=Math.min(60,Math.max(0,Math.round(money*.1))); money-=loss; bump(); GUN.on=false; labels();
-    const f=$('fade'); f.classList.add('on'); setTimeout(()=>f.classList.remove('on'),900); TY.hp=70; TY.en=Math.max(TY.en,30); fail('Te bajaron: -$'+loss+'.'); }; }
+    const f=$('fade'); f.classList.add('on'); setTimeout(()=>f.classList.remove('on'),900); TY.hp=70; TY.en=Math.max(TY.en,30); fail('Te bajaron: -$'+loss+'.'); dieHome(); }; }
 /* ---------- acciones en la ciudad ---------- */
 function nearFoeBack(){ if(!M||M.i!==1||M.alarm) return null; for(const c of M.foes){ if(c.state==='shot') continue; const d=Math.hypot(cam.p[0]-c.root.p[0],cam.p[2]-c.root.p[2]); if(d<1.8&&behind(c)) return c; } return null; }
 { const za=TYC.zoneAct; TYC.zoneAct=function(){ if(M){ if(M.i===0&&M.st==='pistas'){ for(let k=0;k<3;k++) if(!M.seen[k]&&Math.hypot(cam.p[0]-CX-M.P[k].x,cam.p[2]-M.P[k].z)<2.4) return 'gk_ver'+k; }
