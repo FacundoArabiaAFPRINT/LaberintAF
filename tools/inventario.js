@@ -61,15 +61,12 @@ MO.gear={rep:g=>{ I().d[g.id]=dmax(g.id); },rf:g=>{ (I().rf||(I().rf={}))[g.id]=
 /* la tapa de tacho en la otra mano (el escudo impreso ya tenía su modelo: se ve solo si está puesto) */
 const tapaG=node(WP,{p:[-.34,-.9,-.68],r:[.05,.42,.06],s:[.72,.72,.72],vis:false});
 { const M=hex('#9aa0a8'), D=hex('#6b7078'); node(tapaG,{g:'cyl',s:[.42,.03,.42],r:[PI/2,0,0],c:M,fp:1}); for(const r of [.32,.22,.12]) node(tapaG,{g:'cyl',p:[0,0,-.018],s:[r,.012,r],r:[PI/2,0,0],c:r===.22?M:D,fp:1,ol:0});
-  node(tapaG,{g:'box',p:[0,0,.03],s:[.2,.04,.03],c:hex('#2b2d42'),fp:1}); node(tapaG,{g:'sph',p:[0,-.005,.065],s:[.115,.115,.12],c:hex('#f2b58a'),fp:1}); node(tapaG,{g:'cyl',p:[-.05,-.2,.24],s:[.1,.42,.1],r:[1.0,0,.22],c:hex('#6c4bd1'),fp:1}); }
-/* el brazo que sostiene el escudo (Facu, diciembre 2026: «el escudo se ve volando»): la mano agarra la manija, el antebrazo baja
-   pegado al escudo y pasa por la correa, y el brazo sale por abajo de la pantalla; borde, remaches y líneas de impresión en la cara de atrás */
-function limb(g,a,b,r,c,o){ const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]], L=Math.hypot(d[0],d[1],d[2]), u=d.map(x=>x/L), rz=Math.asin(clamp(-u[0],-1,1)), cz=Math.cos(rz)||1;
-  return node(g,Object.assign({g:'cyl',p:[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],s:[r*2,L,r*2],r:[Math.atan2(u[2]/cz,u[1]/cz),0,rz],c:hex(c),fp:1},o||{})); }
-function brazo(g,fr,rim,lin){ const K=g.kids; K[K.length-1].vis=false; const SK='#f2b58a', BZ='#6c4bd1', BD='#4b3299', W=[0,-.02,.075], E=[-.07,-.32,.11], O=[-.26,-.78,.75];
-  limb(g,W,[-.012,-.085,.083],.042,SK); limb(g,[-.012,-.08,.083],E,.05,BZ); node(g,{g:'cyl',p:[-.014,-.09,.084],s:[.112,.03,.112],r:[-.23,0,.04],c:hex(BD),fp:1});
-  node(g,{g:'sph',p:E,s:[.1,.1,.1],c:hex(BZ),fp:1}); limb(g,E,O,.058,BZ);
-  node(g,{g:'box',p:[-.06,-.25,.03],s:[.2,.05,.012],r:[0,0,.2],c:hex('#3a2a20'),fp:1}); for(const x of [-.15,.03]) node(g,{g:'cyl',p:[x,-.25+x*.2,.038],s:[.018,.01,.018],r:[PI/2,0,0],c:hex('#c8ccd4'),fp:1,ol:0});
+  node(tapaG,{g:'cyl',p:[0,0,.064],s:[.03,.17,.03],r:[0,0,PI/2],c:hex('#2b2d42'),fp:1}); for(const k of [-1,1]) node(tapaG,{g:'box',p:[k*.078,0,.038],s:[.022,.034,.05],c:hex('#2b2d42'),fp:1}); }
+FPV.hold(tapaG,{pri:1,L:SHLD});
+/* la parte de atrás de los escudos (Facu, diciembre 2026: «el escudo se ve volando»): la mano izquierda agarra la manija (el brazo es el del
+   sistema de manos de la base), el antebrazo baja pegado al escudo y pasa por la correa; borde, remaches y líneas de impresión */
+function brazo(g,fr,rim,lin){ const CU=hex('#3a2a20');
+  node(g,{g:'box',p:[-.02,-.235,.148],s:[.15,.05,.008],c:CU,fp:1}); for(const x of [-.095,.055]){ node(g,{g:'box',p:[x,-.235,.082],s:[.008,.05,.14],c:CU,fp:1}); node(g,{g:'cyl',p:[x,-.235,.02],s:[.02,.012,.02],r:[PI/2,0,0],c:hex('#c8ccd4'),fp:1,ol:0}); }
   node(g,{g:'ring',s:[.452,.05,.452],r:[PI/2,0,0],c:hex(rim),fp:1});
   for(let i=0;i<8;i++){ const t=i/8*PI*2+PI/8; node(g,{g:'sph',p:[Math.cos(t)*.19,Math.sin(t)*.19,.017],s:[.018,.018,.012],c:hex('#c8ccd4'),fp:1,ol:0}); }
   if(lin) for(const r of [.15,.1]) node(g,{g:'ring',p:[0,0,.016],s:[r*2,.004,r*2],r:[PI/2,0,0],c:hex(lin),fp:1,ol:0}); }

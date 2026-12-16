@@ -2,6 +2,7 @@
 const ISO=window.__ISO={on:1,hy:PI/4,hyT:PI/4,pitch:-.86,dist:13,distT:13,fov:34*PI/180,cut:1.52,cutN:2.32,mx:-1,my:-1,eye:[0,0,0],ew:[0,0,0],ei:[0,0,0],up:[0,1,0],hit:null,av:null,avC:null,last:0,inMove:0};
 window.__ISOC={mode:0,lo:1.52,hi:2.62,R:11,pc:[0,0,0],pw:[0,0,0],f:[0,1]};
 function isoNow(){ return !!ISO.on&&!(typeof BI!=='undefined'&&BI.on); }
+FPV.hide=()=>isoNow();                                    // desde arriba no van las manos ni el arma en primera persona
 function SCX(){ return isoNow()&&ISO.mx>=0?ISO.mx:innerWidth/2; }
 function SCY(){ return isoNow()&&ISO.my>=0?ISO.my:innerHeight/2; }
 const isoWY=()=>ISO.hy+HM.th;   /* el giro de la cámara, en el sistema del barrio */

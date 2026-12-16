@@ -24,79 +24,85 @@ const W=()=>gunW(), isN=id=>NEW.some(g=>g.id===id);
 const own=id=>id==='machete'||id==='trabuco'||!!(TY.guns&&TY.guns[id]);
 function give(id,eq){ (TY.guns||(TY.guns={}))[id]=1; if(eq){ TY.gun=id; gunLook(); } }
 AR.give=give; AR.own=own;
-/* ---------- modelos (en primera persona y en el mundo) ---------- */
-function part(g,fp,q,o){ return node(g,Object.assign({g:q[0],p:q[1],s:q[2],c:hex(q[3]),r:q[4]||[0,0,0]},fp?{fp:1}:{},q[5]?{ol:0}:{},o||{})); }
-const RX=[-PI/2,0,0];
-function mkMachete(g,fp){ const B='#1c1d22', S='#c9ced6', R='#2a2b30';
-  const L=[['box',[0,0,0],[.04,.05,.17],R],['box',[0,-.028,.04],[.036,.012,.03],B,0,1],['box',[0,-.028,-.005],[.036,.012,.03],B,0,1],['box',[0,-.028,-.05],[.036,.012,.03],B,0,1],
-    ['box',[0,.002,.1],[.044,.06,.04],R,[.3,0,0]],['cyl',[0,.004,.1],[.016,.046,.016],'#8a8d94',[0,0,PI/2],1],['box',[0,.012,-.1],[.05,.075,.04],B]];
-  let y=.012; for(let i=0;i<8;i++){ const z=-.155-i*.07, t=i/7, h=.075+.045*Math.sin(t*PI*.95), cy=y+.006*i;
-    L.push(['box',[0,cy+.01,z],[.007,h-.016,.072],B,0,1],['box',[0,cy-h/2+.012,z],[.009,.03,.072],S,0,1]);
-    if(i>=1&&i<=4) for(let k=0;k<3;k++) L.push(['cone',[0,cy+h/2+.002,z-.024+k*.024],[.01,.012,.01],B,0,1]); y-=.002; }
-  L.push(['box',[0,.06,-.74],[.007,.06,.09],B,[-.75,0,0]],['box',[0,.035,-.735],[.006,.016,.1],S,[-.75,0,0],1],['box',[0,.083,-.66],[.007,.022,.03],B,[.5,0,0],1],['cyl',[0,.063,-.62],[.02,.009,.02],'#e9e6dc',[0,0,PI/2],1]);
-  for(const q of L) part(g,fp,q); return {muzzle:[0,.06,-.78]}; }
-function mkGlock(g,fp){ const R='#b3202a', RD='#7d141c', Bl='#3ec8e0', Wh='#e8fbff', K='#141419', O='#ff8a1f';
-  const L=[['box',[0,-.01,0],[.042,.13,.062],R,[.25,0,0]],['box',[0,-.073,.018],[.046,.014,.066],K,[.25,0,0],1],['box',[0,.07,-.095],[.044,.034,.23],R],['box',[0,.116,-.09],[.05,.052,.26],R],
-    ['box',[0,.143,-.075],[.022,.006,.06],K,0,1],['box',[0,.147,.03],[.03,.012,.01],K,0,1],['box',[0,.147,-.212],[.008,.012,.01],K,0,1],
-    ['cyl',[0,.116,-.22],[.02,.012,.02],K,RX,1],['cyl',[0,.116,-.228],[.026,.012,.026],O,RX,1],
-    ['box',[0,.034,-.08],[.04,.008,.072],R,0,1],['box',[0,.05,-.114],[.04,.034,.008],R,0,1],['box',[0,.058,-.064],[.008,.03,.008],K,[.3,0,0],1],['box',[0,.088,-.172],[.046,.006,.05],RD,0,1]];
-  for(const sx of [-1,1]){ for(let k=0;k<5;k++) L.push(['box',[sx*.026,.116,.01+k*.007],[.003,.04,.003],RD,0,1]);
-    L.push(['box',[sx*.026,.12,-.13],[.003,.022,.09],Bl,[0,0,0],1],['box',[sx*.026,.105,-.06],[.003,.012,.07],Bl,[.35,0,0],1],['box',[sx*.026,.13,-.17],[.003,.008,.03],Wh,[-.4,0,0],1],
-      ['box',[sx*.023,-.02,.005],[.003,.03,.04],Bl,[.6,0,0],1],['box',[sx*.023,.03,-.005],[.003,.012,.03],Bl,[-.3,0,0],1],['box',[sx*.023,-.05,.02],[.003,.008,.02],Wh,[.2,0,0],1]); }
-  for(const q of L) part(g,fp,q); return {muzzle:[0,.116,-.235]}; }
-function mkAK(g,fp){ const K='#1e1e24', K2='#33343c', Wd='#b5532a', WdD='#8d3e1e', O='#ff8a1f';
-  const L=[['box',[0,0,0],[.034,.1,.045],K,[.3,0,0]],['box',[0,.08,-.08],[.05,.075,.32],K],['box',[0,.124,-.08],[.046,.02,.3],K2],
-    ['box',[0,.124,-.24],[.04,.035,.05],K],['box',[0,.146,-.26],[.012,.012,.02],K,0,1],['box',[0,.025,-.05],[.034,.006,.08],K,0,1],['box',[0,.04,-.04],[.008,.03,.008],K,[.4,0,0],1],
-    ['box',[.028,.09,-.02],[.006,.012,.1],K2,0,1],['box',[0,.075,-.33],[.056,.056,.18],Wd],['box',[0,.123,-.33],[.042,.03,.16],Wd],['box',[0,.06,-.33],[.058,.008,.17],WdD,0,1],
-    ['cyl',[0,.126,-.47],[.03,.12,.03],K,RX],['cyl',[0,.085,-.56],[.022,.32,.022],K,RX],['box',[0,.11,-.665],[.026,.05,.03],K],['box',[0,.142,-.665],[.006,.02,.006],K,0,1],
-    ['cyl',[0,.085,-.725],[.032,.022,.032],O,RX,1],['box',[0,.03,.18],[.042,.09,.32],Wd,[-.12,0,0]],['box',[0,.012,.345],[.044,.1,.02],K,[-.12,0,0],1],['box',[0,.07,.04],[.036,.03,.04],K]];
-  for(const sx of [-1,1]) for(let k=0;k<4;k++) L.push(['box',[sx*.029,.075,-.27-k*.04],[.003,.03,.012],WdD,0,1]);
-  for(let k=0;k<5;k++) L.push(['box',[0,.02-k*.045,-.15-k*.022],[.032,.05,.062],K,[-.12*k,0,0]],['box',[.017,.02-k*.045,-.15-k*.022],[.002,.034,.04],K2,[-.12*k,0,0],1]);
-  for(const q of L) part(g,fp,q); return {muzzle:[0,.085,-.74]}; }
-function mkMini(g,fp){ const M='#3d3f3a', D='#24251f', St='#8d9094', Ol='#4a4b35';
-  const L=[['box',[0,0,0],[.03,.11,.035],D],['box',[0,.07,.05],[.025,.025,.16],M,[.2,0,0]],['box',[0,-.05,-.04],[.025,.025,.14],M,[-.15,0,0]],['box',[0,.11,-.06],[.025,.025,.2],M],
-    ['cyl',[0,.06,-.24],[.15,.2,.15],M,RX],['cyl',[0,.06,-.13],[.12,.03,.12],D,RX],['box',[0,.14,-.22],[.11,.07,.16],M],['box',[.04,.18,-.2],[.025,.012,.025],'#ffd23f',0,1],['box',[-.03,.18,-.25],[.022,.012,.022],'#e4572e',0,1],
-    ['box',[0,.19,-.16],[.07,.01,.05],'#cfd2d6',0,1],['box',[0,-.06,-.25],[.12,.1,.14],Ol],['box',[.061,-.06,-.25],[.002,.05,.06],'#d8d3b8',0,1],
-    ['box',[0,.23,-.24],[.015,.015,.16],D],['box',[0,.205,-.17],[.015,.05,.015],D],['box',[0,.205,-.31],[.015,.05,.015],D],['cyl',[.085,.03,-.26],[.04,.07,.04],D,[0,0,PI/2]]];
-  for(const q of L) part(g,fp,q);
-  const rot=node(g,{p:[0,.06,-.36]}); const RL=[['cyl',[0,0,-.25],[.03,.5,.03],D,RX]];
-  for(let k=0;k<6;k++){ const a=k/6*PI*2; RL.push(['cyl',[Math.cos(a)*.045,Math.sin(a)*.045,-.25],[.022,.5,.022],St,RX]); }
-  for(const z of [-.06,-.26,-.46]) RL.push(['cyl',[0,0,z],[.13,.018,.13],D,RX]); RL.push(['cyl',[0,0,-.5],[.135,.03,.135],M,RX]);
-  for(const q of RL) part(rot,fp,q); return {muzzle:[0,.06,-.88],rot}; }
-/* las tres de siempre (trabuco, revólver y escopeta) también con modelo detallado (Facu, diciembre 2026: «las armas se ven básicas») */
-function mkTrabuco(g,fp){ const O='#ff8c42', OD='#d96a26', Gd='#e8b830', Wd='#7a4a2b', WdD='#5a341d', M='#9aa0a8', K='#2b2d42';
-  const L=[['box',[0,-.01,0],[.044,.12,.055],Wd,[.35,0,0]],['box',[0,-.075,.03],[.05,.03,.062],WdD,[.35,0,0],1],['box',[0,.07,-.05],[.056,.07,.2],O],
-    ['box',[0,.07,-.05],[.058,.01,.202],OD,0,1],['box',[0,.045,-.05],[.058,.006,.202],OD,0,1],['box',[.03,.075,-.03],[.004,.04,.1],M,0,1],
-    ['box',[.034,.118,.016],[.012,.045,.014],K,[-.45,0,0]],['box',[.034,.106,-.045],[.01,.035,.012],M,[.3,0,0],1],['cyl',[.034,.075,-.01],[.012,.006,.012],Gd,[0,0,PI/2],1],
-    ['box',[0,.02,-.04],[.014,.006,.075],K,0,1],['box',[0,.038,-.002],[.012,.035,.006],K,0,1],['box',[0,.035,-.032],[.008,.03,.008],K,[.35,0,0],1],
-    ['cyl',[0,.1,-.27],[.034,.3,.034],O,RX],['bucket',[0,.1,-.47],[.058,.14,.058],O,RX],['cyl',[0,.1,-.545],[.082,.02,.082],Gd,RX,1],['cyl',[0,.1,-.545],[.06,.022,.06],'#3a2410',RX,1],
-    ['cyl',[0,.1,-.17],[.04,.02,.04],Gd,RX,1],['cyl',[0,.1,-.33],[.04,.02,.04],Gd,RX,1],['cyl',[0,.052,-.24],[.008,.3,.008],WdD,RX,1],['box',[0,.137,-.16],[.008,.012,.02],K,0,1]];
-  for(const q of L) part(g,fp,q); return {muzzle:[0,.1,-.56]}; }
-function mkRevolver(g,fp){ const St='#4a4e5a', SL='#6b7078', K='#1e1f26', Wd='#7a4a2b', WdD='#5a341d', Br='#c99a3a';
-  const L=[['box',[0,-.01,.012],[.034,.11,.046],Wd,[.45,0,0]],['box',[0,-.066,.04],[.036,.02,.05],K,[.45,0,0],1],['box',[.018,-.005,.012],[.003,.07,.03],WdD,[.45,0,0],1],['box',[-.018,-.005,.012],[.003,.07,.03],WdD,[.45,0,0],1],
-    ['box',[0,.07,-.025],[.038,.06,.1],St],['box',[0,.106,-.065],[.03,.012,.13],St,0,1],['cyl',[0,.074,-.075],[.052,.078,.052],SL,RX],['cyl',[0,.074,-.075],[.02,.082,.02],K,RX,1],
-    ['cyl',[0,.09,-.2],[.017,.2,.017],St,RX],['box',[0,.071,-.19],[.014,.02,.16],St,0,1],['box',[0,.111,-.29],[.005,.014,.012],K,0,1],['cyl',[0,.09,-.301],[.01,.004,.01],K,RX,1],
-    ['box',[0,.116,.022],[.012,.03,.016],K,[-.6,0,0]],['box',[0,.022,-.03],[.012,.006,.062],St,0,1],['box',[0,.038,-.002],[.01,.03,.006],St,0,1],['box',[0,.036,-.03],[.007,.028,.007],Br,[.35,0,0],1]];
-  for(let k=0;k<6;k++){ const a=k/6*PI*2+PI/6; L.push(['cyl',[Math.cos(a)*.031,.074+Math.sin(a)*.031,-.115],[.011,.004,.011],K,RX,1],['box',[Math.cos(a)*.05,.074+Math.sin(a)*.05,-.075],[.006,.006,.05],K,[0,0,a],1]); }
-  for(const q of L) part(g,fp,q); return {muzzle:[0,.09,-.305]}; }
-function mkEscopeta(g,fp){ const St='#3d4048', SL='#5c616c', K='#16171c', Wd='#7a4a2b', WdD='#5a341d', Br='#c99a3a';
-  const L=[['box',[0,-.01,.03],[.042,.12,.055],Wd,[.4,0,0]],['box',[0,.025,.105],[.044,.07,.11],Wd,[-.12,0,0]],['box',[0,.03,.163],[.046,.08,.014],K,[-.12,0,0],1],
-    ['box',[0,.075,-.04],[.06,.062,.115],St],['box',[.031,.075,-.04],[.002,.04,.08],Br,0,1],['box',[-.031,.075,-.04],[.002,.04,.08],Br,0,1],
-    ['box',[0,.112,-.3],[.008,.006,.4],SL,0,1],['box',[0,.058,-.2],[.052,.036,.17],Wd],['box',[0,.04,-.2],[.054,.006,.172],WdD,0,1],
-    ['box',[0,.022,-.03],[.012,.006,.07],St,0,1],['box',[0,.038,.004],[.01,.034,.006],St,0,1],['box',[0,.036,-.02],[.007,.028,.007],Br,[.35,0,0],1],['box',[0,.036,-.042],[.007,.028,.007],Br,[.35,0,0],1],
-    ['box',[0,.12,-.01],[.016,.012,.03],K,0,1]];
-  for(const sx of [-1,1]) L.push(['cyl',[sx*.019,.09,-.3],[.02,.42,.02],St,RX],['cyl',[sx*.019,.09,-.512],[.014,.004,.014],K,RX,1],['cyl',[sx*.019,.09,-.49],[.023,.02,.023],SL,RX,1],['box',[sx*.019,.118,.012],[.01,.032,.012],K,[-.5,0,0]]);
-  for(const q of L) part(g,fp,q); return {muzzle:[0,.09,-.52]}; }
-const MK={machete:mkMachete,glock:mkGlock,ak47:mkAK,minigun:mkMini,trabuco:mkTrabuco,revolver:mkRevolver,escopeta:mkEscopeta};
-/* en primera persona: dónde va cada una (la mano de siempre agarra la empuñadura) */
-const FPP={machete:{p:[0,-.04,-.02],r:[.32,.6,0],s:1},glock:{p:[-.03,0,-.12],r:[0,.35,0],s:1.35},ak47:{p:[-.03,-.03,-.02],r:[0,.2,0],s:.95},minigun:{p:[-.06,-.05,0],r:[0,.15,0],s:.95},trabuco:{p:[-.02,-.03,-.02],r:[0,.25,0],s:1.15},revolver:{p:[-.03,-.01,-.1],r:[0,.32,0],s:1.3},escopeta:{p:[-.03,-.03,-.02],r:[0,.22,0],s:1.1}};
-const FP={}; for(const id in MK){ const g=node(wpG,{vis:false}), o=MK[id](g,1), f=FPP[id]; g.p=f.p.slice(); g.r=f.r.slice(); g.s=[f.s,f.s,f.s]; FP[id]={g,m:o.muzzle,rot:o.rot,base:f}; }
-const TRAB=wpG.kids.slice(0,5), HAND=wpG.kids[5], ARM=wpG.kids[6], H0=HAND.p.slice(), A0=ARM.p.slice();
-/* la mano agarra la empuñadura del arma que esté en uso (y el brazo la sigue) */
-function hand(F){ const q=F?[F.g.p[0],F.g.p[1]-.01,F.g.p[2]+.015]:H0; HAND.p=q.slice(); ARM.p=[A0[0]+q[0]-H0[0],A0[1]+q[1]-H0[1],A0[2]+q[2]-H0[2]]; }
-const GL=gunLook; gunLook=function(){ GL(); const id=W().id, n=!!FP[id];
-  for(const k of TRAB) k.vis=!n; for(const k in FP) FP[k].g.vis=k===id; hand(n?FP[id]:null);
-  if(n){ const F=FP[id], s=F.base.s; flagQ.p=[F.base.p[0]+F.m[0]*s,F.base.p[1]+F.m[1]*s,F.base.p[2]+F.m[2]*s-.2]; flagPole.p[2]=flagQ.p[2]; } labels(); };
+/* ---------- modelos (con el sistema de manos y armas de la base: la pieza es BDEF.w_<id> y la ficha WMD.<id>) ---------- */
+/* el machete: hoja ancha con el filo pulido, cachas de madera con remaches y un cordón en el pomo. Se agarra como un martillo:
+   la hoja sale por el lado del pulgar (acá hacia -Z, con el filo hacia abajo) */
+WMD.machete={nb:1,mz:[0,0,-.5],fp:{p:[-.07,.06,.12],r:[.95,.3,0]},R:{x:[0,0,1],y:[1,0,0],pose:'puno',k:.3},
+  pal:[['#3f4450',GM.metal],['#e3e8ee',GM.metal],['#a05c2e',GM.madera],['#e6b43c',GM.metal],['#8d93a0',GM.metal],['#d2352b',GM.tela]]};
+BDEF.w_machete=()=>{ const HJ=0, FL=1, WD=2, BR=3, ST=4, RD=5;
+  B_(0,HJ); gext([[-.06,.024],[-.06,-.022],[-.1,-.028],[-.3,-.045],[-.42,-.05],[-.5,-.03],[-.54,.012],[-.535,.03],[-.42,.03],[-.2,.026]],.0017,{bev:.0012});
+  B_(0,FL); gext([[-.062,-.0225],[-.1,-.0285],[-.3,-.0455],[-.42,-.0508],[-.503,-.031],[-.5435,.0115],[-.522,.008],[-.49,-.021],[-.42,-.037],[-.3,-.033],[-.1,-.017],[-.062,-.012]],.0021,{bev:.0019});
+  B_(0,ST); for(let i=0;i<3;i++) gext([[-.24-i*.06,.0235],[-.27-i*.06,.0235],[-.265-i*.06,.014],[-.245-i*.06,.014]],.0021,{bev:.0006}); bbox([0,0,-.0625],[.017,.058,.007]);
+  B_(0,WD); gext([[.07,.02],[.076,-.004],[.067,-.03],[.04,-.021],[0,-.019],[-.04,-.023],[-.058,-.029],[-.06,.023],[-.02,.019],[.03,.018]],.0112,{bev:.0052,sm:1});
+  B_(0,BR); for(const z of [.04,0,-.04]) gcyl([-.0118,-.001,z],[.0118,-.001,z],.0036,8);
+  B_(0,RD); bcirc([0,-.03,.082],.017,.0026,{pl:'yz',n:12,tn:6}); };
+/* la Glock pintada de El Pintor: armazón rojo, corredera oscura con franjas de aerosol y la punta naranja */
+WMD.glock={nb:4,mz:[0,.0665,-.143],fp:{p:[-.1,.12,.22],r:[.02,.1,0]},R:GRIP,
+  pal:[['#c9252d',GM.mate],['#2d303c',GM.metal],['#3ec8e0',GM.mate],['#f1fbff',GM.mate],['#15151b',GM.goma],['#ff8a1f',GM.mate],['#9aa0aa',GM.metal],['#ffd23f',GM.mate]],
+  anim(W,I){ const k=I.kick, t=I.shot, sl=t<.03?t/.03:t<.13?1-(t-.03)/.1:0, r=I.rl; let mg=0, dn=0; if(r>=0){ mg=clamp(Math.min(r/.25,(1-r)/.3),0,1); mg=mg*mg*(3-2*mg); dn=Math.sin(clamp(r,0,1)*PI); }
+    gX(W,[0,.01*k-.03*dn,.035*k],[.3*k+.4*dn,0,.04*k+.45*dn]); gbone(W,1,[0,0,.034*sl]); gbone(W,2,null,[.3*I.trig,0,0],[0,.03,-.05]); gbone(W,3,[0,-.125*mg,.045*mg]); gtrig(W,I,GRIP); }};
+BDEF.w_glock=()=>{ const RJ=0, SL=1, CY=2, WH=3, BK=4, OR=5, ST=6, YL=7;
+  B_(0,RJ); gext([[.033,.052],[-.128,.052],[-.128,.035],[-.092,.03],[-.036,.03],[-.031,.016],[-.004,-.074],[.04,-.07],[.028,-.02],[.021,.02],[.036,.04]],.0148,{sm:1,bev:.0045});
+  gguard([[0,.031,-.094],[0,.012,-.096],[0,-.003,-.087],[0,-.007,-.07],[0,-.005,-.046],[0,.004,-.03]],.0075,.0032);
+  B_(0,BK); for(let i=0;i<5;i++) for(const s of [-1,1]) bbox([s*.015,-.006-i*.013,.004+i*.0042],[.0012,.006,.03],[.3,0,0]);
+  B_(1,SL); gzl([[.047,.0152,.0135,.0135,.0655],[-.126,.0152,.0135,.0135,.0655],[-.136,.0142,.0125,.0118,.0655]],{n:16,e:7});
+  B_(1,BK); for(let i=0;i<6;i++) for(const s of [-1,1]) bbox([s*.0152,.0655,.04-i*.0055],[.0012,.02,.0022]); bbox([0,.081,.04],[.022,.005,.007]); bbox([0,.081,-.128],[.0045,.005,.007]);
+  B_(1,WH); for(const s of [-1,1]) bbox([s*.007,.0815,.0437],[.003,.003,.0006]); bbox([0,.0815,-.1243],[.003,.003,.0006]);
+  B_(1,ST); bbox([.006,.0757,-.04],[.019,.0085,.036]);
+  B_(1,OR); gzl([[-.1262,.0158,.0141,.0141,.0655],[-.1368,.0148,.0131,.0124,.0655]],{n:16,e:7});
+  B_(0,ST); gcyl([0,.0665,-.13],[0,.0665,-.1405],.0068,12); B_(0,BK); gcyl([0,.0665,-.1402],[0,.0665,-.1418],.0042,10); gcyl([0,.0565,-.13],[0,.0565,-.1385],.0034,8);
+  B_(2,BK); gext([[-.05,.03],[-.058,.014],[-.062,.002],[-.058,-.001],[-.053,.012],[-.044,.03]],.003,{bev:.001});
+  B_(3,BK); gext([[-.008,-.072],[-.006,-.083],[.043,-.079],[.042,-.068]],.0152,{bev:.003});
+  B_(3,ST); gext([[-.024,.02],[-.001,-.072],[.036,-.069],[.016,.02]],.0105,{bev:.002});
+  for(const s of [-1,1]){ const o={x:s*.0154,bev:0};
+    B_(1,CY); gext([[-.022,.056],[-.05,.056],[-.068,.075],[-.04,.075]],.0006,o); B_(1,WH); gext([[-.056,.056],[-.064,.056],[-.082,.075],[-.074,.075]],.0006,o); B_(1,YL); gext([[-.09,.056],[-.097,.056],[-.11,.07],[-.103,.07]],.0006,o);
+    const q={x:s*.0151,bev:0}; B_(0,CY); gext(garc(.02,-.046,.011,0,TAU,10).slice(0,10),.0006,q); B_(0,WH); gext([[.003,-.018],[.013,-.02],[.011,-.029],[.001,-.028]],.0006,q); B_(0,YL); gext([[-.07,.036],[-.108,.036],[-.114,.048],[-.076,.048]],.0006,q); } };
+/* el AK-47 impreso: cajón oscuro con las capas a la vista, culata, empuñadura y guardamanos en filamento naranja, caño de acero */
+const AKL={at:[0,.047,-.265],x:[-.5,0,-.87],y:[0,-1,0],pose:'sosten',k:.3};
+WMD.ak47={nb:4,mz:[0,.075,-.634],fp:{p:[-.08,.085,.2],r:[.02,.1,0]},R:GRIP,L:AKL,
+  pal:[['#373a46',GM.impreso],['#ff7a1a',GM.impreso],['#d55c0c',GM.impreso],['#8d93a0',GM.metal],['#1b1c22',GM.mate],['#ffd23f',GM.mate],['#262730',GM.impreso]],
+  anim(W,I){ const k=I.kick, r=I.rl; let mg=0, dn=0; if(r>=0){ mg=clamp(Math.min((r-.08)/.22,(.92-r)/.25),0,1); mg=mg*mg*(3-2*mg); dn=Math.sin(clamp(r,0,1)*PI); }
+    gX(W,[(I.n%2?.0025:-.0025)*k,.006*k-.02*dn,.03*k],[.12*k+.3*dn,0,(I.n%2?.02:-.02)*k+.45*dn]); gbone(W,1,[0,0,.06*kickF(I.shot*2.2)]); gbone(W,2,null,[.3*I.trig,0,0],[0,.045,-.05]);
+    const mp=[0,-.15*mg,-.03*mg]; gbone(W,3,mp,[.45*mg,0,0],[0,.045,-.13]);
+    if(r>=0){ const b=clamp(Math.min(r/.1,(1-r)/.1),0,1); W.Lf=Object.assign({},AKL,{at:[0,lerp(.047,-.075+mp[1],b),lerp(-.265,-.165+mp[2],b)]}); } gtrig(W,I,GRIP); }};
+BDEF.w_ak47=()=>{ const RC=0, OR=1, OD=2, ST=3, BK=4, YL=5, MG=6;
+  B_(0,OR); ggrip([[0,.05,-.016],[0,.022,-.008],[0,0,0],[0,-.042,.016],[0,-.078,.031]],.015,.021,[1.05,1,1,1.03,1.07]);
+  B_(0,RC); gzl([[.078,.0165,.02,.03,.075],[-.172,.0165,.02,.03,.075]],{n:16,e:8}); gzl([[.074,.0152,.019,.001,.094],[-.15,.0152,.019,.001,.094]],{n:14,e:2.6}); bbox([0,.103,-.166],[.031,.032,.03]); bbox([0,.092,-.44],[.022,.042,.03]); bbox([0,.09,-.545],[.014,.04,.018]);
+  B_(0,BK); bbox([0,.1215,-.148],[.012,.004,.05],[-.07,0,0]); gcyl([0,.108,-.545],[0,.13,-.545],.0022,6); for(const s of [-1,1]) bbox([s*.007,.118,-.545],[.002,.022,.012]);
+  gext([[-.02,.058],[-.07,.062],[-.072,.068],[-.02,.066]],.0008,{x:.0172,bev:0});
+  B_(0,OR); gext([[.076,.094],[.076,.05],[.11,.04],[.3,-.005],[.315,0],[.315,.085],[.3,.092]],.014,{bev:.005,sm:1});
+  gzl([[-.176,.02,.016,.02,.066],[-.26,.0225,.016,.025,.064],[-.346,.019,.014,.018,.066]],{n:14,e:3.5}); gzl([[-.19,.0165,.014,.004,.103],[-.33,.0155,.013,.004,.103]],{n:12,e:2.5});
+  B_(0,OD); for(const s of [-1,1]) for(let i=0;i<4;i++) bbox([s*.0212,.06,-.205-i*.036],[.003,.022,.013]);
+  B_(0,BK); gext([[.314,-.003],[.323,-.003],[.323,.087],[.314,.087]],.0146,{bev:.003}); B_(0,YL); gext([[.2,.027],[.216,.023],[.216,.09],[.2,.091]],.0146,{bev:.0052});
+  B_(0,ST); gcyl([0,.075,-.17],[0,.075,-.6],.0078,12); gcyl([0,.106,-.33],[0,.106,-.44],.0085,10); gcyl([0,.057,-.35],[0,.057,-.585],.0028,6);
+  B_(0,YL); gzl([[-.586,.0105,.0105,.0105,.075],[-.6,.0128,.0128,.0128,.075],[-.624,.0128,.0128,.0128,.075],[-.634,.0128,.0128,.007,.075]],{n:12}); B_(0,BK); gcyl([0,.076,-.632],[0,.076,-.6355],.0058,8);
+  B_(3,MG); btube([[0,.052,-.104],[0,0,-.116],[0,-.05,-.14],[0,-.096,-.176],[0,-.128,-.212]],1,{n:12,flat:[.0125,.03],ax:[1,0,0]});
+  B_(3,RC); for(let i=0;i<4;i++){ const y=-.01-i*.03, z=-.119-i*.0165-i*i*.003; for(const s of [-1,1]) bbox([s*.0128,y,z],[.0016,.004,.05],[-.25-i*.09,0,0]); }
+  B_(0,BK); gguard([[0,.046,-.088],[0,.02,-.091],[0,.008,-.078],[0,.006,-.045],[0,.014,-.028],[0,.03,-.022]]);
+  B_(2,BK); gext([[-.044,.046],[-.052,.024],[-.048,.019],[-.038,.046]],.0026,{bev:.001});
+  B_(1,ST); bbox([.0172,.087,-.09],[.0035,.013,.11]); gcyl([.018,.087,-.135],[.041,.085,-.137],.0046,8); };
+/* la minigun de Marta: motor en una carcasa impresa verde, seis caños que giran, manija arriba y la caja de la munición al costado */
+const MINL={at:[-.15,.072,-.3],x:[.1,.99,.1],y:[-1,0,0],pose:'puno',k:.35};   // la izquierda en la manija del costado (como la de una motosierra): así el brazo no tapa los caños
+WMD.minigun={nb:3,mz:[0,.07,-.655],fp:{p:[-.04,-.03,.14],r:[.04,.1,0]},R:GRIP,L:MINL,
+  pal:[['#7a9a3c',GM.impreso],['#3a3d47',GM.metal],['#a2a8b3',GM.metal],['#ffd23f',GM.mate],['#d2352b',GM.mate],['#1b1c22',GM.goma],['#efe6c8',GM.mate],['#e6b43c',GM.metal],['#5c7430',GM.impreso]],
+  anim(W,I){ const k=I.kick, sp=I.spin||0, j=sp*.0016, r=I.rl, dn=r>=0?Math.sin(clamp(r,0,1)*PI):0; gX(W,[Math.sin(FPV.t*83)*j,Math.cos(FPV.t*71)*j-.05*dn,.012*k],[.03*k+.25*dn,0,Math.sin(FPV.t*59)*j*4]);
+    gbone(W,1,null,[0,0,I.rot||0],[0,.07,0]); gbone(W,2,null,[.25*I.trig,0,0],[0,.04,-.04]); gtrig(W,I,GRIP); }};
+BDEF.w_minigun=()=>{ const OL=0, DK=1, ST=2, YL=3, RD=4, BK=5, CR=6, BR=7, OD=8, C=q=>[q,q,q,.07];
+  B_(0,BK); ggrip([[0,.044,-.014],[0,.02,-.007],[0,0,0],[0,-.04,.013],[0,-.072,.024]],.016,.021,[1.1,1.02,1,1.03,1.08]);
+  B_(0,OL); gzl([[.046,...C(.05)],[.03,...C(.066)],[-.19,...C(.066)],[-.212,...C(.055)]].map(q=>[q[0],q[1],q[2],q[3],q[4]]),{n:20});
+  B_(0,DK); gzl([[.062,...C(.03)],[.046,...C(.0505)],[.04,...C(.0505)]],{n:18}); gzl([[-.205,...C(.057)],[-.222,...C(.05)]],{n:18}); B_(0,RD); bsph([0,.07,.066],[.014,.014,.008],{seg:10,rings:5});
+  B_(0,YL); gzl([[-.146,...C(.0672)],[-.168,...C(.0672)]],{n:20}); B_(0,BK); gzl([[-.168,...C(.0674)],[-.176,...C(.0674)]],{n:20}); gzl([[-.138,...C(.0674)],[-.146,...C(.0674)]],{n:20});
+  B_(0,CR); bbox([-.0652,.078,-.06],[.004,.034,.056]); B_(0,BK); for(let i=0;i<3;i++) bbox([-.0676,.086-i*.008,-.06],[.0008,.002,.04-i*.008]);
+  B_(0,DK); gcyl([0,.215,-.02],[0,.215,-.225],.0115,10); gcyl([0,.125,-.025],[0,.218,-.025],.0085,8); gcyl([0,.125,-.215],[0,.218,-.215],.0085,8); B_(0,BK); gcyl([0,.215,-.075],[0,.215,-.185],.0148,12);
+  B_(0,DK); bbox([0,.004,-.265],[.02,.014,.13]); btube([[0,.003,-.3],[-.125,.003,-.3],[-.15,.026,-.3],[-.15,.12,-.3],[-.125,.145,-.3],[-.012,.152,-.3]],.0085,{n:8,ax:[0,0,1]}); btube([[-.012,.152,-.3],[0,.158,-.215]],.0085,{n:8,ax:[1,0,0]});
+  B_(0,BK); btube([[-.15,.032,-.3],[-.15,.114,-.3]],.0135,{n:10,ax:[0,0,1]});
+  B_(0,OD); bbox([-.09,.0,-.1],[.062,.092,.132]); B_(0,DK); bbox([-.09,.049,-.1],[.066,.008,.136]); bbox([-.1225,.0,-.1],[.004,.03,.05]);
+  B_(0,BR); btube([[-.09,.05,-.1],[-.096,.085,-.1],[-.078,.116,-.1]],1,{n:8,flat:[.02,.006],ax:[0,0,1]});
+  B_(2,RD); gext([[-.036,.04],[-.044,.02],[-.04,.015],[-.03,.04]],.003,{bev:.001}); B_(0,DK); gguard([[0,.04,-.07],[0,.018,-.073],[0,.006,-.06],[0,.004,-.04],[0,.012,-.026],[0,.028,-.02]]);
+  B_(1,DK); gcyl([0,.07,-.2],[0,.07,-.64],.012,10); for(const z of [-.315,-.47,-.62]) gcyl([0,.07,z+.008],[0,.07,z-.008],.0535,20);
+  for(let i=0;i<6;i++){ const a=i/6*TAU, x=cos(a)*.036, y=.07+sin(a)*.036; B_(1,ST); gcyl([x,y,-.205],[x,y,-.65],.0105,10); B_(1,BK); gcyl([x,y,-.649],[x,y,-.6515],.0062,8); } };
+/* cada arma tiene su copia en la mano desde el arranque (FP[id].g es su nodo; se ve la que está en uso) */
+for(const id in WMD) FPV.gun(id); const FP=FPV.guns;
 /* ---------- tiro: sonido, cuerpo a cuerpo, ráfagas y la minigun que gira ---------- */
 const SND={machete(){ tone(700,.16,'triangle',.07,.25); tone(240,.12,'sawtooth',.04,.4,.05); },
   glock(){ tone(330,.12,'square',.22,.38); tone(140,.16,'sawtooth',.17,.5); tone(1600,.2,'triangle',.05,1.2,.08); },
@@ -127,13 +133,11 @@ AR.stat=stat;
 const GT=gunTick; gunTick=function(dt){ GT(dt); const w=W(), id=w.id, F=FP[id];
   if(w.spin){ const want=GUN.on&&(held()||G2.want>0); G2.want=Math.max(0,(G2.want||0)-dt); G2.spin=clamp(G2.spin+(want?dt/w.spin:-dt/1.2),0,1);
     if(G2.spin>0){ G2.hum-=dt; if(G2.hum<=0){ G2.hum=.11; tone(70+G2.spin*140,.13,'sawtooth',.035*G2.spin,1); } } } else G2.spin=0;
-  if(F&&F.rot) F.rot.r[2]+=dt*G2.spin*38;
+  if(FPV.frz&&FPV.frz.sw!=null) G2.sw=FPV.frz.sw; FPV.I.spin=G2.spin; FPV.I.rot=(FPV.I.rot||0)+dt*G2.spin*34; FPV.I.sw=G2.sw;
   if(w.auto&&GUN.on&&held()) bang();
-  if(!F) return; const b=F.base;
-  if(w.melee){ flagQ.vis=false; G2.sw=Math.max(0,G2.sw-dt*3.2); const t=1-G2.sw, s=G2.sw>0?Math.sin(t*PI):0, u=G2.sw>0?(t<.25?t/.25:1-(t-.25)/.75):0;
-    F.g.r[0]=b.r[0]+.9*u-1.6*s*.5; F.g.r[1]=b.r[1]+.5*s; F.g.r[2]=.7*s; F.g.p[0]=b.p[0]-.12*s; F.g.p[1]=b.p[1]+.06*u; hand(F); }
-  else { wpG.r[0]*=id==='minigun'?.15:id==='ak47'?.45:1; if(w.auto&&GUN.bang>.85){ wpG.p[0]+=(Math.random()-.5)*.006; wpG.p[1]+=(Math.random()-.5)*.006; } }
-  if(id==='minigun'){ wpG.p[1]-=.06; wpG.p[0]-=.02; } };
+  if(w.melee&&F){ const b=WMD[id].fp, g=F.g; flagQ.vis=false; G2.sw=Math.max(0,G2.sw-dt*3.2); const t=G2.sw>0?1-G2.sw:1, up=t<.22?t/.22:Math.max(0,1-(t-.22)/.25), ch=t<.22?0:t<.5?(t-.22)/.28:Math.max(0,1-(t-.5)/.5), c=ch*ch*(3-2*ch);
+    g.r[0]=b.r[0]+.45*up-1.2*c; g.r[1]=b.r[1]+.6*c; g.r[2]=b.r[2]+.55*c; g.p[0]=b.p[0]+.03*up-.2*c; g.p[1]=b.p[1]+.07*up-.05*c; g.p[2]=b.p[2]-.14*c; }
+  else if(w.auto&&GUN.bang>.85){ wpG.p[0]+=(Math.random()-.5)*.004; wpG.p[1]+=(Math.random()-.5)*.004; } };
 /* el botón del arma: «el machete», «la Glock»… y Z para cambiar */
 const LB=labels; labels=function(){ LB(); const gb=$('gun'), w=W(); if(!gb||!w) return; const n=GUNS.filter(g=>own(g.id)).length;
   gb.textContent=(GUN.on?'Guardar ':'Sacar ')+(w.art||((w.id==='escopeta'||w.id==='ametra')?'la':'el'))+' '+w.n+(started&&!isTouch?' (X)'+(n>1?' · Z cambia':''):''); };
@@ -143,14 +147,14 @@ const LB=labels; labels=function(){ LB(); const gb=$('gun'), w=W(); if(!gb||!w) 
 /* ---------- lo que se encuentra: la Glock, el plano del AK-47 y la minigun ---------- */
 const BUS=()=>{ const b=BARRIO.spot&&BARRIO.spot.bus; return b?[CX+b.x-b.ux*3.3+b.nx*.6,b.z-b.uz*3.3+b.nz*.6]:null; };
 const glowT=hex('#ffd23f');
-function pickNode(parent,id,sc){ const g=node(parent,{vis:false}), m=node(g,{p:[0,.55,0],s:[sc,sc,sc]}); MK[id](m,0); const ring=node(g,{g:'cyl',p:[0,.01,0],s:[.7,.01,.7],c:glowT,ol:0}); return {g,m,ring}; }
+function pickNode(parent,id,sc){ const g=node(parent,{vis:false}), m=gearNode(g,id,{p:[0,.55,0],s:[sc,sc,sc]}).g; const ring=node(g,{g:'cyl',p:[0,.01,0],s:[.7,.01,.7],c:glowT,ol:0}); return {g,m,ring}; }
 const PG=pickNode(cscene,'glock',1.6);
 const PL=(()=>{ const g=node(cscene,{vis:false}); node(g,{g:'box',p:[0,.02,0],s:[.42,.012,.3],c:hex('#2f6fae'),r:[0,.3,0]}); for(let k=0;k<4;k++) node(g,{g:'box',p:[-.1+k*.07,.03,0],s:[.006,.004,.24],c:hex('#cfe8ff'),r:[0,.3,0],ol:0});
   node(g,{g:'box',p:[0,.03,.02],s:[.34,.004,.006],c:hex('#cfe8ff'),r:[0,.3,0],ol:0}); const ring=node(g,{g:'cyl',p:[0,.005,0],s:[.7,.01,.7],c:glowT,ol:0}); return {g,ring}; })();
 const MP=[-4.35,6.45];
 const PM=(()=>{ const g=node(scene,{p:[MP[0],0,MP[1]],vis:false}); node(g,{g:'box',p:[0,.26,0],s:[1.1,.5,.55],c:hex('#4a4b35')}); node(g,{g:'box',p:[0,.52,0],s:[1.14,.04,.59],c:hex('#3a3b28')});
   const lona=node(g,{p:[0,0,0]}); node(lona,{g:'box',p:[0,.56,0],s:[1.2,.05,.64],c:hex('#6b7a4f'),r:[0,0,.03]}); node(lona,{g:'box',p:[.61,.36,0],s:[.03,.42,.64],c:hex('#6b7a4f'),r:[0,0,-.05]}); node(lona,{g:'box',p:[0,.36,-.33],s:[1.2,.4,.03],c:hex('#6b7a4f')});
-  node(g,{g:'box',p:[0,.3,.28],s:[.5,.08,.01],c:hex('#d8d3b8'),ol:0}); const m=node(g,{p:[.05,.62,0],r:[0,PI/2,0],s:[1.25,1.25,1.25],vis:false}); MK.minigun(m,0); return {g,lona,m}; })();
+  node(g,{g:'box',p:[0,.3,.28],s:[.5,.08,.01],c:hex('#d8d3b8'),ol:0}); const m=gearNode(g,'minigun',{p:[.36,.615,.03],r:[0,PI/2,0],vis:false}).g; return {g,lona,m}; })();
 const near=(x,z,r)=>Math.hypot(cam.p[0]-x,cam.p[2]-z)<r;
 function pkTick(dt){ const S=A();
   const b=S.gp; PG.g.vis=!!b&&!S.glock&&!!ZONE; if(PG.g.vis){ PG.g.p=[b[0],YO,b[1]]; PG.m.r[1]+=dt*1.4; PG.m.p[1]=.5+.05*Math.sin(time*2.4); const k=.6+.15*Math.sin(time*4); PG.ring.s=[k,.01,k]; }
@@ -179,5 +183,5 @@ Object.assign(TYC.lab,{arm_glock:()=>'Agarrar la Glock',arm_plano:()=>'Agarrar e
 /* partidas: el machete siempre es tuyo; las nuevas arrancan con él en la mano */
 { const ap=TYC.apply; TYC.apply=function(s){ ap.call(TYC,s); if(!TY.gun) TY.gun='machete'; gunLook(); }; }
 if(!TY.gun) TY.gun='machete'; gunLook();
-Object.assign(AR,{look:()=>gunLook(),hand,NEW,FP,PG,PL,PM,MP,BUS,MELEE,pkTick});
+Object.assign(AR,{look:()=>gunLook(),NEW,FP,PG,PL,PM,MP,BUS,MELEE,pkTick});
 }

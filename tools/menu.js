@@ -25,9 +25,9 @@ setRun(RUN);
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ---------- las manos y las mangas que se ven en primera persona ---------- */
-const same=(a,b)=>a&&b&&Math.abs(a[0]-b[0])<1e-3&&Math.abs(a[1]-b[1])<1e-3&&Math.abs(a[2]-b[2])<1e-3;
-const PJN={skin:DL.filter(n=>n.fp&&same(n.c,hex('#f2b58a'))),buzo:DL.filter(n=>n.fp&&same(n.c,hex('#6c4bd1')))};
-function pjApply(pj){ pj=Object.assign({},PJ0,pj||{}); for(const n of PJN.skin) n.c=hex(pj.piel); for(const n of PJN.buzo) n.c=hex(pj.buzo); }
+/* la piel y el buzo se ven en los dos brazos (FPV.setPj cambia su paleta); PJN deja leer el color que quedó puesto en cada uno */
+const PJN={skin:ARMS.map(a=>({get c(){ return [a.pal[0],a.pal[1],a.pal[2]]; }})),buzo:ARMS.map(a=>({get c(){ return [a.pal[3],a.pal[4],a.pal[5]]; }}))};
+function pjApply(pj){ pj=Object.assign({},PJ0,pj||{}); FPV.setPj(pj.piel,pj.buzo); }
 const pjName=pj=>(pj&&pj.nombre||'').trim()||'Vos';
 
 /* ---------- opciones ---------- */
