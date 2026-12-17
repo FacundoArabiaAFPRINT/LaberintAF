@@ -25,7 +25,7 @@ GK.M=()=>M;
 /* ---------- piezas del mundo ---------- */
 const ENTS=[]; // nodos sueltos de cscene que hay que sacar
 function put(o){ const n=node(cscene,o); ENTS.push(n); return n; }
-function clearEnts(){ for(const n of ENTS){ const k=cscene.kids.indexOf(n); if(k>=0) cscene.kids.splice(k,1); n.vis=false; const st=[n]; while(st.length){ const q=st.pop(); const i=DL.indexOf(q); if(i>=0) DL.splice(i,1); st.push(...q.kids); } } ENTS.length=0; }
+function clearEnts(){ for(const n of ENTS){ const k=cscene.kids.indexOf(n); if(k>=0) cscene.kids.splice(k,1); n.vis=false; if(typeof vehDrop==='function') vehDrop(n); const st=[n]; while(st.length){ const q=st.pop(); const i=DL.indexOf(q); if(i>=0) DL.splice(i,1); st.push(...q.kids); } } ENTS.length=0; }
 const yel=hex('#ffd23f');
 /* el «!» de las misiones y la flecha que marca el objetivo */
 const MK=(()=>{ const g=node(cscene,{vis:false}), a=node(g,{p:[0,3.1,0]}); node(a,{g:'box',p:[0,.32,0],s:[.16,.5,.16],c:yel}); node(a,{g:'box',p:[0,-.06,0],s:[.16,.16,.16],c:yel});
@@ -131,7 +131,7 @@ function m2(){ const zb=ZB, xc=X2(zb); M={i:1,st:'sigilo',sus:0,obj:'Robá la ca
   box(xc-3.2,(ZB-3.5),1.1,.08,1.0,'#a9744f',.0); for(let y=.1;y<.6;y+=.15) box(xc-3.2,(ZB-3.5),1.1,.04,1.0,'#a9744f',y);
   const bar=cyl(xc-2.4,(ZB-5.2),.32,.9,'#6b7078'); M.fire=put({g:'cone',p:[CX+xc-2.4,1.05,(ZB-5.2)],s:[.5,.6,.5],c:hex('#ff8c42'),ol:0}); solid(xc-2.4,(ZB-5.2),.4);
   /* la camioneta vieja: tapa */
-  const vx=xc+2.6, vz=(ZB-11); box(vx,vz,2.0,1.1,4.2,'#7a8b99',.35); box(vx,vz-.3,1.9,.7,2.4,'#6c7a86',1.45); for(const s of [-1,1]) for(const t of [-1.3,1.3]) cyl(vx+s*.95,vz+t,.33,.25,'#15101f',.0);
+  const vx=xc+2.6, vz=(ZB-11); vehNew('pick',put({p:[CX+vx,0,vz]}),{col:'#7a8b99',s:.3});
   for(const t of [-1.6,-.6,.4,1.4]) solid(vx,vz+t,1.05);
   /* la caja del Pintor sobre unos cajones */
   const lx=xc-3.6, lz=(ZB-14); box(lx,lz,.9,.6,.6,'#8b5a2b'); M.box=box(lx,lz,.55,.32,.4,'#3a86ff',.6); M.lp=[CX+lx,lz]; solid(lx,lz,.5);
@@ -169,7 +169,7 @@ function m3(){ const z0=Z3(); M={i:2,st:'llegar',obj:'Encontrá a El Pintor en e
   box(X3+.9,bz+.6,.5,.05,.06,'#8d9094',1.2); for(let y=.2;y<2.8;y+=.35) box(X3+.9,bz+.55,.5,.04,.04,'#8d9094',y); for(const s of [-1,1]) box(X3+.9+s*.25,bz+.55,.05,3,.05,'#8d9094');
   solid(X3-2.2,bz,.35); solid(X3+2.2,bz,.35);
   /* la moto para escaparse */
-  M.esc=[X3-19,roadW(X3-19)+1]; const mg=put({p:[CX+M.esc[0],.34,M.esc[1]],r:[0,PI/2,0]}); if(typeof trMoto==='function') trMoto(mg,'#2b9348'); else node(mg,{g:'box',s:[1.6,.6,.4],c:hex('#2b9348')});
+  M.esc=[X3-19,roadW(X3-19)+1]; const mg=put({p:[CX+M.esc[0],0,M.esc[1]],r:[0,PI/2,0]}); trMoto(mg,'#2b9348');
   const p=npc(PINTOR,X3-.4,bz+1.4,PI); p.foe=1; p.fierro=1; p.boss=true; p.who='El Pintor'; p.hp=p.hp0=Math.max(8,Math.round(6*secDps())); p.dmg=18; p.pa=.06; p.rt=[1.6,2.4]; p.fl=['¡Me arruinaste el mural!','¡Esto es arte, gil!','¡Los Bichos no perdonan!']; p.paint=1;
   const T=['escudo','cerca','lejos'], at=[[X3+4,z0-1.5],[X3-3,z0+3.5],[X3-6.5,z0-2.5]]; at.forEach((q,k)=>{ const c=npc(GUARD3[k],q[0],q[1],-PI/2); c.foe=1; c.fierro=1; c.hp=c.hp0=Math.max(2,Math.round(2.4*secDps())); c.idleT=k; M.foes.push(c); M.ty=T; });
   M.foes.unshift(p); M.p=p; M.tgt=()=>[p.root.p[0],p.root.p[2]]; }
@@ -226,7 +226,7 @@ const MIS=[{t:'La pintada',go:m1,brief:'<b>DOÑA CHELA</b><br><br>«Vos sos el d
   {t:'El corte de ruta',go:m2,brief:'<b>EL CORTE DE RUTA</b><br><br>Los Bichos cortaron la ruta norte con gomas. Del otro lado tienen la <b>caja del Pintor</b>: ahí tiene que estar dónde para.<br><br>Son tres. Si te quedás fuera de lo que ven (lo que tienen dibujado en el piso), no se enteran. Por la espalda, <b>E</b> o el machete los reduce sin ruido. Un tiro y se arma.',btn:'Entrar'},
   {t:'El Pintor',go:m3,brief:'<b>EL PINTOR</b><br><br>Según el cuaderno, El Pintor está pintando el cartel de la ruta oeste, pasando el galpón de la salida. Anda con tres más de Los Bichos.<br><br>Tiene la Glock. Y una moto estacionada por las dudas: si se escapa, chau.',btn:'Ir a buscarlo'}];
 function startMis(i){ if(M) return; const B=MIS[i]; brief(B.brief,B.btn,()=>{ if(M||!ZONE) return; B.go(); toast('Misión: '+B.t,false,2400); }); }
-GK.start=startMis; GK.MIS=MIS;
+GK.start=startMis; GK.MIS=MIS; GK.fail=fail;
 /* ---------- el tic ---------- */
 let chela=null;
 function tick(dt){ if(!started) return;
