@@ -81,8 +81,9 @@ await Promise.all([pg.waitForEvent('load',{timeout:30000}).catch(()=>{}), pg.eva
 await pg.waitForLoadState('load'); await pg.waitForFunction(()=>window.__menu&&window.__menu.act,null,{timeout:30000});
 /* el navegador de prueba a veces vuelve de la recarga con el localStorage vacío (pasa cuando antes hubo capturas; no es del juego):
    si se perdió, se repone tal cual estaba y se recarga de nuevo */
-const LOST=await pg.evaluate(K=>{ if(localStorage.getItem('capa_save_v1')) return 0; for(const k in K) localStorage.setItem(k,K[k]); return 1; },KEEP);
-if(LOST){ await pg.reload(); await pg.waitForFunction(()=>window.__menu&&window.__menu.act,null,{timeout:30000}); }
+let LOST=0;
+for(let i=0;i<4;i++){ const l=await pg.evaluate(K=>{ if(localStorage.getItem('capa_save_v1')) return 0; for(const k in K) localStorage.setItem(k,K[k]); return 1; },KEEP);
+  if(!l) break; LOST++; await pg.waitForTimeout(400); await pg.reload(); await pg.waitForFunction(()=>window.__menu&&window.__menu.act,null,{timeout:30000}); }
 const SV=await pg.evaluate(()=>{ const s=JSON.parse(localStorage.getItem('capa_save_v1')||'null'); return s&&{gun:s.TY&&s.TY.gun,mc:s.TY&&s.TY.mc&&s.TY.mc.e,t:s.t,day:s.CLK&&s.CLK.day}; });
 await pg.evaluate(()=>window.__menu.act('cont')); await pg.waitForFunction(()=>window.__ty&&window.__ty.TY&&window.__ty.TY.mc&&window.__ty.TY.mc.e&&window.__ty.TY.mc.e.head&&window.__ty.TY.gun!=='machete',null,{timeout:30000}).catch(()=>{});
 await pg.waitForTimeout(1000);

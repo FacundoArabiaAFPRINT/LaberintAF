@@ -2,23 +2,11 @@
 {
 /* ---------- muebles nuevos (se compran en la Tienda de la compu) ---------- */
 FDEF.push(
- {id:'radio',short:'la radio',name:'Radio PÏBA',desc:'Prendela con E: música tranquila en el taller. Prendida, confort +2.',price:40,w:.5,d:.34,comfort:0,radio:1,col:'#ff8c42',parts:[
-   ['box',[0,.38,0],[.5,.04,.32],'#8a5a2a'],['box',[-.2,.18,-.12],[.04,.36,.04],'#8a5a2a'],['box',[.2,.18,-.12],[.04,.36,.04],'#8a5a2a'],['box',[-.2,.18,.12],[.04,.36,.04],'#8a5a2a'],['box',[.2,.18,.12],[.04,.36,.04],'#8a5a2a'],
-   ['box',[0,.52,0],[.42,.24,.18],'#ff8c42'],['cyl',[-.1,.52,.092],[.14,.012,.14],'#2b2d42',[PI/2,0,0]],['box',[.11,.56,.092],[.12,.05,.01],'#f4f0dc',null,{ol:0}],
-   ['sph',[.11,.48,.095],[.04,.04,.03],'#15101f'],['box',[.16,.62,.06],[.02,.02,.02],'#3ddc97',null,{unlit:1,ol:0,led:1}],['cyl',[-.15,.78,-.04],[.012,.32,.012],'#b8c0d8',[0,0,-.35]]]},
- {id:'ventilador',short:'el ventilador',name:'Ventilador VIENTØ',desc:'De pie. Con la ola de calor las impresoras fallan menos. Confort +1.',price:35,w:.46,d:.46,comfort:1,fan:1,col:'#4cc9f0',parts:[
-   ['cyl',[0,.02,0],[.4,.04,.4],'#2b2d42'],['cyl',[0,.55,0],[.04,1.06,.04],'#b8c0d8'],['cyl',[0,1.12,-.06],[.14,.16,.14],'#2b2d42',[PI/2,0,0]],
-   ['cyl',[0,1.12,-.02],[.5,.012,.5],'#2b2d42',[PI/2,0,0]],['box',[0,1.12,.04],[.44,.08,.012],'#f4f0dc',null,{blade:1}],['box',[0,1.12,.042],[.44,.08,.012],'#f4f0dc',[0,0,PI/2],{blade:2}],
-   ['sph',[0,1.12,.05],[.07,.07,.05],'#ff4d6d']]},
- {id:'tablero',short:'el tablero de herramientas',name:'Tablero de herramientas TÄLLER',desc:'Con todo a mano: sellar goteras cuesta la mitad y es más fácil. Confort +1.',price:50,w:1.0,d:.4,comfort:1,tools:1,col:'#3a6ea5',parts:[
-   ['box',[0,.45,0],[.98,.06,.38],'#b9782a'],['box',[-.44,.21,-.14],[.05,.42,.05],'#8a5a2a'],['box',[.44,.21,-.14],[.05,.42,.05],'#8a5a2a'],['box',[-.44,.21,.14],[.05,.42,.05],'#8a5a2a'],['box',[.44,.21,.14],[.05,.42,.05],'#8a5a2a'],
-   ['box',[0,1.05,-.17],[.98,1.14,.04],'#3a6ea5'],['box',[-.3,1.25,-.14],[.04,.28,.02],'#b8c0d8',[0,0,.2]],['box',[-.18,1.22,-.14],[.24,.05,.02],'#ff4d6d'],['box',[.0,1.3,-.14],[.03,.34,.02],'#b8c0d8'],
-   ['box',[.18,1.28,-.14],[.16,.1,.02],'#ffd23f'],['cyl',[.34,1.2,-.13],[.12,.03,.12],'#2b2d42',[PI/2,0,0]],['box',[-.1,.82,-.14],[.5,.03,.03],'#2b2d42'],['box',[.2,.5,.05],[.24,.08,.16],'#e4572e']]},
- {id:'seco',short:'el deshumidificador',name:'Deshumidificador SËCO',desc:'Cuando llueve, el filamento no chupa humedad: las impresoras fallan menos. Confort +1.',price:70,w:.4,d:.32,comfort:1,dry:1,col:'#f4f0dc',parts:[
-   ['box',[0,.3,0],[.38,.6,.3],'#f4f0dc'],['box',[0,.5,.152],[.3,.12,.01],'#4cc9f0',null,{ol:0}],['box',[0,.16,.152],[.3,.18,.01],'#d8d2bd'],['box',[.12,.5,.158],[.03,.03,.01],'#3ddc97',null,{unlit:1,ol:0}],['box',[0,.62,0],[.2,.03,.08],'#2b2d42']]},
- {id:'potus',short:'el potus',name:'Potus TREPÄ',desc:'Uno de verdad. Lo regás cuando te acordás y aguanta igual. Confort +2.',price:20,w:.44,d:.44,comfort:2,col:'#3ddc97',parts:[
-   ['bucket',[0,.15,0],[.3,.3,.3],'#f4f0dc'],['cyl',[0,.295,0],[.27,.02,.27],'#5a3320'],['sph',[0,.46,0],[.34,.3,.34],'#2bb77c'],['sph',[-.14,.4,.12],[.18,.14,.18],'#3ddc97'],['sph',[.15,.38,-.08],[.2,.16,.2],'#3ddc97'],
-   ['sph',[.2,.2,.16],[.12,.08,.1],'#2bb77c'],['sph',[-.18,.14,-.15],[.1,.08,.12],'#3ddc97']]});
+ {id:'radio',short:'la radio',name:'Radio PÏBA',desc:'Prendela con E: música tranquila en el taller. Prendida, confort +2.',price:40,w:.5,d:.34,comfort:0,radio:1,col:'#ff8c42',parts:MUEB.radio},
+ {id:'ventilador',short:'el ventilador',name:'Ventilador VIENTØ',desc:'De pie. Con la ola de calor las impresoras fallan menos. Confort +1.',price:35,w:.46,d:.46,comfort:1,fan:1,col:'#4cc9f0',parts:MUEB.ventilador},
+ {id:'tablero',short:'el tablero de herramientas',name:'Tablero de herramientas TÄLLER',desc:'Con todo a mano: sellar goteras cuesta la mitad y es más fácil. Confort +1.',price:50,w:1.0,d:.4,comfort:1,tools:1,col:'#3a6ea5',parts:MUEB.tablero},
+ {id:'seco',short:'el deshumidificador',name:'Deshumidificador SËCO',desc:'Cuando llueve, el filamento no chupa humedad: las impresoras fallan menos. Confort +1.',price:70,w:.4,d:.32,comfort:1,dry:1,col:'#f4f0dc',parts:MUEB.seco},
+ {id:'potus',short:'el potus',name:'Potus TREPÄ',desc:'Uno de verdad. Lo regás cuando te acordás y aguanta igual. Confort +2.',price:20,w:.44,d:.44,comfort:2,col:'#3ddc97',parts:MUEB.potus});
 
 /* ---------- inventario: lo que guardás sale de la casa y queda en la compu ---------- */
 const INVS=()=>TY.ginv||(TY.ginv={});

@@ -16,9 +16,7 @@ const cr=r=>[Math.floor((r[0]-GX0)/CELL+1e-3),Math.ceil((r[1]-GX0)/CELL-1e-3),Ma
 const ovc=(a,b)=>a[0]<b[1]&&a[1]>b[0]&&a[2]<b[3]&&a[3]>b[2];
 const onHost=f=>(f.ry||0)>0;
 /* la mesa de trabajo: 4×2 cuadros, arriba entran dos impresoras de 2×2 */
-FDEF.push({id:'mesatrab',short:'la mesa de trabajo',name:'Mesa de trabajo APOYÅ',desc:'Cuatro por dos cuadros de grilla. Arriba entran dos impresoras de 2×2, y se ubican igual que en el piso.',price:40,w:1.2,d:.6,top:.76,comfort:0,col:'#e0a03a',parts:[
-  ['box',[0,.74,0],[1.2,.04,.6],'#e0a03a'],['box',[-.56,.36,-.26],[.05,.72,.05],'#2b2d42'],['box',[.56,.36,-.26],[.05,.72,.05],'#2b2d42'],['box',[-.56,.36,.26],[.05,.72,.05],'#2b2d42'],['box',[.56,.36,.26],[.05,.72,.05],'#2b2d42'],
-  ['box',[0,.2,0],[1.1,.03,.5],'#b9782a'],['box',[0,.6,-.27],[1.1,.06,.03],'#2b2d42'],['box',[-.3,.25,.05],[.3,.07,.22],'#c9a36b']]});
+FDEF.push({id:'mesatrab',short:'la mesa de trabajo',name:'Mesa de trabajo APOYÅ',desc:'Cuatro por dos cuadros de grilla. Arriba entran dos impresoras de 2×2, y se ubican igual que en el piso.',price:40,w:1.2,d:.6,top:.76,comfort:0,col:'#e0a03a',parts:MUEB.mesatrab});
 const hosts=()=>FURN.filter(f=>f.def.top&&!(placing&&placing.obj===f));
 /* el área (habitación) donde cae un punto */
 function areaAt(x,z){ for(const a of AREAS) if(x>=a[0]-.05&&x<=a[1]+.05&&z>=a[2]-.05&&z<=a[3]+.05) return a; return [x-2,x+2,z-2,z+2]; }

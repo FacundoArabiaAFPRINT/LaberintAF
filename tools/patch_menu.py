@@ -19,52 +19,15 @@ O = "(window.__copt||{})"
 # la casa mide 5,10 x 4,50 m por dentro: 17 x 15 cuadros de la grilla de 30 cm (las caras de afuera de las paredes no se movieron)
 rep('const X=2.6,ZR=2.2,H=2.7;',
     'const X=2.55,ZR=2.25,H=2.7;')
-rep('for(let i=0;i<8;i++) box([0,-.05,-ZR+.275+i*.55],[5.3,.1,.536]',
-    'for(let i=0;i<15;i++) box([0,-.05,-ZR+.15+i*.3],[5.3,.1,.288]')
-rep('  box([0,.475,-ZR-.05],[5.4,.95,.1],C.wLo); box([0,1.825,-ZR-.05],[5.4,1.75,.1],C.wUp);',
-    '  box([0,.475,-ZR-.025],[5.4,.95,.05],C.wLo); box([0,1.825,-ZR-.025],[5.4,1.75,.05],C.wUp);')
-rep('  box([2.2,.475,ZR+.05],[1.0,.95,.1],C.wLo); box([2.2,1.825,ZR+.05],[1.0,1.75,.1],C.wUp); box([-.95,.475,ZR+.05],[3.5,.95,.1],C.wLo); box([-.95,1.825,ZR+.05],[3.5,1.75,.1],C.wUp); box([1.25,2.38,ZR+.05],[.9,.64,.1],C.wUp);',
-    '  box([2.2,.475,ZR+.025],[1.0,.95,.05],C.wLo); box([2.2,1.825,ZR+.025],[1.0,1.75,.05],C.wUp); box([-.95,.475,ZR+.025],[3.5,.95,.05],C.wLo); box([-.95,1.825,ZR+.025],[3.5,1.75,.05],C.wUp); box([1.25,2.38,ZR+.025],[.9,.64,.05],C.wUp);')
-rep('  box([-X-.05,.475,0],[.1,.95,4.6],C.wLo); box([-X-.05,1.025,0],[.1,.15,4.6],C.wUp); box([-X-.05,2.35,0],[.1,.7,4.6],C.wUp);',
-    '  box([-X-.075,.475,0],[.15,.95,4.6],C.wLo); box([-X-.075,1.025,0],[.15,.15,4.6],C.wUp); box([-X-.075,2.35,0],[.15,.7,4.6],C.wUp);')
-rep('  box([-X-.05,1.55,-2.025],[.1,.9,.55],C.wUp); box([-X-.05,1.55,.825],[.1,.9,2.95],C.wUp);',
-    '  box([-X-.075,1.55,-2.025],[.15,.9,.55],C.wUp); box([-X-.075,1.55,.825],[.15,.9,2.95],C.wUp);')
-rep('  box([X+.05,.475,-1.25],[.1,.95,2.1],C.wLo); box([X+.05,.475,1.55],[.1,.95,1.5],C.wLo); box([X+.05,.475,.3],[.1,.95,1.0],C.wLo); box([X+.05,1.5,.3],[.1,1.1,1.0],C.wUp);',
-    '  box([X+.075,.475,-1.25],[.15,.95,2.1],C.wLo); box([X+.075,.475,1.55],[.15,.95,1.5],C.wLo); box([X+.075,.475,.3],[.15,.95,1.0],C.wLo); box([X+.075,1.5,.3],[.15,1.1,1.0],C.wUp);')
-rep('  box([X+.05,2.025,-1.25],[.1,.05,2.1],C.wUp); box([X+.05,1.475,-2.1],[.1,1.05,.4],C.wUp); box([X+.05,1.475,-.425],[.1,1.05,.45],C.wUp); box([X+.05,1.5,1.55],[.1,1.1,1.5],C.wUp);',
-    '  box([X+.075,2.025,-1.25],[.15,.05,2.1],C.wUp); box([X+.075,1.475,-2.1],[.15,1.05,.4],C.wUp); box([X+.075,1.475,-.425],[.15,1.05,.45],C.wUp); box([X+.075,1.5,1.55],[.15,1.1,1.5],C.wUp);')
-rep('[5.2,.13,.04]',
-    '[5.1,.13,.04]')
-rep('[5.2,.05,.03]',
-    '[5.1,.05,.03]')
-rep('[.04,.13,4.4]',
-    '[.04,.13,4.5]')
-rep('[.03,.05,4.4]',
-    '[.03,.05,4.5]')
-rep('  box([X+.03,1.03,3.46],[.16,2.06,.08],C.rail); box([X+.03,1.03,4.54],[.16,2.06,.08],C.rail); box([X+.03,2.1,4.0],[.16,.08,1.16],C.rail);',
-    '  box([2.63,1.03,3.46],[.16,2.06,.08],C.rail); box([2.63,1.03,4.54],[.16,2.06,.08],C.rail); box([2.63,2.1,4.0],[.16,.08,1.16],C.rail);')
-rep('box([bx,1.47,-2.12],[.05,.16,.14],C.dark);box([bx,1.995,-2.12],[.05,.16,.14],C.dark);',
-    'box([bx,1.47,-2.155],[.05,.16,.19],C.dark);box([bx,1.995,-2.155],[.05,.16,.19],C.dark);')
 
-# la mesa de la impresora y la estantería pasan a ser muebles (tools/rigs.js): con window.__RIGS la pieza no las dibuja fijas
-rep("  box([0,.78,-1.6],[1.75,.07,.82],C.wood,[0,0,.012]);", "  if(!window.__RIGS){ box([0,.78,-1.6],[1.75,.07,.82],C.wood,[0,0,.012]);")
-rep("  box([0,.3,-1.95],[1.5,.05,.05],C.woodD,[0,0,.01]);", "  box([0,.3,-1.95],[1.5,.05,.05],C.woodD,[0,0,.01]); }")
-rep("  cyl([-.62,.865,-1.42],[.1,.11,.1],C.cream);", "  if(!window.__RIGS){ cyl([-.62,.865,-1.42],[.1,.11,.1],C.cream);")
-rep("cyl([.62,.875,-1.75],[.045,.13,.045],hex('#b388eb')); cyl([.62,.95,-1.75],[.05,.025,.05],C.cream);", "cyl([.62,.875,-1.75],[.045,.13,.045],hex('#b388eb')); cyl([.62,.95,-1.75],[.05,.025,.05],C.cream); }")
-rep("for(let i=0;i<14;i++){const a=rnd()*TAU,b=rnd()*PI,r=.045;cyl(", "for(let i=0;i<14;i++){const a=rnd()*TAU,b=rnd()*PI,r=.045;(window.__RIGS?()=>{}:cyl)(")
-rep("  box([1.7925,1.56,-2.06],[1.335,.045,.27],C.woodD,[0,0,-.015]);", "  if(!window.__RIGS){ box([1.7925,1.56,-2.06],[1.335,.045,.27],C.woodD,[0,0,-.015]);")
-rep("box([1.73,.9,-1.866],[1.21,.1,.014],C.cream);", "box([1.73,.9,-1.866],[1.21,.1,.014],C.cream); }")
+# la mesa de la impresora y la estantería pasan a ser muebles (tools/rigs.js): con window.__RIGS la pieza no las dibuja fijas (lo resuelve buildRoom)
 rep("const nearPS=()=>Math.hypot(cam.p[0]-1.73,cam.p[2]+2.03)<1.5;", "const nearPS=()=>{ const q=window.RIGW?RIGW('est',1.73,0,-2.03):[1.73,0,-2.03]; return Math.hypot(cam.p[0]-q[0],cam.p[2]-q[2])<1.5; };")
 rep("cpz?proj(1.73,1.12,-2.03):proj(AIM.p[0],AIM.p[1]+.17,AIM.p[2])", "cpz?proj(...RIGW('est',1.73,1.12,-2.03)):proj(...RIGW('est',AIM.p[0],AIM.p[1]+.17,AIM.p[2]))")
 rep("Math.atan2(-.05-c.root.p[0],-1.62-c.root.p[2])", "(q=>Math.atan2(q[0]-c.root.p[0],q[2]-c.root.p[2]))(RIGW('mesa',-.05,0,-1.62))")
 rep("{ tx=-.05;ty=1.15;tz=-1.62; }", "{ [tx,ty,tz]=RIGW('mesa',-.05,1.15,-1.62); }")
 rep("{x:1.6,z:-1.5,fx:1.6,fz:-2.03,", "{...RIGK(1.6,-1.5,1.6,-2.03),", 2)
 
-# trastos del principio que se pueden sacar (cajas de pizza y cajas de la mudanza)
-rep("  box([-.75,.03,.55],[.42,.045,.42],C.card,[0,.3,0]); box([-.76,.075,.56],[.42,.045,.42],C.card,[0,-.15,0]); box([-.74,.12,.54],[.42,.045,.42],C.card,[0,.6,0]);",
-    "  if(!(window.__TRQ&&window.__TRQ.pizza)){ box([-.75,.03,.55],[.42,.045,.42],C.card,[0,.3,0]); box([-.76,.075,.56],[.42,.045,.42],C.card,[0,-.15,0]); box([-.74,.12,.54],[.42,.045,.42],C.card,[0,.6,0]); }")
-rep("  box([2.26,.22,.12],[.6,.44,.5],C.card,[0,.2,0]); box([2.24,.6,.1],[.44,.32,.4],C.card,[0,-.25,0]);",
-    "  if(!(window.__TRQ&&window.__TRQ.cajas)){ box([2.26,.22,.12],[.6,.44,.5],C.card,[0,.2,0]); box([2.24,.6,.1],[.44,.32,.4],C.card,[0,-.25,0]); }")
+# los trastos del principio (cajas de pizza y de la mudanza, window.__TRQ) y la puerta al taller de al lado (window.__obOn, __obPUE) los resuelve buildRoom en la base
 
 rep("cam.yaw-=dx*.0023; cam.pitch=clamp(cam.pitch-dy*.0023,-1.35,1.35);",
     "const MS=.0023*(" + O + ".sens||1), IY=" + O + ".inv?-1:1; cam.yaw-=dx*MS; cam.pitch=clamp(cam.pitch-dy*MS*IY,-1.35,1.35);")
@@ -84,11 +47,6 @@ rep("Math.min(2.5,SKF.robT())", "Math.min(2.5,SKF.robT())*(" + R + ".rob||1)")
 # el barrio (terrenos, pedazos, revisión de fachadas y los ganchos __LOTS, __COLL, __DOORS, __CHK, __lineVAO, __barrioDraw)
 # ya viene resuelto en la base: se arma desde un plano y no hace falta corregirlo después (ver «El barrio» en CLAUDE.md)
 
-# la pared del fondo del cuarto tiene la puerta al taller de al lado cuando está hecho (obras.js)
-rep("  box([0,.475,-ZR-.025],[5.4,.95,.05],C.wLo); box([0,1.825,-ZR-.025],[5.4,1.75,.05],C.wUp);",
-    "  if(window.__obOn&&window.__obOn()) window.__obZ(); else { box([0,.475,-ZR-.025],[5.4,.95,.05],C.wLo); box([0,1.825,-ZR-.025],[5.4,1.75,.05],C.wUp); }")
-rep("box([0,.065,-ZR+.02],[5.1,.13,.04],C.base);", "if(window.__obOn&&window.__obOn()) window.__obZz(); else box([0,.065,-ZR+.02],[5.1,.13,.04],C.base);")
-rep("box([0,.95,-ZR+.015],[5.1,.05,.03],C.rail);", "if(!(window.__obOn&&window.__obOn())) box([0,.95,-ZR+.015],[5.1,.05,.03],C.rail);")
 
 # la compu: los pedidos, la web, la tienda y el negocio se manejan desde la compu del taller; el celular queda para misiones y mensajes
 rep("else if(a==='pc'){ shopMode='web'; toggleShop(true); }", "else if(a==='pc'){ window.__pcOpen(); }")

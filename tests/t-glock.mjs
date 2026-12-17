@@ -47,6 +47,8 @@ T('1.12 reparar el casco lo deja nuevo', r===14, r);
 await pg.keyboard.press('KeyX'); await pg.waitForTimeout(300);
 /* ---------- 2. la ciudad: Doña Chela y la misión 1 ---------- */
 await ev(()=>{ window.__ty.CLK.day=2; window.__capa.goZone(1); }); await pg.waitForTimeout(2600);
+/* el navegador de prueba es lento: se espera a que termine el fundido y corra un cuadro en la calle */
+await pg.waitForFunction(()=>window.__capa.ZONE===1&&window.__glock.chela(),null,{timeout:30000}).catch(()=>{});
 r=await ev(()=>{ const c=window.__glock.chela(); return c&&{n:c.sp.name,x:c.root.p[0],z:c.root.p[2]}; });
 T('2.1 desde el día 2, Doña Chela espera en la parada', !!r&&r.n==='Doña Chela', r);
 await cam(r.x+1.4,r.z+.2,Math.atan2(1.4,.2),-.05); await step(4);
