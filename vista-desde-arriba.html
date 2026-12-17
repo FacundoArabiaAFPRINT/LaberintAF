@@ -3361,8 +3361,8 @@ function gearDraw(tm,amb,eye,F,R,U,dt){ const on=fpvFrame(dt), GU=GEAR.u; let pr
     if(out){ gl.uniformMatrix4fv(GU.uSVP,false,SVPw); gl.uniform1f(GU.uShOn,OUTV?1:0); gl.uniform3fv(GU.uLitC,tm.lit); gl.uniform3fv(GU.uShC,tm.shade); gl.uniform1f(GU.uNight,tm.night); gl.uniform3fv(GU['uLP[0]'],LPw); }
     else { const si=ISH.on&&INV&&!fp; gl.uniformMatrix4fv(GU.uSVP,false,si?ISH.W:ID); gl.uniform1f(GU.uShOn,si?1:0); gl.uniform3f(GU.uLitC,1.02*amb,amb,.95*amb); gl.uniform3f(GU.uShC,.5*amb,.47*amb,.68*amb); gl.uniform1f(GU.uNight,0); } };
   const draw=g=>{ light(g.out,g.fp); gl.uniformMatrix4fv(GU['uB[0]'],false,g.bm); gl.uniform3fv(GU['uPal[0]'],g.pal); gl.uniform1fv(GU['uMt[0]'],g.mt); if(g.fp) gl.depthRange(0,.08);
-    gl.bindVertexArray(g.mesh.vao); gl.drawArrays(gl.TRIANGLES,0,g.D&&g.D.lod&&g.d>g.D.lod?g.mesh.n0:g.mesh.n); if(g.fp) gl.depthRange(0,1); FPV.n++; };
-  FPV.n=0;
+    gl.bindVertexArray(g.mesh.vao); gl.drawArrays(gl.TRIANGLES,0,g.D&&g.D.lod&&g.d>g.D.lod?g.mesh.n0:g.mesh.n); if(g.fp) gl.depthRange(0,1); if(g.fp===0) FPV.nw++; else FPV.n++; };   /* n: lo de primera persona (manos, arma); nw: lo del mundo (vehículos, armas tiradas) */
+  FPV.n=0; FPV.nw=0;
   for(const g of GEARL){ if(g.fp){ if(on&&g.vis) draw(g); } else if(g.see) draw(g); }
   if(on) for(const A of ARMS) if(A.on) draw(A);
   if(pr) gl.bindVertexArray(null); }
