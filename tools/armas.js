@@ -102,7 +102,7 @@ BDEF.w_minigun=()=>{ const OL=0, DK=1, ST=2, YL=3, RD=4, BK=5, CR=6, BR=7, OD=8,
   B_(1,DK); gcyl([0,.07,-.2],[0,.07,-.64],.012,10); for(const z of [-.315,-.47,-.62]) gcyl([0,.07,z+.008],[0,.07,z-.008],.0535,20);
   for(let i=0;i<6;i++){ const a=i/6*TAU, x=cos(a)*.036, y=.07+sin(a)*.036; B_(1,ST); gcyl([x,y,-.205],[x,y,-.65],.0105,10); B_(1,BK); gcyl([x,y,-.649],[x,y,-.6515],.0062,8); } };
 /* cada arma tiene su copia en la mano desde el arranque (FP[id].g es su nodo; se ve la que está en uso) */
-for(const id in WMD) FPV.gun(id); const FP=FPV.guns;
+for(const id in WMD) if(WMD[id].fp) FPV.gun(id); const FP=FPV.guns;   // solo las armas: los vehículos también son modelos de WMD
 /* ---------- tiro: sonido, cuerpo a cuerpo, ráfagas y la minigun que gira ---------- */
 const SND={machete(){ tone(700,.16,'triangle',.07,.25); tone(240,.12,'sawtooth',.04,.4,.05); },
   glock(){ tone(330,.12,'square',.22,.38); tone(140,.16,'sawtooth',.17,.5); tone(1600,.2,'triangle',.05,1.2,.08); },
