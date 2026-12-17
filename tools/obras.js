@@ -39,15 +39,15 @@ const CL={piso:[hex('#9aa3ad'),hex('#8d96a1')],pared:hex('#e9e4d6'),zoc:hex('#5c
 /* todo adentro con lo mismo que tu cuarto: piso de tablas, pared de dos tonos con guarda, zócalo y el mismo techo */
 const PISO=()=>{ const pc=(window.__LOOKF||['#c9743f','#b9652f','#d48447','#c06a36']).map(c=>hex(c)); return [0,1,2,3].map(i=>pc[(i*3+1)%4]); };
 function wb(p,s){ const y0=p[1]-s[1]/2, y1=p[1]+s[1]/2, m=Math.min(y1,.95), M=Math.max(y0,.95);
-  if(m>y0) box([p[0],(y0+m)/2,p[2]],[s[0],m-y0,s[2]],C.wLo); if(y1>M) box([p[0],(M+y1)/2,p[2]],[s[0],y1-M,s[2]],C.wUp); }
+  if(m>y0) box([p[0],(y0+m)/2,p[2]],[s[0],m-y0,s[2]],C.wLo,null,SHL); if(y1>M) box([p[0],(M+y1)/2,p[2]],[s[0],y1-M,s[2]],C.wUp,null,SHL); }
 // guarda y zócalo a lo largo de una pared (alongX: corre en x), salteando los pasos
 function trim(a,b,c,alongX,dir,G){ let t=a; const seg=(u,v)=>{ if(v-u<.02) return; const m=(u+v)/2, L=v-u;
-    if(alongX){ box([m,.065,c+dir*.02],[L,.13,.04],C.base); box([m,.95,c+dir*.015],[L,.05,.03],C.rail); } else { box([c+dir*.02,.065,m],[.04,.13,L],C.base); box([c+dir*.015,.95,m],[.03,.05,L],C.rail); } };
+    if(alongX){ box([m,.065,c+dir*.02],[L,.13,.04],C.base,null,TRM); box([m,.95,c+dir*.015],[L,.05,.03],C.rail,null,TRM); } else { box([c+dir*.02,.065,m],[.04,.13,L],C.base,null,TRM); box([c+dir*.015,.95,m],[.03,.05,L],C.rail,null,TRM); } };
   for(const g of (G||[]).slice().sort((x,y)=>x[0]-y[0])){ seg(t,g[0]); t=g[1]; } seg(t,b); }
 function room(R,h,o){ o=o||{}; const W=R.x1-R.x0, D=R.z1-R.z0, cx=(R.x0+R.x1)/2, cz=(R.z0+R.z1)/2, t=o.t||.15, floor=PISO();
   box([cx,-.14,cz],[W+.4,.1,D+.4],C.ink);
-  const n=Math.round(D/.55); for(let i=0;i<n;i++) box([cx,-.05,R.z0+D/n*(i+.5)],[W*.998,.1,D/n*.975],floor[i%floor.length]);
-  box([cx,h+.05,cz],[W+.3,.1,D+.3],[1.42,1.36,1.1]);
+  pisoTablas(R.x0,R.x1,R.z0,R.z1,floor,0);   /* las mismas tablas de 30 cm de tu cuarto, sobre las líneas de la grilla */
+  box([cx,h+.05,cz],[W+.3,.1,D+.3],TECHO,null,SHL);
   const gaps=o.gaps||{}, wallZ=(z,side)=>{ const G=(gaps[side]||[]).slice().sort((a,b)=>a[0]-b[0]); let x=R.x0-t; const zz=z+(side==='n'?-t/2:t/2);
       for(const g of G){ if(g[0]>x) wb([(x+g[0])/2,h/2,zz],[g[0]-x,h,t]); wb([(g[0]+g[1])/2,(g[2]+h)/2,zz],[g[1]-g[0],h-g[2],t]); x=g[1]; }
       if(R.x1+t>x) wb([(x+R.x1+t)/2,h/2,zz],[R.x1+t-x,h,t]); trim(R.x0,R.x1,z,true,side==='n'?1:-1,G); },
@@ -64,11 +64,7 @@ function marco(x,z,w,h,alongX,c){ c=c||C.rail; if(alongX){ box([x-w/2-.04,h/2,z]
 function lamps(R,h,nx,nz){ for(let i=0;i<nx;i++) for(let j=0;j<nz;j++){ const x=R.x0+(R.x1-R.x0)*(i+.5)/nx, z=R.z0+(R.z1-R.z0)*(j+.5)/nz; box([x,h-.03,z],[1.1,.05,.16],C.dark); box([x,h-.065,z],[1.0,.02,.1],CL.luz); } }
 
 /* la pared del fondo de tu cuarto (la reemplaza buildRoom cuando está la puerta al taller de al lado) */
-window.__obZ=function(){ const z=-ZR-.025, a=PUE[0], b=PUE[1];
-  box([(-2.7+a)/2,.475,z],[a+2.7,.95,.05],C.wLo); box([(-2.7+a)/2,1.825,z],[a+2.7,1.75,.05],C.wUp);
-  box([(b+2.7)/2,.475,z],[2.7-b,.95,.05],C.wLo); box([(b+2.7)/2,1.825,z],[2.7-b,1.75,.05],C.wUp); box([(a+b)/2,2.4,z],[b-a,.6,.05],C.wUp); };
-window.__obZz=function(){ const a=PUE[0], b=PUE[1]; box([(-2.55+a)/2,.065,-ZR+.02],[a+2.55,.13,.04],C.base); box([(b+2.55)/2,.065,-ZR+.02],[2.55-b,.13,.04],C.base);
-  box([(-2.55+a)/2,.95,-ZR+.015],[a+2.55,.05,.03],C.rail); box([(b+2.55)/2,.95,-ZR+.015],[2.55-b,.05,.03],C.rail); };
+window.__obPUE=PUE;
 window.__obOn=()=>has('lado');
 
 function buildLado(){ const R=LADO, h=H+.25, gaps={s:[],n:[]};
@@ -82,8 +78,7 @@ function buildLado(){ const R=LADO, h=H+.25, gaps={s:[],n:[]};
   ventI(R.x1,-3.9125,1.25,.95,2.0); portI(R.x1,-9.37,-6.37);
   lamps(R,h,3,3);
   // mesa de trabajo fija y tablero de herramientas (entre la escalera y el portón de la fábrica)
-  box([-3.0,.9,R.z0+.4],[2.2,.06,.7],CL.madera); for(const dx of [-1.0,1.0]) for(const dz of [-.28,.28]) box([-3.0+dx,.45,R.z0+.4+dz],[.06,.9,.06],C.dark);
-  box([-3.0,1.75,R.z0+.03],[2.0,1.0,.04],hex('#c99a5b')); for(let i=0;i<6;i++) box([-3.8+i*.32,1.75,R.z0+.07],[.05,.36,.05],[hex('#ff4d6d'),hex('#2ec4b6'),hex('#ffd23f'),C.dark][i%4]);
+  bakeP(MUEB.tablero(),-3.55,R.z0+.24,0); bakeP(MUEB.tablero(),-2.45,R.z0+.24,0);
   if(has('ofi')) buildEsc(); else { box([(ESC.x0+ESC.x1)/2,1.1,ESC.z0+.03],[1.1,1.4,.04],hex('#f4f0dc')); }
   if(has('nave')){ marco(0,R.z0-.07,PORT[1]-PORT[0],3.0,true,C.rail); } }
 function buildEsc(){ const E=ESC, n=13, dz=(E.z1-E.z0)/n, rise=(H+.3)/n, x=(E.x0+E.x1)/2;
@@ -110,12 +105,12 @@ function buildOfi(){ const R=OFI, h=H;
   // las ventanas hacia la calle, como las de afuera
   for(const z of [-2.64,0,2.64]) ventI(R.x1,z,1.25,.8,2.1);
   // escritorios, sillas y la pizarra de metas
-  for(const z of [-2.6,0.2]){ box([-393.6,.74,z],[1.4,.05,.75],CL.madera); for(const dx of [-.62,.62]) box([-393.6+dx,.37,z],[.05,.74,.6],C.dark);
-    box([-393.75,1.0,z-.2],[.5,.3,.03],C.dark); box([-393.75,1.0,z-.185],[.46,.26,.01],hex('#4cc9f0')); box([-392.8,.45,z],[.45,.06,.45],CL.ofiA); box([-392.6,.75,z],[.06,.55,.4],CL.ofiA); }
+  for(const z of [-2.6,0.2]){ bakeP(MUEB.compu(),-393.6,z,PI/2); bakeP(MUEB.gamer(),-392.82,z,-PI/2); }
   box([R.x0+.03,1.55,-1.2],[.04,1.1,2.6],C.rail); box([R.x0+.05,1.55,-1.2],[.02,1.0,2.5],hex('#f8f8f2'));
   // mesa de reuniones y plantas
-  box([-397.2,.74,1.9],[1.8,.05,.9],hex('#f4f0dc')); for(const dx of [-.8,.8]) box([-397.2+dx,.37,1.9],[.06,.74,.7],C.dark);
-  for(const [x,z] of [[R.x0+.35,R.z1-.35],[R.x1-.35,R.z0+.35]]){ box([x,.2,z],[.34,.4,.34],hex('#c2603e')); box([x,.65,z],[.5,.55,.5],hex('#3d7a3a')); }
+  box([-397.2,.74,1.9],[1.8,.04,.9],hex('#e0a03a'),null,{mt:1,ga:0}); for(const dx of [-.8,.8]){ box([-397.2+dx,.36,1.9],[.05,.72,.7],C.dark); box([-397.2+dx,.02,1.9],[.07,.04,.8],C.dark); } box([-397.2,.62,1.9],[1.56,.08,.04],C.dark);
+  bakeP([['l_taza',[-.4,.76,.1],[1,1,1],'#ff4d6d',null,{mt:6,rd:0}],['box',[.2,.765,-.1],[.3,.01,.22],'#f4f0dc',[0,.3,0],{mt:10,rd:0}],['box',[.5,.767,.2],[.22,.014,.3],'#2ec4b6',[0,-.2,0],{mt:10,rd:0}]],-397.2,1.9,0);
+  for(const [x,z] of [[R.x0+.4,R.z1-.4],[R.x1-.4,R.z0+.4]]) bakeP(MUEB.planta(),x,z,x);
   lamps(R,h,2,2);
   // la escalera que baja al taller
   box([-394.6,.02,3.6],[1.2,.04,.6],C.dark); box([-394.6,.6,3.88],[1.3,1.2,.06],C.rail); box([-394.6,.05,3.6],[1.1,.02,.5],hex('#ffd23f')); }

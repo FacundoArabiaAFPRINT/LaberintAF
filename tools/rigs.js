@@ -8,27 +8,8 @@
 const A={mesa:[0,-1.6],est:[1.73,-2.035]};
 const RG=window.__rigs={o:{}};
 const W='#e0a03a', WD='#b9782a';
-/* la mesa torcida con libros bajo una pata y sus cosas encima (las medidas de siempre, alrededor de su centro) */
-function mesaParts(){ let sd=7; const r=()=>{ sd=(sd*16807)%2147483647; return sd/2147483647; };
-  const P=[['box',[0,.78,0],[1.75,.07,.82],W,[0,0,.012]],
-    ['box',[-.78,.375,-.32],[.07,.75,.07],WD,[.03,0,.02]],['box',[.78,.39,-.32],[.07,.76,.07],WD,[.02,0,-.03]],
-    ['box',[-.78,.375,.33],[.07,.75,.07],WD,[-.03,0,.03]],['box',[.78,.42,.33],[.07,.68,.07],WD,[-.02,0,-.02]],
-    ['box',[.78,.025,.33],[.24,.05,.17],'#ff4d6d',[0,.3,0]],['box',[.78,.065,.33],[.2,.035,.15],'#2ec4b6',[0,-.2,0]],
-    ['box',[0,.3,-.35],[1.5,.05,.05],WD,[0,0,.01]],
-    ['cyl',[-.62,.865,.18],[.1,.11,.1],'#f4f0dc'],['box',[-.555,.865,.18],[.05,.06,.02],'#f4f0dc'],['cyl',[-.62,.917,.18],[.08,.008,.08],'#5a3320'],
-    ['box',[-.5,.826,.33],[.2,.012,.05],'#b8c0d8',[0,.5,0]],['box',[-.38,.83,.265],[.12,.03,.035],'#ff4d6d',[0,.5,0]],
-    ['box',[.62,.868,.3],[.26,.1,.18],'#e4572e',[0,.12,0]],['box',[.62,.926,.3],[.28,.022,.2],'#ffd23f',[0,.12,0]],
-    ['cyl',[.62,.875,-.15],[.045,.13,.045],'#b388eb'],['cyl',[.62,.95,-.15],[.05,.025,.05],'#f4f0dc']];
-  for(let i=0;i<14;i++){ const a=r()*PI*2, b=r()*PI, q=.045; P.push(['cyl',[-.6+cos(a)*q*r(),.85+r()*.05,-.22+sin(a)*q*r()],[.012,.1+r()*.07,.012],'#9be564',[b,a,r()*PI]]); }
-  return P; }
-/* la estantería: abajo las piezas terminadas, arriba las bobinas (ahora es un solo mueble, parado en el piso) */
-function estParts(){ const P=[];
-  for(const sx of [-.63,.63]) for(const sz of [-.135,.135]) P.push(['box',[sx,1.15,sz],[.05,2.3,.05],'#2b2d42']);
-  for(const sy of [.14,.52,.9]) P.push(['box',[0,sy,0],[1.31,.035,.33],W,[0,0,sy===.52?.004:0]]);
-  P.push(['box',[0,.52,-.155],[1.26,.8,.012],WD],['box',[0,.9,.169],[1.21,.1,.014],'#f4f0dc']);
-  P.push(['box',[.0625,1.56,-.025],[1.335,.045,.27],WD,[0,0,-.015]],['box',[.0625,2.08,-.025],[1.335,.045,.27],WD,[0,0,.02]]);
-  P.push(['box',[0,1.8,-.155],[1.26,.62,.012],WD],['box',[0,2.3,0],[1.33,.035,.33],WD]);
-  return P; }
+/* las piezas de la mesa torcida de Marta y de la estantería están en la base (RIGP): son las mismas que se ven en la vista desde arriba */
+const mesaParts=RIGP.mesa, estParts=RIGP.est;
 FDEF.push({id:'mesaimp',short:'la mesa de la impresora',name:'Mesa de la impresora',desc:'La mesa torcida de Marta, con la impresora encima.',price:0,w:1.75,d:.82,comfort:0,start:1,fixed:1,rig:'mesa',col:W,parts:mesaParts},
           {id:'estanteria',short:'la estantería',name:'Estantería de bobinas y piezas',desc:'Arriba las bobinas, abajo las piezas terminadas.',price:0,w:1.46,d:.36,comfort:0,start:1,fixed:1,rig:'est',col:WD,parts:estParts});
 const DM=FDEF.find(d=>d.id==='mesaimp'), DE=FDEF.find(d=>d.id==='estanteria');
