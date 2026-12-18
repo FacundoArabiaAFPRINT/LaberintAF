@@ -177,6 +177,7 @@ body:not(.touch) #hud #mini{position:fixed!important;left:16px;bottom:16px;max-h
 body.ph #jmp{bottom:calc(min(620px,54vh) + 96px)}
 body.touch #hud #left{left:12px;top:10px;max-width:min(250px,52vw)}
 body.touch #hud #mini{width:124px;height:86px;max-height:86px}
+@media (max-height:540px){ body:not(.touch) #hud #mini{width:132px;height:90px} }
 body.touch #hud #money{right:62px;top:10px;font-size:28px}
 body.touch #hud #h2m{display:flex;position:absolute;right:12px;top:9px;width:40px;height:40px;border-radius:50%;align-items:center;justify-content:center;pointer-events:auto;cursor:pointer;font-size:20px;line-height:1}
 body.touch #hud #tools{top:58px;right:12px;gap:6px;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-items:center;max-width:min(350px,calc(48vw - 28px))}

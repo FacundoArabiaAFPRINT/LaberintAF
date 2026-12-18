@@ -120,8 +120,8 @@ r = await ev(() => { window.__ty.H2.call = 999; window.__ty.step(3, .05); const 
   return { bc: c.borderTopColor, bg: c.backgroundColor, tinta, claro, vis: cv.offsetParent !== null || c.position === 'fixed' }; });
 T('5.1 el mapa chico es de papel: calles claras con borde de tinta', r && r.bc === INK && r.tinta > 150 && r.claro > 150, r);
 await shot('15-calle');
-await ev(() => { const Tt = window.__ty; Tt.WN.lv = 3; Tt.WN.kills = 3; }); await fr(3);
-r = await ev(() => { const Tt = window.__ty, e = document.getElementById('want'); const o = e ? { z: e.classList.contains('z'), on: e.querySelectorAll('i.on').length, c: getComputedStyle(e.querySelector('i.on') || e).color } : null; Tt.WN.lv = 0; Tt.WN.kills = 0; return o; }); await fr(2);
+await ev(() => { const Tt = window.__ty; Tt.WN.lv = 3; Tt.WN.kills = 3; Tt.WN.seenT = 1e9; /* recién visto: si no, la búsqueda se vence sola */ }); await fr(3);
+r = await ev(() => { const Tt = window.__ty, e = document.getElementById('want'); const o = e ? { z: e.classList.contains('z'), on: e.querySelectorAll('i.on').length, c: getComputedStyle(e.querySelector('i.on') || e).color } : null; Tt.WN.lv = 0; Tt.WN.kills = 0; Tt.WN.seenT = -1e9; return o; }); await fr(2);
 T('5.2 buscado por la policía: tres estrellas prendidas en amarillo', r && !r.z && r.on === 3 && /(255, 210, 63|168, 134, 42)/.test(r.c), r);
 V.mapa = await ventana(() => window.__capa.toggleMap(true), '#map .mapbox', () => window.__capa.toggleMap(false), '16-mapa');
 T('5.3 el mapa del barrio abre en su ventana de papel', V.mapa.c && V.mapa.c.bc === INK && V.mapa.c.w > 500, V.mapa);
