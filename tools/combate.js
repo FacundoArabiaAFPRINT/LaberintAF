@@ -74,9 +74,10 @@ addEventListener('pointerup',e=>{ if(e.button===2) SH.want=0; }); addEventListen
     act.hidden=false; act.classList.toggle('off',!lab&&(up||RL.t>0||!!(a&&a.m<=0&&a.r<=0))); if(act.dataset.k!==html){ act.innerHTML=html; act.dataset.k=html; } }; }
 /* ---------- 5. el tic: recarga, escudo arriba, el contador de balas ---------- */
 const amEl=document.createElement('div'); amEl.id='amm'; amEl.hidden=true; document.body.appendChild(amEl);
-{ const st=document.createElement('style'); st.textContent=`#amm{position:fixed;right:18px;bottom:40px;z-index:4;pointer-events:none;font:800 13px system-ui,sans-serif;color:#fff;text-shadow:0 2px 0 #15101f,0 0 6px #15101f;text-align:right;line-height:1.05}
-#amm b{font-size:30px;letter-spacing:1px}#amm i{font-style:normal;font-size:16px;opacity:.85}#amm .rl{display:block;height:4px;margin-top:4px;background:#ffffff33;border-radius:3px;overflow:hidden}#amm .rl span{display:block;height:100%;background:#ffd23f}
-#amm.low b{color:#ff8c42}#amm.out b{color:#ff4d6d}#amm small{display:block;font-size:11px;opacity:.85;margin-top:2px}`; document.head.appendChild(st); }
+{ const st=document.createElement('style'); st.textContent=`#amm{position:fixed;right:20px;bottom:46px;z-index:4;pointer-events:none;font:700 13px var(--body);color:#fff;text-shadow:var(--tk);text-align:right;line-height:1.05;transform:rotate(-2deg);transform-origin:100% 100%}
+#amm b{font:400 46px/1 var(--display);letter-spacing:1.5px;color:var(--sun);text-shadow:var(--tk2)}#amm i{font-style:normal;font:400 22px/1 var(--display);letter-spacing:1px;margin-left:3px}
+#amm .rl{display:block;height:10px;margin:6px 3px 0 auto;width:120px;background:var(--rayab),var(--ink2);border:2px solid var(--ink);border-radius:3px;overflow:hidden;transform:skewX(-16deg);box-shadow:2px 2.5px 0 var(--ink)}#amm .rl span{display:block;height:100%;background:linear-gradient(#ffeb99 0 40%,var(--sun) 40%)}
+#amm.low b{color:var(--naranja)}#amm.out b{color:var(--hot)}#amm small{display:block;font-size:12px;margin-top:4px}`; document.head.appendChild(st); }
 let amK='';
 { const gt=gunTick; gunTick=function(dt){ gt(dt);
     if(RL.t>0){ if(!GUN.on||gunW().id!==RL.id){ RL.t=0; } else { RL.t-=dt; if(RL.t<=0) reloadEnd(); } }
@@ -277,10 +278,10 @@ CB.bang=()=>bang();                                  // el tiro entero, con todo
 /* el punto de mira en el centro de la pantalla */
 const mira=document.createElement('div'); mira.id='mira'; mira.hidden=true; mira.innerHTML='<i></i>'; document.body.appendChild(mira);
 { const st=document.createElement('style'); st.textContent=`#mira{position:fixed;left:50%;top:50%;z-index:3;pointer-events:none;transform:translate(-50%,-50%);width:6px;height:6px}
-#mira i{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #15101f}
-#mira.ring{width:var(--d);height:var(--d);border:1.5px solid #ffffffb0;border-radius:50%;box-shadow:0 0 0 1px #15101f66}
-#mira.mel i{width:14px;height:14px;margin:-7px 0 0 -7px;background:none;border:2px solid #fff;box-shadow:0 0 0 1.5px #15101f}
-#mira.hit i{background:#ff4d6d}`; document.head.appendChild(st); }
+#mira i{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px var(--ink)}
+#mira.ring{width:var(--d);height:var(--d);border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1.5px var(--ink),inset 0 0 0 1.5px var(--ink)}
+#mira.mel i{width:16px;height:16px;margin:-8px 0 0 -8px;background:none;border:2.5px solid #fff;box-shadow:0 0 0 2px var(--ink),inset 0 0 0 2px var(--ink)}
+#mira.hit i{background:var(--hot)}#mira.hit.mel i{background:none;border-color:var(--hot)}`; document.head.appendChild(st); }
 let miraK='';
 function miraTick(){ const show=started&&GUN.on&&GUN.k>.6&&!placing&&!modal()&&!(SH.k>.3&&shEq()); if(!show){ if(!mira.hidden) mira.hidden=true; miraK=''; return; }
   const g=gunW(), sp=g.melee?0:spreadOf(g), fov=(canvas.width<canvas.height?78:66)*PI/180, d=Math.round(2*Math.tan(sp)/Math.tan(fov/2)*(canvas.clientHeight/2));

@@ -55,7 +55,7 @@ await click(A('new'));
 await p.fill('#mnuNom', 'Nacho'); await click(G('trato', 'e')); await click(G('piel', '#6b4226')); await click(G('pein', 'rulos')); await click(G('pelo', '#ff4d6d'));
 await click(G('gorra', 'lana')); await click(G('gorraC', '#2ec4b6')); await click(G('buzo', '#ff8c42'));
 await shot('4-personaje');
-r = await p.evaluate(() => ({ nm: document.getElementById('mnuNm').textContent, pj: window.__menu.MNU.pj, svg: document.querySelector('#mnuPv svg').outerHTML.includes('#6b4226') }));
+r = await p.evaluate(() => ({ nm: document.getElementById('mnuNm').textContent, pj: window.__menu.MNU.pj, svg: (() => { const c = window.__menu.PV.c; return !!c && c.sp.skin === '#6b4226' && c.sp.hat === 'beanie' && c.sp.top === '#ff8c42' && !!document.getElementById('mnuCv'); })() }));
 T('4.1 el nombre, la piel, el pelo, la gorra y el buzo cambian la vista previa', r.nm === 'Nacho' && r.svg && r.pj.pein === 'rulos' && r.pj.gorra === 'lana' && r.pj.buzo === '#ff8c42', r);
 await click(A('rnd')); r = await p.evaluate(() => window.__menu.MNU.pj.nombre);
 T('4.2 «Al azar» cambia el aspecto pero deja el nombre', r === 'Nacho', r);

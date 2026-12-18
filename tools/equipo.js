@@ -69,9 +69,9 @@ EMPR().extra.push(EQ.html);
   toast(q.n[v]?N.n+' arranca esta noche: '+N.d+'.':'Sin turno noche: '+N.n+' se queda en su casa.',false,3200); sfx.coin&&sfx.coin(1); TYC.save&&TYC.save(1); };
 
 { const st=document.createElement('style'); st.textContent=`
-.eqg{display:flex;flex-direction:column;gap:6px;margin-top:6px}
-.eqr{display:grid;grid-template-columns:1.3fr 1.1fr .5fr 1.4fr;gap:8px;align-items:center;background:rgba(36,71,122,.06);border-radius:8px;padding:6px 8px}
-.eqr>div{display:flex;flex-direction:column;gap:2px;min-width:0} .eqr small{opacity:.75;font-size:11px}
-.eqlv{font-style:normal;font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;align-self:flex-start;background:#c8cfe6;color:#24477a} .eqlv.l1{background:#9be5b9;color:#1d5a35} .eqlv.l2{background:#ffd23f;color:#5a3e00}
+.eqg{display:flex;flex-direction:column;gap:7px;margin-top:6px}
+.eqr{display:grid;grid-template-columns:1.3fr 1.1fr .5fr 1.4fr;gap:8px;align-items:center;background:var(--paper);border:2px solid var(--ink);border-radius:var(--r1);padding:6px 10px}
+.eqr>div{display:flex;flex-direction:column;gap:2px;min-width:0} .eqr small{color:var(--gris);font-size:11px;font-weight:600}
+.eqlv{font-style:normal;font-size:11px;font-weight:700;padding:0 7px;border:1.5px solid var(--ink);border-radius:5px 7px 5px 7px;align-self:flex-start;background:var(--paper2);color:var(--ink)} .eqlv.l1{background:var(--lima)} .eqlv.l2{background:var(--sun)}
 .eqn button{font-size:12px;padding:4px 8px} .eqtip{margin-top:6px;font-size:12px}`; document.head.appendChild(st); }
 }

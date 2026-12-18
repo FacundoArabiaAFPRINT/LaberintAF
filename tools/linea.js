@@ -87,6 +87,6 @@ EMPR().extra.unshift(LN.html);
 (window.__PCB=window.__PCB||{}).lnb=()=>{ LN.buy(); };
 
 { const st=document.createElement('style'); st.textContent=`
-.lnp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px} .lnp>div{display:flex;flex-direction:column;gap:3px;padding:6px 8px;border-radius:8px;background:rgba(36,71,122,.06)}
-.lnp>div.ok{background:rgba(46,196,107,.14)} .lnp>div.cur{outline:2px solid #ffd23f} .lnp small{font-size:11px;opacity:.8} .lnp button{margin-top:4px;font-size:12px;padding:4px 8px}`; document.head.appendChild(st); }
+.lnp{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:6px} .lnp>div{display:flex;flex-direction:column;gap:3px;padding:6px 9px;border:2px solid var(--ink);border-radius:var(--r1);background:var(--paper)}
+.lnp>div.ok{background:#e2f7d2} .lnp>div.cur{box-shadow:3px 3px 0 var(--sun),0 0 0 2px var(--sun)} .lnp small{font-size:11px;font-weight:600;color:var(--gris)} .lnp button{margin-top:4px;font-size:12px;padding:4px 8px}`; document.head.appendChild(st); }
 }

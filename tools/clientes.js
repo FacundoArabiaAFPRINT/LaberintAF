@@ -79,6 +79,6 @@ CLI.html=function(){ const s=S(), i=stg(); if(i<1&&!Object.keys(s.m).length) ret
 EMPR().extra.push(CLI.html);
 
 { const st=document.createElement('style'); st.textContent=`
-.clg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px} .clc{display:flex;flex-direction:column;gap:2px;padding:6px 8px;border-radius:8px;background:rgba(36,71,122,.05);opacity:.75}
-.clc.ok{background:rgba(255,210,63,.18);opacity:1} .clc small{font-size:11px;opacity:.85} .clw{margin:2px 0 0;font-size:11px;opacity:.8}`; document.head.appendChild(st); }
+.clg{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:6px} .clc{display:flex;flex-direction:column;gap:2px;padding:6px 9px;border:2px dashed var(--gris);border-radius:var(--r1);background:var(--raya),var(--paper2);color:var(--gris)}
+.clc.ok{background:var(--paper);border:2px solid var(--ink);color:var(--ink);box-shadow:2px 3px 0 var(--sun)} .clc small{font-size:11px;font-weight:600} .clw{margin:2px 0 0;font-size:11px;font-weight:600}`; document.head.appendChild(st); }
 }
