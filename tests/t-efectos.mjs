@@ -103,10 +103,10 @@ r=await pasa('casc',1); T('3.4 con la calle mojada un auto que anda levanta agua
 await fr(3); await shot('6-autos-mojado'); await fuera();
 r=await pasa('sedan',0); T('3.5 en seco no levanta nada, y un auto común no echa humo', r.agua===0&&r.gotas===0&&r.humo===0, r); await fuera();
 /* las hojas */
-const hojas=st=>ev(st=>{ const F=window.__fx; window.__ty.wxSet(st?.9:.1,0,0,st); window.__ty.CLK.min=17*60; window.__suelta(); F.log={}; F.A.lf=0; window.__ty.step(80,.05); const L=F.L.filter(q=>q.tag==='hoja'), E=F.cam.eye;
+const hojas=st=>ev(st=>{ const F=window.__fx; window.__ty.wxSet(st?.9:.1,0,0,st); window.__ty.CLK.min=17*60; window.__suelta(); F.log={}; F.A.lf=0; window.__ty.step(st?80:400,.05); const L=F.L.filter(q=>q.tag==='hoja'), E=F.cam.eye;
   return {n:F.log.hoja||0,vivas:L.length,piso:L.every(q=>q.p[1]>-.05),cerca:L.every(q=>Math.hypot(q.p[0]-E[0],q.p[2]-E[2])<45),vel:L.length?+(L.reduce((a,q)=>a+Math.hypot(q.v[0],q.v[2]),0)/L.length).toFixed(1):0}; },st);
 await mira(); await fr(3); const h0=await hojas(0), h1=await hojas(1);
-T('3.6 el viento lleva hojas: pocas con buen tiempo y muchas (y más rápido) con tormenta; nunca atraviesan el piso', h0.n>=1&&h0.n<=6&&h1.n>=h0.n*2.5&&h1.vel>h0.vel*1.5&&h0.piso&&h1.piso&&h1.cerca, {calma:h0,tormenta:h1});
+T('3.6 el viento lleva hojas: pocas con buen tiempo (menos de una por segundo) y muchas (y más rápido) con tormenta; nunca atraviesan el piso', h0.n>=1&&h0.n/20<1&&h1.n>=8&&h1.n/4>3*h0.n/20&&h1.vel>h0.vel*1.5&&h0.piso&&h1.piso&&h1.cerca, {calma:h0,tormenta:h1});   // 20 s de calma y 4 de tormenta
 await ev(()=>{ window.__fx.hold=1; }); await fr(3); await shot('7-hojas'); await ev(()=>window.__suelta());
 /* las polillas */
 await ev(()=>{ window.__ty.wxSet(.1,0,0,0); window.__ty.CLK.min=23*60; }); await fr(4);
