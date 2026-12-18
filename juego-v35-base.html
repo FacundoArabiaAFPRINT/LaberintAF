@@ -3236,7 +3236,8 @@ const TALK=[['¿Qué mirás? ¿Te debo plata?','No tengo cambio. Ni futuro.','Si
  ['Plata no tengo, pero opiniones, las que quieras.','¿Vos sos el de las impresoras? Qué laburo raro.','Estoy apurado para llegar a ningún lado.','Vine por un trámite. En 2019.','El 14 pasa cuando quiere. Como mi ex.']];
 const TALKC=['Circule. O coopere.','¿Documentos? ¿Y un cafecito?','Yo no vi nada. Usted tampoco.','Lo estoy vigilando. A todos, pero a usted más.'], TALKK=['Mi papá dice que lo tuyo no es un laburo.','¿Me imprimís algo gratis? Dale, rata.','Cuando sea grande quiero ser tu jefe.'];
 const VAR=(name,o)=>Object.assign({},ROSTER.find(r=>r.name===name),o);
-function mkCityChar(spec){ const sp=typeof spec==='string'?ROSTER.find(r=>r.name===spec):spec, n0=scene.kids.length, c=mkChar(sp,true); for(const n of scene.kids.splice(n0)) cscene.kids.push(n);
+/* por nombre: del reparto o, si no está ahí, de los empleados (Rubén es técnico de la Agencia y la trama lo llama por el nombre en las misiones 5 y 14: sin esto se armaba un cuerpo sin colores y cortaba el paso) */
+function mkCityChar(spec){ const sp=typeof spec==='string'?(ROSTER.find(r=>r.name===spec)||(EMPS.find(e=>e.sp&&e.sp.name===spec)||{}).sp||CLIENTS[0]):spec, n0=scene.kids.length, c=mkChar(sp,true); for(const n of scene.kids.splice(n0)) cscene.kids.push(n);
   c.baseY=.17; c.shadow.vis=false; c.bub.hidden=true; c.npc=true; c.chat=3+rnd()*8; c.w=0; PEDS.push(c); return c; }
 /* recorridos por las veredas (ida y vuelta) y la vuelta a la esquina por las sendas */
 const LOOPS=BARRIO.loops;
@@ -7039,7 +7040,9 @@ function trFotos(cb){ trOv('<canvas width="420" height="250" class="tfo"></canva
   rew:()=>{ gainXP(60); },rt:'Un sospechoso: Rubén'},
  {id:'capa144',t:'Capa 144',intro:'La pieza quedó en la capa 143. Nada se deja a medias.',steps:[
    {k:'in',at:maq,r:1.3,lab:'Terminar la pieza',obj:'Terminá la pieza, sin tocarle un parámetro',run:()=>{ sfx.start(); toast('Capa 144.',false,2400); }},
-   {k:'go',npc:'Rubén',at:at(()=>({x:13,z:5.1,nx:0,nz:-1,yaw:PI}),'pasa'),night:1,short:'Rubén',carry:'Llevás la pieza de Marta',lab:'Darle la pieza',obj:'De noche, llevale la pieza a Rubén, bajo el pasacalle',
+   {k:'go',npc:'Rubén',at:at(()=>{ const q=BARRIO.spot&&BARRIO.spot.pasa; if(!q) return {x:13,z:5.1,nx:0,nz:-1,yaw:PI};   // en la vereda de tu lado, debajo del pasacalle (antes era un punto fijo frente a tu casa: en el barrio nuevo el pasacalle cuelga a 16 m)
+      let nx=-q.uz, nz=q.ux; if(nx*(HOME.x-q.x)+nz*(HOME.z-q.z)<0){ nx=-nx; nz=-nz; } const k=(q.ux*(HOME.x-q.x)+q.uz*(HOME.z-q.z)<0?-1:1)*1.4;   // a un costado del poste que sostiene el pasacalle, del lado de tu casa
+      return {x:q.x+nx*5.1+q.ux*k,z:q.z+nz*5.1+q.uz*k,nx:-nx,nz:-nz,yaw:Math.atan2(-nx,-nz)}; },'pasa'),night:1,short:'Rubén',carry:'Llevás la pieza de Marta',lab:'Darle la pieza',obj:'De noche, llevale la pieza a Rubén, bajo el pasacalle',
     say:['"RUBÉN: TE PERDONO". Esa noche yo estaba preso, por los papeles de la moto.','En su tablero había tres planos, tres moldes y la regla cuatro. Tomá: la riñonera era de ella.']}],
   rew:()=>{ s().pk.rin=1; trMarta(); },rt:'La máquina de Marta y su riñonera: el arma va con vos'},
  {id:'af',t:'Buscamos a Marta',intro:'Hay una pickup azul y marfil mal estacionada frente a tu casa.',steps:[
