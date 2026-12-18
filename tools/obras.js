@@ -235,7 +235,7 @@ OBR.roomAt=roomAt;
   const ok=TYC.ordK; TYC.ordK=function(){ return ok.apply(TYC,arguments)/(has('ofi')?1.2:1); }; }
 
 /* ---------- subir y bajar (escalera a la oficina) ---------- */
-function goOfi(up){ if(zoneBusy||!started) return; zoneBusy=true; const f=$('fade'); f.classList.add('on'); sfx.place();
+function goOfi(up){ if(zoneBusy||!started) return; zoneBusy=true; const f=$('fade'); f.classList.add('on'); sfx.escalera&&sfx.escalera();
   setTimeout(()=>{ GUN.on=false; ZONE=0; if(up){ cam.p[0]=OSUB[0]; cam.p[2]=OSUB[2]-.9; cam.yaw=0; } else { cam.p[0]=(ESC.x0+ESC.x1)/2; cam.p[2]=ESC.z1+.95; cam.yaw=PI; } cam.p[1]=1.55; cam.pitch=-.06;
     labels(); setHint(); f.classList.remove('on'); zoneBusy=false; },240); }
 OBR.goOfi=goOfi;

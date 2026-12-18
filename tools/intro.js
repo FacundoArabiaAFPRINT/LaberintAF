@@ -73,7 +73,7 @@ function* llegada(){
   move([4.9,1.66,4.0,PI/2,-.03],7.2);
   yield line('vos','(Los Aromos 1420. La casa que alquilé por dos mangos.)');
   yield line('vos','(La inmobiliaria dijo que la dueña anterior se fue de un día para el otro. Nadie sabe adónde.)');
-  HD.keep=time+5; sfx.place&&sfx.place();
+  HD.keep=time+5; sfx.p('puerta_abre');
   yield wait(.5);
   move([2.05,1.6,4.0,PI/2+.25,-.06],2.4);
   yield line('vos','(Permiso... aunque no haya nadie.)',2.4);
@@ -84,7 +84,7 @@ function* llegada(){
   yield line('vos','(¿Y esa montaña de mantas arriba de la mesa?)');
 }
 function* impresora(){
-  heapFly(); sfx.pop&&sfx.pop();
+  heapFly(); sfx.p('pagina',{r:.4,v:1.6}); sfx.p('caja_agarra',{r:.6,d:.1});
   move([.28,1.36,-.78,yawTo(DESK[0],DESK[1],.28,-.78),-.34],1.2);
   yield wait(.5); installMarta(); yield wait(.6);
   yield line('vos','(Una impresora 3D. Tapada como si alguien la quisiera esconder.)');
@@ -92,7 +92,7 @@ function* impresora(){
   yield line('vos','(Marta... la que se fue. ¿Quién se va y deja esto acá?)');
   yield line('vos','(Y un rollo '+COLN[START3[0]].toLowerCase()+' sin abrir. Algo es algo.)');
   /* golpean la ventana */
-  INS.mora=moraLlega(); sfx.pop&&sfx.pop();
+  INS.mora=moraLlega(); sfx.p('golpes_puerta',{r:1.7,v:.55});
   move([1.7,1.55,-1.2,-PI/2,-.06],1.6);
   yield line('mora','¿Hola? ¿Marta? ¡Soy yo, Mora!',2.4);
   yield until(()=>{ const c=INS.mora; return !c||!CH.includes(c)||(c.state==='idle'&&!c.path.length); },7);

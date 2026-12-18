@@ -113,7 +113,7 @@ function step(){ const M=MS(), c=M.cur; if(!c) return; const C=CV.find(x=>x.id==
   while(c.i<C.m.length){ const s=C.m[c.i]; if(s.t){ D.q.push([C.de,s.t]); c.i++; continue; } c.wait=1; break; }
   if(c.i>=C.m.length&&!D.q.length){ M.done.push(c.id); M.cur=null; } }
 function choose(k){ const M=MS(), c=M.cur; if(!c||!c.wait||D.q.length) return; const C=CV.find(x=>x.id===c.id), s=C.m[c.i], o=s&&s.o&&s.o[k]; if(!o) return;
-  c.wait=0; c.i++; push(C.de,1,o.r); sfx.pop(); if(o.fx) try{ o.fx(); }catch(e){} for(const a of o.a) D.q.push([C.de,a]); step(); }
+  c.wait=0; c.i++; push(C.de,1,o.r); sfx.p('enviado'); if(o.fx) try{ o.fx(); }catch(e){} for(const a of o.a) D.q.push([C.de,a]); step(); }
 setInterval(()=>{ if(!started) return; const M=MS();
   if(D.q.length){ D.t=(D.t||0)-.5; if(D.t<=0){ const [de,t]=D.q.shift(); arrive(de,t); D.t=Math.min(4,1+t.length/45); if(!D.q.length) step(); } return; }
   if(M.cur){ if(!M.cur.wait) step(); return; }

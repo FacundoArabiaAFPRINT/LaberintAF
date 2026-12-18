@@ -17,9 +17,11 @@ const R=(a,b)=>a+Math.random()*(b-a);
 function bird(){ const k=Math.random(), n=2+Math.floor(Math.random()*4), b0=R(2600,4200); let w=0;
   for(let i=0;i<n;i++){ if(k<.5) blip(b0*R(.95,1.1),R(.05,.09),'sine',.05,b0*R(1.2,1.5),w); else blip(b0*R(1.1,1.3),R(.1,.16),'sine',.04,b0*R(.7,.85),w); w+=R(.08,.16); } }
 function cricket(){ const f=R(4300,4800); for(let i=0;i<3;i++) blip(f,.035,'sine',.018,f*.98,i*.06); }
-function dog(){ const f=R(380,520), n=1+Math.floor(Math.random()*3); for(let i=0;i<n;i++){ blip(f,.12,'sawtooth',.05,f*.55,i*.3); blip(f*2,.09,'square',.012,f,i*.3); } }
-function bus(){ const t=AC.currentTime, g=AMS.traf.g; blip(95,2.6,'sawtooth',.06,70); blip(140,2.2,'square',.015,95,.2); }
-function horn(){ const f=R(330,440); blip(f,.32,'square',.03,f*.98); if(Math.random()<.5) blip(f,.22,'square',.03,f*.98,.42); }
+/* un lugar del barrio a d metros, para que lo lejano suene de un lado */
+function lejos(a,b){ const t=Math.random()*Math.PI*2, d=R(a,b); return [cam.p[0]+Math.cos(t)*d,1,cam.p[2]+Math.sin(t)*d]; }
+function dog(){ const at=lejos(14,45), n=1+Math.floor(Math.random()*3), i0=Math.floor(Math.random()*4); for(let i=0;i<n;i++) sPlay('ladrido',{at,i:(i0+i%2)%4,d:i*R(.28,.4),out:AMS.lp,v:.8,air:30,ref:5}); }
+function bus(){ blip(95,2.6,'sawtooth',.06,70); blip(140,2.2,'square',.015,95,.2); sPlay('freno_aire',{at:lejos(12,30),out:AMS.lp,d:2.1,v:.7,ref:5}); }
+function horn(){ sPlay('bocina',{at:lejos(15,50),out:AMS.lp,r:R(.8,1.15),v:.6,ref:6}); }
 
 /* ---------- la radio: música tranquila hecha en el momento (acordes, bajo, platillo suave) ---------- */
 const PROG=[[57,60,64,67],[53,57,60,64],[50,53,57,60],[52,55,59,62]], mf=n=>440*Math.pow(2,(n-69)/12);

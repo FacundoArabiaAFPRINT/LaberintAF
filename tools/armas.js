@@ -104,10 +104,10 @@ BDEF.w_minigun=()=>{ const OL=0, DK=1, ST=2, YL=3, RD=4, BK=5, CR=6, BR=7, OD=8,
 /* cada arma tiene su copia en la mano desde el arranque (FP[id].g es su nodo; se ve la que está en uso) */
 for(const id in WMD) if(WMD[id].fp) FPV.gun(id); const FP=FPV.guns;   // solo las armas: los vehículos también son modelos de WMD
 /* ---------- tiro: sonido, cuerpo a cuerpo, ráfagas y la minigun que gira ---------- */
-const SND={machete(){ tone(700,.16,'triangle',.07,.25); tone(240,.12,'sawtooth',.04,.4,.05); },
-  glock(){ tone(330,.12,'square',.22,.38); tone(140,.16,'sawtooth',.17,.5); tone(1600,.2,'triangle',.05,1.2,.08); },
-  ak47(){ tone(240,.09,'square',.2,.35); tone(95,.12,'sawtooth',.17,.55); },
-  minigun(){ tone(420,.05,'square',.11,.5); tone(170,.06,'sawtooth',.09,.6); }};
+const SND={machete(){ sfx.p('tajo'); },
+  glock(){ sfx.p('tiro_glock'); sfx.casquillo(.35); },
+  ak47(){ sfx.p('tiro_ak'); sfx.casquillo(.4); },
+  minigun(){ sfx.p('tiro_mini',{max:8}); if(Math.random()<.3) sfx.casquillo(.3); }};
 const G2={sw:0,spin:0,hum:0}; AR.G2=G2;
 const B0=bang; bang=function(){ const w=W(); if(!isN(w.id)) return B0();
   if(w.spin&&G2.spin<1){ G2.want=.3; return; }
@@ -116,7 +116,7 @@ const B0=bang; bang=function(){ const w=W(); if(!isN(w.id)) return B0();
 /* el machete pega solo de cerca */
 const far=c=>{ if(!W().melee) return false; const p=c&&c.root&&c.root.p; if(!p) return false; return Math.hypot(p[0]-cam.p[0],p[2]-cam.p[2])>MELEE; };
 for(const nm of ['foeHit','shotDown','cfHit','wnHit','turHit']){ const f=eval(nm); if(typeof f!=='function') continue;
-  const w=function(c){ if(far(c)){ sfx.no&&tone(180,.06,'triangle',.05,.8); return; } return f(c); };
+  const w=function(c){ if(far(c)) return; return f(c); };
   if(nm==='foeHit') foeHit=w; else if(nm==='shotDown') shotDown=w; else if(nm==='cfHit') cfHit=w; else if(nm==='wnHit') wnHit=w; else turHit=w; }
 /* dejar apretado */
 const HOLD={k:0,m:0,t:0}; AR.HOLD=HOLD;
@@ -132,7 +132,7 @@ function stat(g){ const r=1/(1.5*g.cool); return (g.melee?'cuerpo a cuerpo · ':
 AR.stat=stat;
 const GT=gunTick; gunTick=function(dt){ GT(dt); const w=W(), id=w.id, F=FP[id];
   if(w.spin){ const want=GUN.on&&(held()||G2.want>0); G2.want=Math.max(0,(G2.want||0)-dt); G2.spin=clamp(G2.spin+(want?dt/w.spin:-dt/1.2),0,1);
-    if(G2.spin>0){ G2.hum-=dt; if(G2.hum<=0){ G2.hum=.11; tone(70+G2.spin*140,.13,'sawtooth',.035*G2.spin,1); } } } else G2.spin=0;
+    } else G2.spin=0; if(window.__snd&&__snd.mot) __snd.mot.spin=G2.spin;
   if(FPV.frz&&FPV.frz.sw!=null) G2.sw=FPV.frz.sw; FPV.I.spin=G2.spin; FPV.I.rot=(FPV.I.rot||0)+dt*G2.spin*34; FPV.I.sw=G2.sw;
   if(w.auto&&GUN.on&&held()) bang();
   if(w.melee&&F){ const b=WMD[id].fp, g=F.g; flagQ.vis=false; G2.sw=Math.max(0,G2.sw-dt*3.2); const t=G2.sw>0?1-G2.sw:1, up=t<.22?t/.22:Math.max(0,1-(t-.22)/.25), ch=t<.22?0:t<.5?(t-.22)/.28:Math.max(0,1-(t-.5)/.5), c=ch*ch*(3-2*ch);
@@ -171,11 +171,11 @@ function pkTick(dt){ const S=A();
     return ha.call(TYC); }; }
 Object.assign(TYC.lab,{arm_glock:()=>'Agarrar la Glock',arm_plano:()=>'Agarrar el plano que soltó El Comisario',arm_lona:()=>'Levantar la lona del cajón',arm_mini:()=>'Llevarte la minigun de Marta',arm_ak:()=>'Imprimir el AK-47 del plano · $120'});
 { const pa=phAct; phAct=function(a){ const S=A();
-    if(a==='arm_glock'){ S.glock=1; S.gp=null; give('glock',true); sfx.coin&&sfx.coin(1); toast('La Glock pintada de El Pintor. Ahora es tuya. ('+stat(NEW[1])+')',false,5200); if(window.__glock) window.__glock.got(); return true; }
-    if(a==='arm_plano'){ S.plano=1; sfx.coin&&sfx.coin(1); toast('El plano de un AK-47, con sello de la comisaría. Imprimilo en tu impresora.',false,5600); return true; }
-    if(a==='arm_lona'){ S.lona=1; sfx.place&&sfx.place(); toast('Debajo de la lona, un cajón con una nota: «Por si vuelven. — M.»',false,5200); return true; }
-    if(a==='arm_mini'){ S.mini=1; give('minigun',true); sfx.coin&&sfx.coin(2); toast('La minigun de Marta. Tarda en arrancar: dejá apretado. ('+stat(NEW[3])+')',false,5600); return true; }
-    if(a==='arm_ak'){ if(money<120){ sfx.no(); toast('Te faltan $'+(120-money)+' para el filamento y los resortes',true,3000); return true; } money-=120; bump(); __DAY.spent+=120; S.akT=40; sfx.place&&sfx.place(); toast('Imprimiendo el AK-47… tarda un rato.',false,3600); return true; }
+    if(a==='arm_glock'){ S.glock=1; S.gp=null; give('glock',true); sfx.p('saca_arma'); toast('La Glock pintada de El Pintor. Ahora es tuya. ('+stat(NEW[1])+')',false,5200); if(window.__glock) window.__glock.got(); return true; }
+    if(a==='arm_plano'){ S.plano=1; sfx.p('pagina'); toast('El plano de un AK-47, con sello de la comisaría. Imprimilo en tu impresora.',false,5600); return true; }
+    if(a==='arm_lona'){ S.lona=1; sfx.p('pagina',{r:.45,v:1.5}); toast('Debajo de la lona, un cajón con una nota: «Por si vuelven. — M.»',false,5200); return true; }
+    if(a==='arm_mini'){ S.mini=1; give('minigun',true); sfx.p('maquina_deja'); sfx.p('rl_cinta',{d:.4}); toast('La minigun de Marta. Tarda en arrancar: dejá apretado. ('+stat(NEW[3])+')',false,5600); return true; }
+    if(a==='arm_ak'){ if(money<120){ sfx.no(); toast('Te faltan $'+(120-money)+' para el filamento y los resortes',true,3000); return true; } money-=120; bump(); __DAY.spent+=120; S.akT=40; sfx.imprime(); toast('Imprimiendo el AK-47… tarda un rato.',false,3600); return true; }
     return pa(a); }; }
 /* El Comisario suelta el plano */
 { const cd=cmsDown; cmsDown=function(c){ const p=c&&c.root&&c.root.p, S=A(); if(p&&!S.plano&&!S.pp){ S.pp=[p[0]+.6,p[2]+.3]; } cd(c); if(S.pp&&!S.plano) setTimeout(()=>toast('Al Comisario se le cayó un papel doblado. Andá a buscarlo.',false,5200),1500); }; }
