@@ -90,7 +90,7 @@ function hudSet(){ if(!M||!ZONE||!started){ if(!hudEl.hidden){ hudEl.hidden=true
 function brief(html,btn,cb){ trOv('<div class="tc">'+html+'</div>',btn||'Vamos',cb); }
 function reward(n){ money+=n; bump(); if(window.__DAY) __DAY.earn+=n; sfx.coin&&sfx.coin(1); }
 function end(){ rmPeople(); clearEnts(); clearSolid(); if(M&&M.boss) bossHide(); if(M&&(M.boss||M.alarm||M.fight)) musStop(); M=null; mark(AW,null); hudSet(); }
-function fail(why){ if(!M) return; const i=M.i; end(); sfx.no(); toast((why||'Se cayó la misión.')+' Volvé a intentarla desde el «!».',true,5200); GK.lastFail={i,why}; }
+function fail(why){ if(!M) return; const i=M.i; end(); sfx.mal(); toast((why||'Se cayó la misión.')+' Volvé a intentarla desde el «!».',true,5200); GK.lastFail={i,why}; }
 function done(i,html,cash){ end(); S().m=Math.max(S().m,i+1); reward(cash); sfx.done&&sfx.done(); brief('<b>MISIÓN CUMPLIDA · '+MIS[i].t+'</b><br><br>'+html+'<br><br><b>+$'+cash+'</b>','Seguir'); TYC.save&&TYC.save(1); }
 /* quién y dónde da cada misión */
 function BUS(){ const b=BARRIO.spot&&BARRIO.spot.bus; return b?{x:b.x+b.ux*3.1+b.nx*.6,z:b.z+b.uz*3.1+b.nz*.6,yaw:Math.atan2(-b.nx,-b.nz)}:{x:60,z:2,yaw:0}; }
@@ -122,7 +122,7 @@ function m1Tick(dt){ if(M.st!=='seguir'&&M.st!=='busted') return; const c=M.g; i
     const x=CX+t[0], z=t[1]; if(Math.hypot(x-c.root.p[0],z-c.root.p[2])<.5) c.wi++; else c.path=[[x,0,z]]; c.lookT-=dt; if(c.lookT<=0){ c.look=2.6; say(c,pick(['¿Eh?','…','¿Quién anda ahí?','Mmm.']),1.2); } }
   if(dd<3.4) M.sus+=dt*1.1; else if(!(c.look>0)) M.sus=Math.max(0,M.sus-dt*.12);
   if(dd<24) M.near=1; if(dd>30&&M.near){ fail('Lo perdiste de vista.'); return; }
-  if(M.sus>=1){ M.st='busted'; M.bt=2.2; say(c,'¡Eh! ¡Me están siguiendo!',2.2); c.spK=2.4; const last=TAIL[TAIL.length-1]; c.path=[[CX+last[0],0,last[1]]]; sfx.scream&&sfx.scream(); } }
+  if(M.sus>=1){ M.st='busted'; M.bt=2.2; say(c,'¡Eh! ¡Me están siguiendo!',2.2); c.spK=2.4; const last=TAIL[TAIL.length-1]; c.path=[[CX+last[0],0,last[1]]]; sfx.at('grito',c.root.p); } }
 /* ---------- misión 2: El corte de ruta ---------- */
 const Z2=ZB-6, X2=z=>roadN(z);
 function m2(){ const zb=ZB, xc=X2(zb); M={i:1,st:'sigilo',sus:0,obj:'Robá la caja del Pintor sin que te vean',sub:'Los guardias ven lo que tienen dibujado adelante. Por la espalda, E los reduce sin ruido.',foes:[],alarm:0,loot:0};
@@ -157,7 +157,7 @@ function m2Tick(dt){ const pl=[cam.p[0],cam.p[2]]; let top=0;
 function patrol(c,dt){ if(c.wait>0){ c.wait-=dt; c.path=[]; if(c.look!=null){ c.faceYaw=c.look+Math.sin(time*.8+c.ph)*.55; c.yaw=dampAng(c.yaw,c.faceYaw,3,dt); } return; }
   const Wp=c.wp; if(!Wp){ c.path=[]; c.faceYaw=(c.look||0)+Math.sin(time*.45+c.ph)*1.0; c.yaw=dampAng(c.yaw,c.faceYaw,2,dt); return; }
   const t=Wp[c.wi], x=CX+t[0], z=t[1]; if(Math.hypot(x-c.root.p[0],z-c.root.p[2])<.45){ c.wi=(c.wi+1)%Wp.length; if(t[2]!=null){ c.wait=t[3]||2.5; c.look=t[2]; } else c.look=null; return; } c.path=[[x,0,z]]; }
-function alarm(by){ if(!M||M.alarm||M.i!==1) return; M.alarm=1; M.sus=null; M.fight=1; sfx.rob&&sfx.rob(); musStart&&musStart();
+function alarm(by){ if(!M||M.alarm||M.i!==1) return; M.alarm=1; M.sus=null; M.fight=1; sfx.p('silbato'); musStart&&musStart();
   M.obj=M.loot?'¡Te vieron! Alejate del corte con la caja':'¡Te vieron! Agarrá la caja y rajá'; M.sub='Uno tira de lejos, otro viene a pegarte y otro tiene un cartel de escudo: rodealo.';
   const T=['lejos','cerca','escudo']; M.foes.forEach((c,k)=>{ if(c.state==='shot') return; if(c.coneN) c.coneN.vis=false; c.home=[c.root.p[0],c.root.p[2]]; CB().setType(c,T[k%3]); c.fireT=1.2+k*.6; });
   if(by) say(by,'¡Ahí! ¡Agárrenlo!',2); toast('¡Te vieron! Ahora es a los tiros.',true,2600); }
@@ -192,11 +192,11 @@ function m3Down(){ const p=M.p; M.timer=null; bossHide(); musStop&&musStop(); M.
 GK.got=function(){ if(S().m!==2&&!(M&&M.i===2)) return; const wasM=M&&M.i===2; end(); S().m=3; reward(100); sfx.done&&sfx.done(); brief('<b>MISIÓN CUMPLIDA · El Pintor</b><br><br>La Glock pintada, con la corona de Los Bichos en la empuñadura. Pesa poco y tira rápido: un tiro cada vez que apretás.<br><br>Doña Chela, cuando te ve pasar: «¿Viste? Te dije que esos pibes no eran de acá».'+'<br><br><b>+$100</b>','Seguir'); TYC.save&&TYC.save(1); };
 /* ---------- tiros y golpes contra los de la misión ---------- */
 function silentKill(c){ c.state='shot'; c.t=0; c.path=[]; c.down=0; c.say=''; c.sayT=0; if(c.bub) c.bub.hidden=true; c.jolt=1; c.held=false; c.aim=0; c.panicked=true; if(c.coneN) c.coneN.vis=false;
-  TY.stats.kills=(TY.stats.kills||0)+1; floatText('Reducido',c,false); tone(220,.12,'triangle',.06,.5); tone(140,.15,'sine',.05,.6,.08); }
+  TY.stats.kills=(TY.stats.kills||0)+1; floatText('Reducido',c,false); sfx.at('golpe_carne',c.root.p,{v:.6}); sfx.at('cae_cuerpo',c.root.p,{d:.25}); }
 function hitFoe(c){ const g=gunW();
   if(M.i===1&&!M.alarm&&g.melee&&behind(c)){ silentKill(c); return; }
   const k=CB().hitK(c); c.hp-=g.dmg*k; c.jolt=1; if(c.boss) bossUpd(c);
-  if(c.hp>0){ sfx.fine(); c.fireT=Math.max(c.fireT||0,1); if(M.i===1&&!M.alarm) alarm(c); if(M.i===2&&!M.fight) m3Start(); else if(Math.random()<.35) say(c,pick(['¡Ay!','¡Me diste!','¡La puta madre!']),1.2); return; }
+  if(c.hp>0){ sfx.at('golpe_carne',c.root.p); c.fireT=Math.max(c.fireT||0,1); if(M.i===1&&!M.alarm) alarm(c); if(M.i===2&&!M.fight) m3Start(); else if(Math.random()<.35) say(c,pick(['¡Ay!','¡Me diste!','¡La puta madre!']),1.2); return; }
   trDrop(c); if(c.coneN) c.coneN.vis=false; if(M.i===1&&!M.alarm&&!g.melee) alarm(); if(M.i===2){ if(!M.fight) m3Start(); if(c===M.p) m3Down(); } }
 function noise(){ if(!M) return; const g=gunW(); if(g.melee) return;
   if(M.i===0&&M.g&&M.st==='seguir'&&Math.hypot(cam.p[0]-M.g.root.p[0],cam.p[2]-M.g.root.p[2])<30) M.sus=1;
@@ -221,7 +221,7 @@ Object.assign(TYC.lab,{gk_go:()=>S().m===0?'Hablar con Doña Chela':'Empezar: '+
     if(a==='gk_go'){ startMis(S().m); return true; }
     if(a.slice(0,6)==='gk_ver'){ if(M&&M.i===0) m1Look(+a.slice(6)); return true; }
     if(a==='gk_reducir'){ if(M&&M.tk){ silentKill(M.tk); M.tk=null; } return true; }
-    if(a==='gk_robar'){ if(M&&M.i===1&&!M.loot){ M.loot=1; if(M.box) M.box.vis=false; sfx.coin&&sfx.coin(0); toast('Tenés la caja del Pintor.',false,2400); M.obj=M.alarm?'¡Alejate del corte con la caja!':'Alejate del corte sin que te vean'; M.sub=M.alarm?'':'Con la caja, lejos: 40 m.'; M.tgt=()=>[CX+X2(Z2),Z2+46]; } return true; }
+    if(a==='gk_robar'){ if(M&&M.i===1&&!M.loot){ M.loot=1; if(M.box) M.box.vis=false; sfx.p('caja_agarra'); toast('Tenés la caja del Pintor.',false,2400); M.obj=M.alarm?'¡Alejate del corte con la caja!':'Alejate del corte sin que te vean'; M.sub=M.alarm?'':'Con la caja, lejos: 40 m.'; M.tgt=()=>[CX+X2(Z2),Z2+46]; } return true; }
     return false; }; }
 const MIS=[{t:'La pintada',go:m1,brief:'<b>DOÑA CHELA</b><br><br>«Vos sos el de las impresiones, ¿no? Mirá, te cuento porque sos de acá. Ayer unos pibes se agarraron a las trompadas en la parada y a uno se le cayó una pistola, una Glock toda pintada. La levantó el más grande, uno que le dicen <b>El Pintor</b>.<br><br>Son de una banda nueva, <b>Los Bichos</b>: pintan un bicho con corona por todos lados. Si querés saber dónde paran, seguí las pintadas. Pero yo no te dije nada.»',btn:'Buscar las pintadas'},
   {t:'El corte de ruta',go:m2,brief:'<b>EL CORTE DE RUTA</b><br><br>Los Bichos cortaron la ruta norte con gomas. Del otro lado tienen la <b>caja del Pintor</b>: ahí tiene que estar dónde para.<br><br>Son tres. Si te quedás fuera de lo que ven (lo que tienen dibujado en el piso), no se enteran. Por la espalda, <b>E</b> o el machete los reduce sin ruido. Un tiro y se arma.',btn:'Entrar'},

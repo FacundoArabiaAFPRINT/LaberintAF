@@ -61,7 +61,7 @@ togglePhone=function(v){ const pcWant=PCX.want; PCX.want=0; if(!pcWant&&!(v===tr
   if(PCX.on){ if(!PCT.includes(phTab)) phTab=TUT.bought?'ped':'tie'; if(!TUT.bought) phTab='tie'; else if(PH.list.some(o=>o.state==='new'||o.state==='bid')) phTab='ped'; }
   else phTab=window.__dlg&&window.__dlg.pending()?'msg':'mis';
   phSig=''; drawPhone(); };
-function pcOpen(){ if(!started) return; PH.hint=1; if(phOpen&&PCX.on) return; PCX.on=1; PCX.want=1; if(phOpen){ document.body.classList.add('pcm'); $('phx').textContent='Apagar la pantalla'; if(!PCT.includes(phTab)) phTab=TUT.bought?'ped':'tie'; phSig=''; drawPhone(); } else togglePhone(true); sfx.pop(); }
+function pcOpen(){ if(!started) return; PH.hint=1; if(phOpen&&PCX.on) return; PCX.on=1; PCX.want=1; if(phOpen){ document.body.classList.add('pcm'); $('phx').textContent='Apagar la pantalla'; if(!PCT.includes(phTab)) phTab=TUT.bought?'ped':'tie'; phSig=''; drawPhone(); sfx.p('compu_on'); } else { togglePhone(true); sfx.p('toque'); } }
 window.__pcOpen=pcOpen;
 window.__pcNear=()=>!ZONE&&nearPC();
 TYC.lab.pc=()=>'Usar la compu';

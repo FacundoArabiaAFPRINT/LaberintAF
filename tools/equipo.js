@@ -66,7 +66,7 @@ EQ.html=function(){ const q=Q(), E=EMPS.filter(e=>TY.emp[e.id]); if(!E.length&&E
   return h+'</div>'; };
 EMPR().extra.push(EQ.html);
 (window.__PCB=window.__PCB||{}).eqn=v=>{ const q=Q(), N=NOCHE[v]; if(!N||!TY.emp[v]||!N.ok()) return; q.n[v]=q.n[v]?0:1;
-  toast(q.n[v]?N.n+' arranca esta noche: '+N.d+'.':'Sin turno noche: '+N.n+' se queda en su casa.',false,3200); sfx.coin&&sfx.coin(1); TYC.save&&TYC.save(1); };
+  toast(q.n[v]?N.n+' arranca esta noche: '+N.d+'.':'Sin turno noche: '+N.n+' se queda en su casa.',false,3200); sfx.p('toque'); TYC.save&&TYC.save(1); };
 
 { const st=document.createElement('style'); st.textContent=`
 .eqg{display:flex;flex-direction:column;gap:7px;margin-top:6px}

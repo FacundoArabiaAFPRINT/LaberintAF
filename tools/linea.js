@@ -68,7 +68,7 @@ LN.work=()=>work();
 { const fk=TYC.failK; TYC.failK=function(){ return fk.call(TYC)*(S().lv>=3?.7:1); }; }
 
 LN.buy=function(){ const s=S(), P=PARTS[s.lv]; if(!ok()||!P) return false; if(money<P.p){ toast('Te faltan $'+(P.p-money),true,2200); sfx.no&&sfx.no(); return false; }
-  money-=P.p; bump(); __DAY.spent+=P.p; s.lv++; blocks(true); restatic(); dyn(); dynLv(); sfx.coin&&sfx.coin(2); toast('Línea de fábrica: '+P.n+' instalada',false,3200); TYC.save&&TYC.save(1); return true; };
+  money-=P.p; bump(); __DAY.spent+=P.p; s.lv++; blocks(true); restatic(); dyn(); dynLv(); sfx.p('maquina_deja'); sfx.arregla(); toast('Línea de fábrica: '+P.n+' instalada',false,3200); TYC.save&&TYC.save(1); return true; };
 /* lo que ocupa la línea no se puede pisar ni amueblar (lo que estaba ahí se corre) */
 const BK=new Set();
 function blocks(nudge){ const lv=S().lv, add=[]; if(!ok()) return;

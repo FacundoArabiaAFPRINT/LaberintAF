@@ -35,12 +35,12 @@ CB.withDmg=(k,f)=>{ const o=DMK; DMK=k; try{ return f(); } finally{ DMK=o; } };
 const DS={k0:0,sh:0,dm:0};
 const magOf=id=>MAG[id]?Math.round(MAG[id]*(TY.wu&&TY.wu[id]&&TY.wu[id].carg?1.5:1)):0;
 function amOf(id){ if(!MAG[id]) return null; const A=TY.am||(TY.am={}); if(!A[id]) A[id]={m:magOf(id),r:START[id]}; return A[id]; }
-const RL={t:0,id:null,T:1}; let emptyT=0;
+const RL={t:0,id:null,T:1}; let emptyT=-1e9;
 function reload(){ const g=gunW(), a=amOf(g.id); if(!a||RL.t>0) return false; const need=magOf(g.id)-a.m; if(need<=0) return false;
-  if(a.r<=0){ noAmmo(); return false; } RL.t=RL.T=RLT[g.id]||1.5; RL.id=g.id; tone(300,.05,'square',.05,.7); tone(220,.08,'square',.04,.8,.12); return true; }
-function reloadEnd(){ const a=amOf(RL.id); RL.t=0; if(!a) return; const n=Math.min(magOf(RL.id)-a.m,a.r); a.m+=n; a.r-=n; tone(620,.04,'square',.05,1.2); tone(900,.05,'square',.05,1,.06); }
-let clickT=0;
-function noAmmo(){ if(time>clickT){ clickT=time+.3; tone(1200,.02,'square',.04,1); } if(time>emptyT){ emptyT=time+4; toast('Sin balas: imprimí munición en el Banco de armas (Tab, en el taller). El machete no se gasta.',true,3600); } }
+  if(a.r<=0){ noAmmo(); return false; } RL.t=RL.T=RLT[g.id]||1.5; RL.id=g.id; sfx.recarga(g.id,RL.T); return true; }
+function reloadEnd(){ const a=amOf(RL.id); RL.t=0; if(!a) return; const n=Math.min(magOf(RL.id)-a.m,a.r); a.m+=n; a.r-=n; }
+let clickT=-1e9;
+function noAmmo(){ if(time>=clickT){ clickT=time+.3; sfx.p('vacio'); } if(time>emptyT){ emptyT=time+4; toast('Sin balas: imprimí munición en el Banco de armas (Tab, en el taller). El machete no se gasta.',true,3600); } }
 CB.reload=reload; CB.amOf=amOf; CB.magOf=magOf; CB.RL=RL; CB.MAG=MAG; CB.START=START;
 /* el escudo levantado (clic derecho) */
 const SH={want:0,k:0}; CB.SH=SH;
@@ -102,7 +102,7 @@ function aiFoe(c,dt){ const T=c.ety||'lejos', dx=cam.p[0]-c.root.p[0], dz=cam.p[
     if(!c.path.length) c.yaw=dampAng(c.yaw,c.faceYaw,10,dt);
     c.meT=(c.meT==null?1:c.meT)-dt;
     if(dd<2.2){ if(c.meT<=.45&&!c.aim){ c.aim=1; c.held=true; if(Math.random()<.5) say(c,pick(CERCA_L),.8); }
-      if(c.meT<=0){ c.meT=1.15+Math.random()*.5; c.aim=0; c.held=false; c.jolt=.6; tone(170,.08,'square',.06,.5); if(dd<2.4&&vitHurt(c.dmg||13,c)) return true; } }
+      if(c.meT<=0){ c.meT=1.15+Math.random()*.5; c.aim=0; c.held=false; c.jolt=.6; sfx.at('tajo',c.root.p,{r:.8}); if(dd<2.4&&vitHurt(c.dmg||13,c)) return true; } }
     else { c.meT=Math.max(c.meT,.55); c.aim=0; c.held=false; }
     return false; }
   const want=T==='escudo'?6:10;
@@ -126,7 +126,7 @@ function setType(c,t){ c.ety=t; c.home=c.home||[c.root.p[0],c.root.p[2]];
 CB.setType=setType; CB.TYPES=TYPES;
 /* de frente, el escudo para casi todo: hay que rodearlo o rompérselo */
 CB.hitK=function(c){ if(c.ety!=='escudo'||c.shOff) return 1; const fx=Math.sin(c.yaw), fz=Math.cos(c.yaw), dx=cam.p[0]-c.root.p[0], dz=cam.p[2]-c.root.p[2], dd=Math.hypot(dx,dz)||1;
-  if((fx*dx+fz*dz)/dd<.35) return 1; const g=gunW(); c.shHp=(c.shHp==null?4:c.shHp)-g.dmg; tone(1500,.05,'triangle',.05,.6); tone(420,.06,'square',.04,.7); floatText('¡CLANG!',c,false);
+  if((fx*dx+fz*dz)/dd<.35) return 1; const g=gunW(); c.shHp=(c.shHp==null?4:c.shHp)-g.dmg; sfx.at('chapa',c.root.p,{v:.8}); floatText('¡CLANG!',c,false);
   if(c.shHp<=0){ c.shOff=1; if(c.shN) c.shN.vis=false; say(c,'¡Mi cartel!',1.3); } return g.melee?.5:.2; };
 { const ch=cfHit; cfHit=function(c){ const k=CB.hitK(c); return k===1?ch(c):CB.withDmg(k,()=>ch(c)); }; }
 { const cs=cfStart; cfStart=function(S){ cs(S); const F=TR.cf; if(!F) return; let i=0; for(const c of F.foes){ if(c.boss||c.ai||c.van) continue; setType(c,TYPES[i++%3]); }
@@ -169,13 +169,13 @@ function job(g){ const col=colFor(g.n); if(!col) return null; const pr=GPR[g.pr]
   PH.list.push(o); GJ()[o.id]=g; phSig='';
   if(typeof nearPrinter==='function'&&nearPrinter()&&P.state==='idle'&&!P.order&&(!LOAD||LOAD===col)){ beginPrint(o); toast(g.t+': arrancó en la impresora ('+g.n+' pieza'+(g.n>1?'s':'')+')',false,2600); }
   else toast(g.t+': en la cola de la impresora ('+g.n+' pieza'+(g.n>1?'s':'')+', va primero)',false,2800);
-  sfx.place&&sfx.place(); return o; }
+  sfx.p('tecla'); return o; }
 Object.assign(CB,{job,jobOf,jobs,jobOk,GPR,next:()=>nextPh(),printing:()=>P.state!=='idle'?P.order:null});
 /* la impresora arranca por lo tuyo */
 { const np=nextPh; nextPh=function(){ const g=PH.list.find(o=>o.gear&&o.state==='acc'&&!o.made&&pend(o)>0&&!(P.order===o&&P.state!=='idle')&&canMat(PM,o.col)&&(!LOAD||o.col===LOAD||(STOCK[LOAD]||0)<1)); return g||np(); }; }
 /* cada pieza que sale suma; con la última, se aplica */
 { const pd=pieceDone; pieceDone=function(o){ if(!o||!o.gear) return pd(o); const g=o.gear; o.inp=Math.max(0,(o.inp||0)-1); o.done=(o.done||0)+1; phSig='';
-    if(o.done>=o.qty){ const i=PH.list.indexOf(o); if(i>=0) PH.list.splice(i,1); o.state='gone'; delete GJ()[o.id]; try{ GA[g.k]&&GA[g.k](g); }catch(e){ console.error(e); } toast('Listo: '+g.t,false,2600); sfx.coin&&sfx.coin(1); }
+    if(o.done>=o.qty){ const i=PH.list.indexOf(o); if(i>=0) PH.list.splice(i,1); o.state='gone'; delete GJ()[o.id]; try{ GA[g.k]&&GA[g.k](g); }catch(e){ console.error(e); } toast('Listo: '+g.t,false,2600); sfx.n('marimba',[0,7],.1,{v:.8}); }
     else toast(g.t+': '+o.done+' de '+o.qty+' piezas',false,1600); }; }
 { const cn=TYC.cancel; TYC.cancel=function(o){ if(o&&o.gear) delete GJ()[o.id]; return cn.apply(TYC,arguments); };
   const ap=TYC.apply; TYC.apply=function(sv){ ap.apply(TYC,arguments); const G=GJ(), keep={}; for(const o of PH.list) if(G[o.id]&&o.stk){ o.gear=G[o.id]; o.pr=GPR[o.gear.pr]||o.pr; keep[o.id]=o.gear; } TY.gj=keep; };

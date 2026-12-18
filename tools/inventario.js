@@ -44,8 +44,8 @@ function armK(){ return 1-prot(false,false); }
 function wear(gun,up){ const sh=shield(), L=[]; for(const [sl] of SLOTS){ const id=key(I().e[sl]); if(id&&durOf(id)>0) L.push(id); }
   let id=null; if(sh&&gun&&durOf(sh)>0&&(up||Math.random()<.45)) id=sh; else if(L.length){ let t=0; for(const x of L) t+=ARM[x].r; let q=Math.random()*t; id=L.find(x=>(q-=ARM[x].r)<=0)||L[0]; }
   if(!id) return; I().d[id]=durOf(id)-1;
-  if(id===sh){ if(sh==='tapa') TR.tapJ=1; else TR.escJ=1; tone(300,.1,'square',.07,.6); tone(1400,.05,'triangle',.04,.6); }
-  if(I().d[id]<=0){ tone(160,.25,'sawtooth',.07,.4); toast(ARM[id].n+': se rompió. Ya no protege. Se repara con filamento en el Banco de armas (Tab, en el taller).',true,4800); } }
+  if(id===sh){ if(sh==='tapa') TR.tapJ=1; else TR.escJ=1; sfx.p(sh==='tapa'?'chapa':'escudo_imp',{v:.7}); }
+  if(I().d[id]<=0){ sfx.p('rotura'); toast(ARM[id].n+': se rompió. Ya no protege. Se repara con filamento en el Banco de armas (Tab, en el taller).',true,4800); } }
 { const vh=vitHurt; vitHurt=function(n,by){ const pk=ST().pk, c0=pk.chaleco, e0=pk.escudo, up=raised(), k=1-prot(GUN.on,up);
     if(!(VIT.dn>0||dayOpen)&&k<1) wear(GUN.on,up);
     pk.chaleco=0; pk.escudo=0; try{ return vh(n*k,by); } finally{ pk.chaleco=c0; pk.escudo=e0; } }; }
@@ -195,12 +195,12 @@ function draw(){ if(!MO.on) return; const sh=shield(), g=GUNS.find(x=>x.id===TY.
 function choose(v){ const E=I().e;
   if(pickS==='weapon'){ if(v&&v[0]==='w'){ TY.gun=key(v); gunLook(); } }
   else if(pickS){ E[pickS]=v||null; }
-  tone(660,.04,'square',.04,1); labels(); draw(); }
-el.addEventListener('pointerdown',e=>{ if(e.target.closest('.bb')){ e.preventDefault(); if(!ZONE&&window.__combate) window.__combate.open(); return; } const sl=e.target.closest('.sl'); if(sl){ e.preventDefault(); pickS=pickS===sl.dataset.s?null:sl.dataset.s; tone(520,.03,'square',.03,1); draw(); return; }
+  sfx.p('abrojo'); labels(); draw(); }
+el.addEventListener('pointerdown',e=>{ if(e.target.closest('.bb')){ e.preventDefault(); if(!ZONE&&window.__combate) window.__combate.open(); return; } const sl=e.target.closest('.sl'); if(sl){ e.preventDefault(); pickS=pickS===sl.dataset.s?null:sl.dataset.s; sfx.p('toque'); draw(); return; }
   const op=e.target.closest('.op'); if(op){ e.preventDefault(); choose(op.dataset.v); return; } if(e.target===el) open(false); });
 el.addEventListener('contextmenu',e=>e.preventDefault());
 function open(v){ v=v==null?!MO.on:v; if(v&&(!started||shopOpen||mapOpen||(typeof cpOpen!=='undefined'&&cpOpen)||(typeof dayOpen!=='undefined'&&dayOpen)||placing)) return;
-  MO.on=v; el.hidden=!v; if(v){ sync(); pickS='chest'; draw(); if(document.pointerLockElement) try{ document.exitPointerLock(); }catch(e){} tone(520,.05,'square',.04,1.3); } else canvas.focus(); }
+  MO.on=v; el.hidden=!v; if(v){ sync(); pickS='chest'; draw(); if(document.pointerLockElement) try{ document.exitPointerLock(); }catch(e){} sfx.p('cierre'); } else canvas.focus(); }
 setInterval(()=>{ if(started) sync(); },500);
 addEventListener('keydown',e=>{ const M=window.__menu&&window.__menu.MNU; if(M&&M.open) return; if(window.__intro&&window.__intro.on) return;
   if(e.code==='Tab'){ if(!started) return; e.preventDefault(); e.stopImmediatePropagation(); if(!e.repeat) open(); return; }
