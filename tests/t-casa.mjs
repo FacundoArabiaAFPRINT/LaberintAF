@@ -38,7 +38,7 @@ T('1.6 en Negocio de la compu no están las misiones', !/^Misiones/m.test(r) && 
 await p.evaluate(() => { const c = window.__casa.cam; c.p[0] += 2.5; }); await p.waitForTimeout(900);
 T('1.7 si te alejás, la pantalla se apaga', await p.evaluate(() => document.getElementById('phone').hidden));
 await p.keyboard.press('KeyI');
-T('1.8 lejos de la compu, I no abre la tienda: avisa', await p.waitForFunction(() => [...document.querySelectorAll('.toast')].some(e => /compu del taller/.test(e.textContent)), null, { timeout: 2500 }).then(() => true, () => false));
+T('1.8 lejos de la compu, I no abre la tienda: avisa', await p.waitForFunction(() => [...document.querySelectorAll('.toast')].some(e => /compu del taller/.test(e.textContent)), null, { timeout: 9000 }).then(() => true, () => false));   // el aviso sale con el cuadro siguiente: en el navegador de prueba un cuadro tarda más de un segundo
 
 /* 2. el celular */
 await p.keyboard.press('KeyC'); await p.waitForTimeout(400);

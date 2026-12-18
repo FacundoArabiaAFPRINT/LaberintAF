@@ -206,7 +206,7 @@ Object.assign(CB,{secDps:()=>secDps(),UPW,WU,aiFoe,modal,useNoGun});
    dispersión chica según el arma (`cone`: la minigun dispersa más; la mira impresa y la mira de feria, menos); pega en el primer cuerpo
    que cruza (un cilindro a la altura real de cada personaje) y solo si no hay una pared en el medio. La bala se dibuja desde el caño
    hasta donde pegó (o hasta el piso o la pared). El machete pega a lo que tengas adelante y cerca (`MELEE`). */
-const RAY={cur:null,inBang:0,lastT:null};
+const RAY={cur:null,inBang:0,lastT:null,hitC:null};
 function eyeY(){ return cam.p[1]+(typeof MOV!=='undefined'?MOV.y||0:0); }
 function spreadOf(g){ let s=Math.max(0,.97-(g.cone||.88))*.32; if(TY.mira) s*=.7; return s; }
 function newRay(){ const g=gunW(), sp=g.melee?0:spreadOf(g), a=Math.random()*TAU, r=Math.sqrt(Math.random())*sp, yaw=cam.yaw+Math.cos(a)*r, pit=cam.pitch+Math.sin(a)*r, cp=Math.cos(pit);
@@ -228,10 +228,10 @@ function rayT(R,c,max){ const B=body(c), o=R.o, d=R.d;
   return te<=max?te:null; }
 /* el primero que cruza el rayo, de una lista, con una prueba de pared */
 function pick(L,max,ok,wall){ const R=curRay(); let best=null, bt=1e9; for(const c of L){ if(ok&&!ok(c)) continue; const t=rayT(R,c,max); if(t==null||t>=bt) continue; if(wall&&!wall(c)) continue; best=c; bt=t; }
-  if(best&&(!RAY.lastT||bt<RAY.lastT)) RAY.lastT=bt; return best; }
+  if(best&&(!RAY.lastT||bt<RAY.lastT)){ RAY.lastT=bt; RAY.hitC=best; } return best; }
 CB.ray=curRay; CB.rayT=rayT; CB.pick=pick; CB.body=body; CB.RAY=RAY; CB.spreadOf=spreadOf;
 /* la casa: el que está en la mira (y nadie más) */
-aimHit=function(c){ const t=rayT(curRay(),c,7.5); if(t==null) return 0; if(!RAY.lastT||t<RAY.lastT) RAY.lastT=t; return 100-t; };
+aimHit=function(c){ const t=rayT(curRay(),c,7.5); if(t==null) return 0; if(!RAY.lastT||t<RAY.lastT){ RAY.lastT=t; RAY.hitC=c; } return 100-t; };
 /* la ciudad: los de la historia, la persecución y los civiles */
 const lineOk=c=>trLos(cam.p[0],cam.p[2],c.root.p[0],c.root.p[2]);
 cfShot=function(){ const F=TR.cf, H=TR.ch, L=(F?F.foes:[]).concat(H&&H.c&&!H.over?[H.c]:[]);
@@ -239,26 +239,41 @@ cfShot=function(){ const F=TR.cf, H=TR.ch, L=(F?F.foes:[]).concat(H&&H.c&&!H.ove
   if(!RAY.inBang) tracer();
   if(hit) cfHit(hit); else if(!F&&!H){ if(wnShot()) return; for(const c of PEDS){ if(c.sp.role!=='poli'||c.state==='shot'||c.wn||trDist(c)>14) continue; say(c,'¡Tiros en la calle! Multa: $100.',3); fineMoney(100,c); sus=Math.min(5,sus+1); setSus(); break; } } };
 wnShot=function(){ if(!ZONE||TR.cf||TR.ch) return false; const hit=pick(PEDS,20,wnCiv,lineOk); wnScare(); if(!hit) return false; wnHit(hit); return true; };
-/* dónde termina la bala si no pegó en nadie: el piso, una pared o lejos */
-function endT(R,max){ let t=max; if(R.d[1]<-1e-3) t=Math.min(t,-R.o[1]/R.d[1]);
-  if(ZONE){ const h=Math.hypot(R.d[0],R.d[2]); if(h>1e-3) for(let s=.6;s<t;s+=.45){ if(!BARRIO.walkable(R.o[0]+R.d[0]*s-CX,R.o[2]+R.d[2]*s)){ t=s; break; } } }
-  else t=Math.min(t,6); return t; }
-/* la bala: unos puntitos que salen del caño y llegan rápido al lugar del impacto, y un chispazo ahí */
-const TRC=[]; const TRH=hex('#fff1a8'), TRF=hex('#ffb347');
-function tracer(){ const R=RAY.cur||curRay(); if(R.melee) return; const t=RAY.lastT!=null?RAY.lastT:endT(R,ZONE?28:7.5), par=ZONE?cscene:scene;
+/* dónde termina la bala si no pegó en nadie: el piso, una pared o lejos. Devuelve también qué tocó (k), la normal (n) y si ahí se puede dejar la marca (dec):
+   en la casa, las paredes, el piso y el techo de los ambientes; en la calle, el piso. La línea de fachadas del barrio no dice si hay una pared de verdad
+   (puede ser un baldío), así que ahí solo salta el polvo. */
+function endT(R,max,E){ E=E||{}; let t=max; E.k=null; E.n=null; E.dec=0; const o=R.o, d=R.d;
+  if(ZONE){ const gy=BARRIO.groundY(o[0]-CX,o[2]); if(d[1]<-1e-3){ const tf=-(o[1]-gy-.02)/d[1]; if(tf<t){ t=tf; E.k='piso'; E.n=[0,1,0]; E.dec=1; } }
+    const h=Math.hypot(d[0],d[2]), W=s=>BARRIO.walkable(o[0]+d[0]*s-CX,o[2]+d[2]*s); if(h>1e-3) for(let s=.6;s<t;s+=.45){ if(!W(s)){ let a=s-.45, b=s; for(let i=0;i<5;i++){ const m=(a+b)/2; if(W(m)) a=m; else b=m; } t=a; E.k='pared'; E.n=[-d[0]/h,0,-d[2]/h]; E.dec=0; break; } }
+    E.gy=BARRIO.groundY(o[0]+d[0]*t-CX,o[2]+d[2]*t)+.012; }
+  else { const IN=(x,z)=>AREAS.some(a=>x>=a[0]&&x<=a[1]&&z>=a[2]&&z<=a[3]), HC=H-.012; E.gy=.012;
+    if(d[1]<-1e-3){ const tf=-(o[1]-.005)/d[1]; if(tf<t){ t=tf; E.k='piso'; E.n=[0,1,0]; E.dec=1; } } else if(d[1]>1e-3){ const tc=(HC-o[1])/d[1]; if(tc<t){ t=tc; E.k='pared'; E.n=[0,-1,0]; E.dec=1; } }
+    if(IN(o[0],o[2])) for(let s=.1;s<t;s+=.1){ const x=o[0]+d[0]*s, z=o[2]+d[2]*s; if(IN(x,z)) continue; let a=s-.1, b=s; for(let i=0;i<5;i++){ const m=(a+b)/2; if(IN(o[0]+d[0]*m,o[2]+d[2]*m)) a=m; else b=m; }
+        const ax=o[0]+d[0]*a, az=o[2]+d[2]*a, ex=!IN(ax+Math.sign(d[0])*.03,az), ez=!IN(ax,az+Math.sign(d[2])*.03); t=a; E.k='pared'; E.n=ex&&!ez?[-Math.sign(d[0]),0,0]:ez&&!ex?[0,0,-Math.sign(d[2])]:[-d[0],0,-d[2]];
+        E.dec=(ex!==ez)&&!(az>ZR-.2&&ax>.7&&ax<1.8)?1:0; break; } }
+  E.t=t; return t; }
+/* la bala: una raya de luz que sale del caño y llega rápido adonde pegó, y ahí el golpe: estrella en un cuerpo, chispas en el metal, polvo y cascotes en la pared o el piso */
+const TRC=[];
+function metalC(c){ return !!(c.tur||c.van||(c.ety==='escudo'&&!c.shOff&&CB.hitK(c)<1)); }
+function tracer(){ const R=RAY.cur||curRay(), fr=ZONE?1:0, hc=RAY.lastT!=null?RAY.hitC:null;
+  if(R.melee){ if(hc){ const B=body(hc), y=clamp(R.o[1]-.15,B.y0+.5,B.y1-.15), dx=B.x-R.o[0], dz=B.z-R.o[2], dd=Math.hypot(dx,dz)||1, k=Math.max(0,dd-B.r)/dd; fxHit(metalC(hc)?'metal':'cuerpo',[R.o[0]+dx*k,y,R.o[2]+dz*k],[dx/dd,0,dz/dd],fr,null,{dl:.1,s:.3}); } RAY.lastT=null; RAY.hitC=null; return; }
+  const E={}, t=RAY.lastT!=null?RAY.lastT:endT(R,ZONE?28:7.5,E);
   const rx=Math.cos(cam.yaw), rz=-Math.sin(cam.yaw), m=FPV.muzzle()||[R.o[0]+R.d[0]*.55+rx*.13,R.o[1]+R.d[1]*.55-.13,R.o[2]+R.d[2]*.55+rz*.13], e=[R.o[0]+R.d[0]*t,R.o[1]+R.d[1]*t,R.o[2]+R.d[2]*t];
-  const g=node(par,{}), dots=[]; for(let i=0;i<6;i++){ const z=i?.05-.005*i:.065; dots.push(node(g,{g:'sph',s:[z,z,z],c:i<2?TRH:TRF,ol:0,unlit:1})); }
-  const sp=node(par,{g:'sph',p:e.slice(),s:[.001,.001,.001],c:TRF,ol:0,unlit:1,vis:false});
-  TRC.push({g,sp,dots,m,e,t:0,T:Math.max(.08,Math.min(.22,t/90)),par}); RAY.lastT=null; }
-function tracerTick(dt){ for(let i=TRC.length-1;i>=0;i--){ const q=TRC[i]; q.t+=dt; const k=q.t/q.T;
-    q.dots.forEach((n,j)=>{ const f=clamp(k-j*.045,0,1); n.vis=k-j*.045>0&&k<1.12; n.p=[lerp(q.m[0],q.e[0],f),lerp(q.m[1],q.e[1],f),lerp(q.m[2],q.e[2],f)]; });
-    if(k>=1){ q.sp.vis=true; const u=clamp((q.t-q.T)/.18,0,1), sz=.16*(1-u)+.02; q.sp.s=[sz,sz,sz]; }
-    if(q.t>q.T+.2){ for(const n of [q.g,q.sp]){ const a=q.par.kids.indexOf(n); if(a>=0) q.par.kids.splice(a,1); } for(const n of [q.sp,...q.dots]){ const a=DL.indexOf(n); if(a>=0) DL.splice(a,1); } TRC.splice(i,1); } } }
+  const kind=hc?(metalC(hc)?'metal':'cuerpo'):E.k, T=Math.max(.06,Math.min(.2,t/110)), W0=fxPt(m,fr), W1=fxPt(e,fr), L=Math.hypot(W1[0]-W0[0],W1[1]-W0[1],W1[2]-W0[2])||1, ax=[(W1[0]-W0[0])/L,(W1[1]-W0[1])/L,(W1[2]-W0[2])/L];
+  const am=gunW().id==='ametra', fx=fxAdd({k:2,md:1,p:W0,ax,len:.01,T:1e9,s0:am?.011:.015,s1:am?.011:.015,c:am?FXC.ac:FXC.ch,c2:am?FXC.ac2:FXC.fu2,al:0,tag:'bala'});
+  fxAdd({k:2,md:1,ps:1,p:[(W0[0]+W1[0])/2,(W0[1]+W1[1])/2,(W0[2]+W1[2])/2],ax,len:L/2,T:.3,dl:T*.6,s0:.006,s1:.016,c:FXC.bl,c2:FXC.bl,al:.28,tag:'estela'});
+  if(R.pel){ const gy=E.gy; for(let i=0;i<5;i++){ const j=.05*t+.05, q=[e[0]+fxr(-j,j),e[1]+fxr(-j,j),e[2]+fxr(-j,j)]; fxLine(m,q,fr,T,{w:.009,len:.4}); if(!hc&&E.k) fxHit(E.k,q,R.d,fr,E.n,{dl:T,gy,dec:E.dec,ds:.06}); } }
+  TRC.push({fx,m:W0,ax,L,e,fr,d:R.d.slice(),kind,n:E.n,dec:E.dec,gy:E.gy,t:0,T}); RAY.lastT=null; RAY.hitC=null; }
+function tracerTick(dt){ for(let i=TRC.length-1;i>=0;i--){ const q=TRC[i]; q.t+=dt; const k=Math.min(1,q.t/q.T), hl=Math.min(.6,q.L*k*.5), c=q.L*k-hl, f=q.fx;
+    f.p[0]=q.m[0]+q.ax[0]*c; f.p[1]=q.m[1]+q.ax[1]*c; f.p[2]=q.m[2]+q.ax[2]*c; f.len=Math.max(.01,hl);
+    if(k>=1&&!q.hit){ q.hit=1; if(q.kind) fxHit(q.kind,q.e,q.d,q.fr,q.n,{dec:q.dec,gy:q.gy}); }
+    if(q.t>q.T+.03){ f.t=f.T; TRC.splice(i,1); } } }
 CB.tracer=tracer; CB.TRC=TRC;
 /* cada tiro: un rayo nuevo (con su dispersión); si salió el tiro, se dibuja la bala */
-{ const b0=bang; bang=function(){ const c0=GUN.cool, on=GUN.on; RAY.cur=newRay(); RAY.cur.at=time; RAY.lastT=null; RAY.inBang=1;
+{ const b0=bang; bang=function(){ const c0=GUN.cool, on=GUN.on; RAY.cur=newRay(); RAY.cur.at=time; RAY.lastT=null; RAY.hitC=null; RAY.inBang=1;
     try{ b0(); } finally{ RAY.inBang=0; } if(on&&GUN.cool>c0) tracer(); else RAY.lastT=null; }; }
 { const gt=gunTick; gunTick=function(dt){ gt(dt); tracerTick(dt); miraTick(); }; }
+CB.bang=()=>bang();                                  // el tiro entero, con todo lo que le agregan las armas y el combate (para las pruebas)
 /* el punto de mira en el centro de la pantalla */
 const mira=document.createElement('div'); mira.id='mira'; mira.hidden=true; mira.innerHTML='<i></i>'; document.body.appendChild(mira);
 { const st=document.createElement('style'); st.textContent=`#mira{position:fixed;left:50%;top:50%;z-index:3;pointer-events:none;transform:translate(-50%,-50%);width:6px;height:6px}

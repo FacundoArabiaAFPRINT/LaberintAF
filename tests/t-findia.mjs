@@ -20,7 +20,9 @@ const st = () => p.evaluate(() => { const C = window.__capa, T = window.__ty, F 
     ride: T.TY.ride || 0, gun: !!C.GUN.on, hp: Math.round(T.TY.hp), en: Math.round(T.TY.en), money: window.__ph.money, hora: (document.getElementById('clk') || {}).textContent || '', avisos: [...document.querySelectorAll('.toast')].map(e => e.textContent) }; });
 const calle = async (k, d) => { await p.evaluate(() => window.__capa.goZone(1)); await p.waitForFunction(() => window.__capa.ZONE === 1, null, { timeout: 30000 }); await p.waitForTimeout(500);
   await p.evaluate(([k, d]) => { const C = window.__capa, q = C.PLACES.find(q => q.k === k); C.cam.p[0] = C.CX + q.x + q.nx * d; C.cam.p[2] = q.z + q.nz * d; C.cam.p[1] = 1.72; window.__ty.step(2, .05); }, [k, d]); };
-const morir = async (poli) => { await p.evaluate(poli => { const T = window.__ty; T.VIT.dn = 0; if (poli) { T.WN.kills = 2; T.WN.lv = 2; } T.vitHurt(999); }, poli); await p.waitForTimeout(1500); await p.evaluate(() => window.__ty.step(3, .05)); };
+const morir = async (poli) => { await p.evaluate(poli => { const T = window.__ty; T.VIT.dn = 0; if (poli) { T.WN.kills = 2; T.WN.lv = 2; } T.vitHurt(999); }, poli); await p.waitForTimeout(1500);
+  /* la vuelta a casa va con un reloj de 430 ms; en el navegador de prueba un cuadro tarda más de un segundo y puede llegar tarde: se la espera */
+  await p.waitForFunction(() => window.__capa.ZONE === 0, null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(300); await p.evaluate(() => window.__ty.step(3, .05)); };
 T('ganchos a la vista para la prueba', await p.evaluate(() => Array.isArray(window.__ty.FURN || window.__capa.FURN) && Array.isArray(window.__ty.AREAS) && typeof window.__ty.vitHurt === 'function' && typeof window.__wakeHome === 'function'));
 
 /* 1. las 2 de la mañana te agarran en la calle, lejos de casa, con el arma en la mano */
