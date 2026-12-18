@@ -2010,9 +2010,13 @@ void main(){
   vec2 jit=(vec2(pvn(pp/41.0),pvn(pp/41.0+17.3))-0.5)*uPx*uW*1.1;
   float press=0.7+0.6*pvn(pp/110.0+4.1), wd=uW*press*clamp(4.5/z,0.6,1.75);
   vec2 uv=UV+jit, dx=vec2(uPx.x*wd*1.45,0.0), dy=vec2(0.0,uPx.y*wd*1.45), dg=uPx*wd*1.03;
-  float wc=iz(uv);
-  float lap=iz(uv+dx)+iz(uv-dx)+iz(uv+dy)+iz(uv-dy)-4.0*wc, lap2=iz(uv+dg)+iz(uv-dg)+iz(uv+vec2(dg.x,-dg.y))+iz(uv-vec2(dg.x,-dg.y))-4.0*wc;
-  float ed=smoothstep(0.02,0.055,max(max(-lap,lap*0.3),max(-lap2,lap2*0.3))/wc);
+  // la profundidad se lee de a píxeles enteros y pareja a los dos lados del centro. Antes se leía a 0,7–1,4 píxeles: de un lado caía en el vecino y del otro
+  // en el mismo píxel, y en el piso visto de lejos (a menos de 50 píxeles del horizonte) esa diferencia ya pasaba por un borde: franjas y líneas de puntos sinuosas al fondo de la calle.
+  // El grosor sigue variando parejo: se mezclan los dos anchos enteros entre los que cae.
+  vec2 uc=(floor(uv/uPx)+0.5)*uPx; float wc=iz(uc), ka=max(wd*1.45,1.0), k0=floor(ka), kf=ka-k0, kd=max(floor(wd*1.03+0.5),1.0);
+  vec2 ax=vec2(uPx.x*k0,0.0), ay=vec2(0.0,uPx.y*k0), bx=ax+vec2(uPx.x,0.0), by=ay+vec2(0.0,uPx.y), dq=uPx*kd;
+  float lap=iz(uc+ax)+iz(uc-ax)+iz(uc+ay)+iz(uc-ay)-4.0*wc, lapb=iz(uc+bx)+iz(uc-bx)+iz(uc+by)+iz(uc-by)-4.0*wc, lap2=iz(uc+dq)+iz(uc-dq)+iz(uc+vec2(dq.x,-dq.y))+iz(uc-vec2(dq.x,-dq.y))-4.0*wc;
+  float ed=smoothstep(0.02,0.055,max(mix(max(-lap,lap*0.3),max(-lapb,lapb*0.3),kf),max(-lap2,lap2*0.3))/wc);
   vec2 ex=dx*0.52, ey=dy*0.52; vec3 n0=nr(uv);
   float en=max(max(1.0-dot(n0,nr(uv+ex)),1.0-dot(n0,nr(uv-ex))),max(1.0-dot(n0,nr(uv+ey)),1.0-dot(n0,nr(uv-ey))));
   en=smoothstep(0.3,0.7,en);
