@@ -1859,7 +1859,7 @@ const POST=program(`#version 300 es
 out vec2 vUV; void main(){ vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2)); vUV=p; gl_Position=vec4(p*2.0-1.0,0.0,1.0); }`,
 `#version 300 es
 precision highp float;
-in vec2 vUV; uniform sampler2D tC,tD,tN; uniform vec2 uPx; uniform float uNear,uFar,uInk,uFocal,uAO,uSat,uAOR,uAOT,uW; uniform vec2 uTA; uniform mat3 uV3; uniform vec3 uGrade; out vec4 o;
+in vec2 vUV; uniform sampler2D tC,tD,tN; uniform vec2 uPx; uniform float uNear,uFar,uInk,uFocal,uAO,uSat,uAOR,uAOT,uW; uniform vec2 uTA; uniform mat3 uV3; uniform vec3 uGrade; uniform vec2 uHeat; out vec4 o;
 vec3 vp(vec2 uv,float zz){ vec2 q=uv*2.0-1.0; return vec3(q.x*uTA.x*zz,q.y*uTA.y*zz,-zz); }
 // lo que va en la mano se dibuja apretado adelante de todo (profundidad < 0,08): acá se lo estira de nuevo, así la tinta separa la mano del arma y cada pieza de la otra, y se le suma un escalón para que nunca se confunda con una pared cercana
 float iz(vec2 uv){ float d=texture(tD,uv).x, fp=step(d,0.0799); float nd=mix(d,d*12.5,fp)*2.0-1.0; return (uFar+uNear-nd*(uFar-uNear))/(2.0*uNear*uFar)+2.0*fp; }
@@ -1867,15 +1867,16 @@ vec3 nr(vec2 uv){ return texture(tN,uv).xyz*2.0-1.0; }
 float ph2(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float pvn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(ph2(i),ph2(i+vec2(1.0,0.0)),f.x),mix(ph2(i+vec2(0.0,1.0)),ph2(i+vec2(1.0,1.0)),f.x),f.y); }
 void main(){
+  vec2 UV=vUV; if(uHeat.x>0.002){ float zh=1.0/iz(vUV); UV.x+=(sin(vUV.y*240.0+uHeat.y*8.0)+0.6*sin(vUV.y*91.0-uHeat.y*5.3))*uPx.x*1.7*uHeat.x*smoothstep(9.0,40.0,zh)*step(0.0799,texture(tD,vUV).x); }
   vec2 h=uPx*0.5;
-  vec3 c=(texture(tC,vUV+vec2(-h.x,-h.y)).rgb+texture(tC,vUV+vec2(h.x,-h.y)).rgb+texture(tC,vUV+vec2(-h.x,h.y)).rgb+texture(tC,vUV+h).rgb)*0.25;
-  float w0=iz(vUV), z=1.0/w0;
+  vec3 c=(texture(tC,UV+vec2(-h.x,-h.y)).rgb+texture(tC,UV+vec2(h.x,-h.y)).rgb+texture(tC,UV+vec2(-h.x,h.y)).rgb+texture(tC,UV+h).rgb)*0.25;
+  float w0=iz(UV), z=1.0/w0;
   // tinta a pluma: el contorno (saltos de profundidad) va con trazo grueso y las aristas con uno más fino.
   // El trazo tiembla apenas, cambia de grosor a lo largo como si variara la presión, y de cerca es más gordo que de lejos
-  vec2 pp=vUV/uPx;
+  vec2 pp=UV/uPx;
   vec2 jit=(vec2(pvn(pp/41.0),pvn(pp/41.0+17.3))-0.5)*uPx*uW*1.1;
   float press=0.7+0.6*pvn(pp/110.0+4.1), wd=uW*press*clamp(4.5/z,0.6,1.75);
-  vec2 uv=vUV+jit, dx=vec2(uPx.x*wd*1.45,0.0), dy=vec2(0.0,uPx.y*wd*1.45), dg=uPx*wd*1.03;
+  vec2 uv=UV+jit, dx=vec2(uPx.x*wd*1.45,0.0), dy=vec2(0.0,uPx.y*wd*1.45), dg=uPx*wd*1.03;
   float wc=iz(uv);
   float lap=iz(uv+dx)+iz(uv-dx)+iz(uv+dy)+iz(uv-dy)-4.0*wc, lap2=iz(uv+dg)+iz(uv-dg)+iz(uv+vec2(dg.x,-dg.y))+iz(uv-vec2(dg.x,-dg.y))-4.0*wc;
   float ed=smoothstep(0.02,0.055,max(max(-lap,lap*0.3),max(-lap2,lap2*0.3))/wc);
@@ -1883,12 +1884,13 @@ void main(){
   float en=max(max(1.0-dot(n0,nr(uv+ex)),1.0-dot(n0,nr(uv-ex))),max(1.0-dot(n0,nr(uv+ey)),1.0-dot(n0,nr(uv-ey))));
   en=smoothstep(0.3,0.7,en);
   float e=max(ed,en*0.9)*(1.0-smoothstep(90.0,300.0,z));
-  n0=nr(vUV);
-  float ao=0.0; float rad=clamp(uFocal*uAOR/z,3.0,70.0); vec3 P0=vp(vUV,z), nv=normalize(uV3*n0);
+  e*=step(0.1,min(texture(tN,UV).a,min(min(texture(tN,uv+dx).a,texture(tN,uv-dx).a),min(texture(tN,uv+dy).a,texture(tN,uv-dy).a))));   // los efectos traen su propia tinta
+  n0=nr(UV);
+  float ao=0.0; float rad=clamp(uFocal*uAOR/z,3.0,70.0); vec3 P0=vp(UV,z), nv=normalize(uV3*n0);
   for(int i=0;i<8;i++){ float an=float(i)*0.7854+0.35; vec2 dir=vec2(cos(an),sin(an))*uPx*rad;
-    for(int j=1;j<=2;j++){ vec2 uv2=vUV+dir*(float(j)*0.5-mod(float(i),2.0)*0.17); vec3 dv=vp(uv2,1.0/iz(uv2))-P0; float l2=dot(dv,dv);
+    for(int j=1;j<=2;j++){ vec2 uv2=UV+dir*(float(j)*0.5-mod(float(i),2.0)*0.17); vec3 dv=vp(uv2,1.0/iz(uv2))-P0; float l2=dot(dv,dv);
       ao+=max(dot(nv,dv)*inversesqrt(l2+0.000001)-0.14,0.0)/(1.0+l2/(uAOR*uAOR*0.5)); } }
-  ao=clamp(ao/16.0*uAOT,0.0,1.0)*(1.0-smoothstep(40.0,90.0,z))*step(0.0799,texture(tD,vUV).x);
+  ao=clamp(ao/16.0*uAOT,0.0,1.0)*(1.0-smoothstep(40.0,90.0,z))*step(0.0799,texture(tD,UV).x);
   ao=smoothstep(0.18,0.5,ao)*0.8+ao*0.2;                                   // la sombra de los rincones también en un tono plano
   c*=mix(vec3(1.0),vec3(0.62,0.56,0.8),ao*uAO);
   // color: vivo y claro. Lo apagado se satura más que lo que ya es fuerte; un poco de contraste y los medios tonos levantados
@@ -1896,7 +1898,7 @@ void main(){
   c=max(mix(vec3(l),c,uSat*(1.0+0.3*(1.0-(mx-mn)/(mx+0.001)))),0.0)*uGrade;
   c=mix(c,c*c*(3.0-2.0*c),0.2); c=pow(c,vec3(0.93));
   c=mix(c,vec3(0.045,0.03,0.07),e*uInk);
-  vec2 v=vUV-0.5; c*=1.0-dot(v,v)*0.08;
+  vec2 v=UV-0.5; c*=1.0-dot(v,v)*0.08;
   o=vec4(c,1.0);
 }
 `);
@@ -2989,7 +2991,7 @@ function draw(VP,eye,F,Rt,Up,tanF,asp,tm,T){
 let slow=0, frames=0;
 function end(o){ gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.viewport(0,0,canvas.width,canvas.height); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.depthMask(true); gl.useProgram(POST.p);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,tC); gl.uniform1i(POST.u.tC,0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,tD); gl.uniform1i(POST.u.tD,1); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D,tN); gl.uniform1i(POST.u.tN,2);
-  gl.uniform2f(POST.u.uPx,1/IW,1/IH); gl.uniform1f(POST.u.uNear,o.near); gl.uniform1f(POST.u.uFar,o.far); gl.uniform1f(POST.u.uInk,o.ink); gl.uniform1f(POST.u.uFocal,IH/(2*Math.tan(o.fov/2))); gl.uniform1f(POST.u.uAO,o.ao); gl.uniform1f(POST.u.uAOR,o.aor); gl.uniform1f(POST.u.uAOT,o.aot); gl.uniform2f(POST.u.uTA,Math.tan(o.fov/2)*IW/IH,Math.tan(o.fov/2)); gl.uniformMatrix3fv(POST.u.uV3,false,o.v3); gl.uniform1f(POST.u.uSat,o.sat); gl.uniform3fv(POST.u.uGrade,o.grade); gl.uniform1f(POST.u.uW,Math.max(1.2,canvas.height/600)*IH/canvas.height*(o.w||1));
+  gl.uniform2f(POST.u.uPx,1/IW,1/IH); gl.uniform1f(POST.u.uNear,o.near); gl.uniform1f(POST.u.uFar,o.far); gl.uniform1f(POST.u.uInk,o.ink); gl.uniform1f(POST.u.uFocal,IH/(2*Math.tan(o.fov/2))); gl.uniform1f(POST.u.uAO,o.ao); gl.uniform1f(POST.u.uAOR,o.aor); gl.uniform1f(POST.u.uAOT,o.aot); gl.uniform2f(POST.u.uTA,Math.tan(o.fov/2)*IW/IH,Math.tan(o.fov/2)); gl.uniformMatrix3fv(POST.u.uV3,false,o.v3); gl.uniform1f(POST.u.uSat,o.sat); gl.uniform3fv(POST.u.uGrade,o.grade); gl.uniform2f(POST.u.uHeat,o.heat||0,o.ht||0); gl.uniform1f(POST.u.uW,Math.max(1.2,canvas.height/600)*IH/canvas.height*(o.w||1));
   gl.bindVertexArray(emptyVAO); gl.drawArrays(gl.TRIANGLES,0,3); gl.bindVertexArray(null); gl.activeTexture(gl.TEXTURE0); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
   frames++; if(frames>30){ if(o.dt>.034) slow++; else slow=Math.max(0,slow-1); if(slow>45&&budget>7e5){ budget*=.7; slow=0; } } }
 /* ============================ clima ============================ */
@@ -3040,11 +3042,11 @@ void main(){ int id=gl_VertexID/6, k=gl_VertexID-id*6; float fi=float(id);
   if(uP.w<0.5){
     vec3 p=b*uBox+uVel*(uP.x*(0.82+0.36*h1(fi*7.13+0.29)));   // cada gota a su velocidad (sin relación con la altura donde arranca)
     p=mod(p-uEye,uBox)-0.5*uBox+uEye; p.y+=uBox.y*0.5-3.0;
-    vec3 dir=normalize(uVel), pb=p+dir*uP.y*(0.75+0.5*b.z);
+    float gr=step(0.8,h1(fi*9.7+0.4)); vec3 dir=normalize(uVel), pb=p+dir*uP.y*(0.75+0.5*b.z)*(1.0+0.7*gr);
     vec4 rc=uRVP*vec4(pb,1.0); vec2 ruv=rc.xy*0.5+0.5;
     if(ruv.x>0.0&&ruv.x<1.0&&ruv.y>0.0&&ruv.y<1.0){ if(rc.z*0.5+0.5>texture(uRoof,ruv).r+0.003) a=0.0; }
     float dist=length(p-uEye); vec3 vd=(p-uEye)/max(dist,0.001), sd=normalize(cross(dir,vd));
-    w=mix(p,pb,q.y)+sd*(q.x-0.5)*max(uP.z,dist*uRH.z*2.1);
+    w=mix(p,pb,q.y)+sd*(q.x-0.5)*max(uP.z,dist*uRH.z*2.1*(1.0+1.3*gr));
     a*=smoothstep(0.6,1.8,dist)*(1.0-smoothstep(uBox.x*0.34,uBox.x*0.5,dist));
   } else {
     float T=0.4+0.3*b.z, ph=uP.x/T+b.y*7.0, cy=floor(ph), f=fract(ph);
@@ -3053,7 +3055,9 @@ void main(){ int id=gl_VertexID/6, k=gl_VertexID-id*6; float fi=float(id);
     vec4 rc=uRVP*vec4(xz.x,0.0,xz.y,1.0); vec2 ruv=rc.xy*0.5+0.5;
     if(ruv.x>0.0&&ruv.x<1.0&&ruv.y>0.0&&ruv.y<1.0) y=uRH.x-texture(uRoof,ruv).r*uRH.y;
     if(y<-0.5||y>0.6) a=0.0;
-    float s=0.04+0.15*f; w=vec3(xz.x+(q.x-0.5)*2.0*s,y+0.03,xz.y+(q.y-0.5)*2.0*s);
+    float s=0.04+0.15*f;
+    if(uP.w<1.5) w=vec3(xz.x+(q.x-0.5)*2.0*s,y+0.03,xz.y+(q.y-0.5)*2.0*s);
+    else { vec2 vd=normalize(uEye.xz-xz); float g=min(f*2.2,1.0); w=vec3(xz.x+vd.y*(q.x-0.5)*0.26*g,y+0.02+q.y*(0.1+0.1*b.x)*sin(g*2.6),xz.y-vd.x*(q.x-0.5)*0.26*g); a*=step(f,0.5); }
     float dist=length(w-uEye); a*=(1.0-f)*(1.0-smoothstep(uBox.x*0.3,uBox.x*0.5,dist));
   }
   vQ=vec3(q,a); gl_Position=a>0.0?uVP*vec4(w,1.0):vec4(2.0,2.0,2.0,1.0); }`,
@@ -3061,10 +3065,11 @@ void main(){ int id=gl_VertexID/6, k=gl_VertexID-id*6; float fi=float(id);
 precision highp float;
 in vec3 vQ; uniform vec4 uP; uniform vec4 uCol; layout(location=0) out vec4 o; layout(location=1) out vec4 oN;
 void main(){ float a;
-  if(uP.w<0.5) a=smoothstep(0.0,0.45,1.0-abs(vQ.x*2.0-1.0))*smoothstep(0.0,0.5,vQ.y);
-  else { float r=length(vQ.xy*2.0-1.0); a=smoothstep(0.6,0.72,r)*(1.0-smoothstep(0.88,1.0,r)); }
+  if(uP.w<0.5) a=smoothstep(0.0,0.3,1.0-abs(vQ.x*2.0-1.0))*smoothstep(0.0,0.4,vQ.y);
+  else if(uP.w<1.5){ float r=length(vQ.xy*2.0-1.0); a=smoothstep(0.6,0.72,r)*(1.0-smoothstep(0.88,1.0,r)); }
+  else { float x=vQ.x-0.5, y=vQ.y; a=max(max(1.0-smoothstep(0.03,0.06,abs(x-0.42*y)),1.0-smoothstep(0.03,0.06,abs(x+0.42*y))),1.0-smoothstep(0.03,0.06,abs(x)))*step(0.12,y)*(1.0-smoothstep(0.85,1.0,y)); }
   o=vec4(uCol.rgb,uCol.a*a*vQ.z); oN=vec4(0.0); }`);   // la segunda salida va con alfa 0: las normales quedan como estaban y la tinta no dibuja las gotas
-const RBOX=[30,17,30], RMAX=3400, SMAX=420;
+const RBOX=[30,17,30], RMAX=3400, SMAX=520;
 function rain(VP,eye,tm,T,fov){ const kr=tm.wx[1]; if(kr<.02) return; techo(eye[0],eye[2]);
   gl.bindFramebuffer(gl.FRAMEBUFFER,fb); gl.viewport(0,0,IW,IH);
   gl.enable(gl.DEPTH_TEST); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.CULL_FACE);
@@ -3076,6 +3081,7 @@ function rain(VP,eye,tm,T,fov){ const kr=tm.wx[1]; if(kr<.02) return; techo(eye[
   gl.bindVertexArray(emptyVAO);
   gl.uniform4f(RAIN.u.uP,T,.5+.4*kr,.017,0); gl.drawArrays(gl.TRIANGLES,0,6*Math.round(RMAX*Math.min(1,.12+.88*kr)));
   gl.uniform4f(RAIN.u.uP,T,0,0,1); gl.uniform4f(RAIN.u.uCol,.86*b,.92*b,1.0*b,.5*(1-.3*n)); gl.drawArrays(gl.TRIANGLES,0,6*Math.round(SMAX*kr));
+  gl.uniform4f(RAIN.u.uP,T,0,0,2); gl.uniform4f(RAIN.u.uCol,.94*b,.97*b,1.0*b,.85*(1-.3*n)); gl.drawArrays(gl.TRIANGLES,0,6*Math.round(SMAX*kr));
   gl.bindVertexArray(null); gl.bindTexture(gl.TEXTURE_2D,null); gl.depthMask(true); gl.disable(gl.BLEND); gl.enable(gl.CULL_FACE); }
 function refont(){ for(const Tx of SIGNS){ const x=Tx.c.getContext('2d'); x.clearRect(0,0,Tx.c.width,Tx.c.height); seed=7+Tx.c.height; Tx.draw(x,Tx.c.width,Tx.c.height); up(Tx); } }
 window.__barrioDraw=function(fn){ const save=BAT, sv=[PX,PZ,PRY,GX,GZ,GRY,GC,GS,UVX,UVY], n0=CHK.length, s0=SHCH.length; BAT={}; frame(0,0,0);
@@ -3468,6 +3474,236 @@ const crateT=crateB.map(n=>node(scene,{g:'box',p:[n.p[0],n.p[1]+.122,n.p[2]],s:[
 const barD=node(scene,{vis:false}); node(barD,{g:'cyl',p:[0,.02,0],s:[.03,.52,.03],r:[0,0,PI/2],c:hex('#22223b')}); node(barD,{g:'box',p:[.27,.02,.035],s:[.03,.03,.09],c:hex('#22223b')});
 const drops=[];for(let i=0;i<10;i++) drops.push({n:node(scene,{g:'sph',s:[.05,.07,.05],c:hex('#8fe3ff'),vis:false}),v:[0,0,0],t:9});
 
+/* ============ efectos: partículas dibujadas ============ */
+/* Todo lo que dura un instante (el fogonazo, el humo, las chispas, los casquillos, las astillas, las salpicaduras, las hojas, el rayo) es una lámina chica
+   con la forma dibujada en el sombreador, como en una historieta: borde duro, dos tonos planos y su línea de tinta. Nada se desvanece como niebla:
+   el humo se achica y se deshilacha. Se simulan acá (posición, velocidad, gravedad, rebote) y se dibujan todas juntas, de una sola pasada por tipo:
+   duras (tapan y se tapan, con su tinta propia), translúcidas y de luz (se suman). Las que van «en la mano» (fogonazo, casquillos) viajan con la cámara. */
+const FXN=1500, FXS=20, FXD=new Float32Array(FXN*FXS), FXL=[];
+const FX={L:FXL,n:0,tot:0,fl:0,hold:0,cam:null,wind:[1.4,.5],log:{},K:{puff:0,flash:1,streak:2,ring:3,chip:4,drop:5,leaf:6,casing:7,glow:8,swoosh:9,pow:10,dot:11,crack:12,smoke:13,bolt:14,nut:15}};
+const FXP=prog(`#version 300 es
+precision highp float;
+layout(location=0) in vec4 aP; layout(location=1) in vec4 aA; layout(location=2) in vec4 aC; layout(location=3) in vec4 aD; layout(location=4) in vec4 aE;
+uniform mat4 uVP; uniform vec3 uEye,uR,uU;
+out vec2 vQ; flat out vec4 vC; flat out vec4 vE; flat out vec4 vD; flat out vec3 vNr;
+void main(){ int k=gl_VertexID; vec2 q=vec2((k==1||k==4||k==5)?1.0:-1.0,(k==2||k==3||k==5)?1.0:-1.0);
+  float md=mod(aD.w,4.0), cr=cos(aD.y), sr=sin(aD.y); vec3 w, n=normalize(uEye-aP.xyz);
+  if(md<0.5){ vec2 e=q*aA.xy, r=vec2(e.x*cr-e.y*sr,e.x*sr+e.y*cr)*aP.w; w=aP.xyz+uR*r.x+uU*r.y; }                       // mira a la cámara
+  else if(md<1.5){ vec3 ax=normalize(aA.xyz), sd=cross(ax,n); sd=sd/max(length(sd),0.0001); w=aP.xyz+ax*q.x*aA.w+sd*q.y*aP.w; }   // estirada a lo largo de un eje
+  else { vec3 nn=normalize(aA.xyz), t1=normalize(abs(nn.y)>0.9?cross(nn,vec3(1.0,0.0,0.0)):cross(vec3(0.0,1.0,0.0),nn)), t2=cross(nn,t1);   // apoyada en un plano
+    vec2 r=vec2(q.x*cr-q.y*sr,q.x*sr+q.y*cr)*aP.w; w=aP.xyz+t1*r.x+t2*r.y; n=nn; }
+  vQ=q; vC=aC; vE=aE; vD=aD; vNr=n; gl_Position=uVP*vec4(w,1.0); }`,
+`#version 300 es
+precision highp float;
+in vec2 vQ; flat in vec4 vC; flat in vec4 vE; flat in vec4 vD; flat in vec3 vNr;
+uniform vec3 uLw,uLi; uniform float uPass;
+layout(location=0) out vec4 oC; layout(location=1) out vec4 oN;
+float h1(float n){ return fract(sin(n*12.9898)*43758.5453); }
+float h2(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h2(i),h2(i+vec2(1.0,0.0)),f.x),mix(h2(i+vec2(0.0,1.0)),h2(i+vec2(1.0,1.0)),f.x),f.y); }
+void main(){
+  int kd=int(vC.w+0.5); float life=vD.x, sd=vD.z; vec2 q=vQ; float r=length(q), a=atan(q.y,q.x);
+  float fg=floor(vD.w/4.0), lit=mod(fg,2.0), ins=mod(floor(fg/2.0),2.0);
+  vec3 L=mix(vec3(1.0),mix(uLw,uLi,ins),lit), c=vC.rgb, c2=vE.rgb, col=c; float al=vE.a, alpha=al, ink=0.0;
+  float pw=max(fwidth(vQ.x),fwidth(vQ.y)), rw=clamp(pw*1.7,0.03,0.3), ik=1.0-smoothstep(0.16,0.3,pw*1.7);   // el trazo mide lo mismo en pantalla; de muy lejos no se dibuja
+  float tl=dot(q,vec2(-0.5,0.75));                                                                            // la luz viene de arriba a la izquierda
+  if(kd==0){                                     // nube de humo o polvo: borde con lomos, dos tonos, y se deshilacha
+    float R=0.80+0.10*sin(a*5.0+sd*40.0)+0.06*sin(a*8.0-sd*71.0)+0.04*sin(a*13.0+sd*17.0), d=r/R;
+    float er=smoothstep(0.3,1.0,life), nz=vn(q*2.4+sd*31.0), ed=1.0-er*(0.2+1.05*nz);
+    if(d>ed) discard; ink=step(ed-rw*1.25,d);
+    float t=tl+0.2*sin(a*3.0+sd*9.0)+0.3*(vn(q*3.0+sd*7.0)-0.5); col=mix(c2,c,step(-0.14,t)); col=mix(col,min(c*1.1+0.05,vec3(1.0)),step(0.6,t));
+  } else if(kd==1){                              // fogonazo: estrella de puntas desparejas, corazón blanco
+    float n=5.0+floor(h1(sd*7.0)*3.0), sp=a/6.2832*n+sd*3.0, id=floor(sp), f=abs(fract(sp)-0.5)*2.0;
+    float R=mix(0.5+0.5*h1(id*3.7+sd*11.0),0.2,pow(f,0.65)), d=r/R; if(d>1.0) discard;
+    col=d<0.4?vec3(1.0,1.0,0.94):(d<0.74?c:c2); ink=step(1.0-rw/R*0.9,d);
+  } else if(kd==2){                              // raya: chispa, bala, gota que vuela
+    float tp=mix(0.16,1.0,smoothstep(-1.0,0.55,q.x))*(1.0-smoothstep(0.7,1.0,q.x)*0.7), d=abs(q.y)/tp; if(d>1.0) discard;
+    col=mix(c,c2,step(0.5,d)); ink=step(1.0-clamp(fwidth(vQ.y)*1.6,0.03,0.3)/tp,d);
+  } else if(kd==3){                              // aro que se abre (onda en el agua, golpe)
+    float th=0.22*(1.0-life)+0.035, d=abs(r-(1.0-th))/th; if(d>1.0) discard;
+    if(fract(a/6.2832*5.0+sd*3.0)<life*0.5) discard; ink=step(1.0-rw/th,d);
+  } else if(kd==4){                              // astilla, cascote, pedazo
+    float d=0.0; for(int i=0;i<4;i++){ float an=(float(i)+h1(sd*5.0+float(i)*1.7)*0.7)*1.5708+sd*9.0; d=max(d,dot(q,vec2(cos(an),sin(an)))/(0.5+0.45*h1(sd*3.0+float(i)*2.3))); }
+    if(d>1.0) discard; col=mix(c2,c,step(0.0,tl)); ink=step(1.0-rw*1.5,d);
+  } else if(kd==5){                              // gota
+    if(r>1.0) discard; col=mix(c2,c,step(-0.1,tl)); col=mix(col,vec3(1.0),step(length(q-vec2(-0.3,0.36)),0.27)); ink=step(1.0-rw,r);
+  } else if(kd==6){                              // hoja
+    float d=abs(q.y)/(0.62*(1.0-q.x*q.x)+0.001); if(d>1.0||abs(q.x)>1.0) discard; col=mix(c,c2,step(0.0,q.y)); col=mix(col,c2*0.7,step(abs(q.y),0.05)); ink=step(1.0-rw*2.2,d);
+  } else if(kd==7){                              // casquillo de bronce
+    float d=max(abs(q.x),abs(q.y)); col=mix(c2,c,step(-0.35,q.y)); col=mix(col,min(c*1.25+0.15,vec3(1.0)),step(0.25,q.y)*step(q.y,0.6)); col=mix(col,c2*0.6,step(0.72,q.x));
+    ink=max(step(1.0-rw*3.0,abs(q.y)),step(1.0-rw*1.2,abs(q.x)));
+  } else if(kd==8){                              // resplandor
+    alpha=al*pow(max(1.0-r,0.0),2.0); if(alpha<0.004) discard;
+  } else if(kd==9){                              // el arco del machetazo
+    float d2=length(q-vec2(0.0,-0.2)); if(r>1.0||d2<0.97||(0.5-q.x*0.5)<life*1.3-0.25) discard;
+    col=mix(c,c2,step(0.93,r)); col=mix(col,c2,step(d2,1.0)); ink=step(1.0-rw,r)*0.8;
+  } else if(kd==10){                             // estrella de golpe, de puntas rectas
+    float n=7.0+floor(h1(sd*5.0)*3.0), sp=a/6.2832*n+sd, f=abs(fract(sp)-0.5)*2.0, id=floor(sp);
+    float R=mix(0.6+0.4*h1(id*1.3+sd*5.0),0.4,f), d=r/R; if(d>1.0) discard; col=d<0.5?vec3(1.0,1.0,0.96):(d<0.8?c:c2); ink=step(1.0-rw/R*1.3,d);
+  } else if(kd==11){                             // punto
+    if(r>1.0) discard;
+  } else if(kd==12){                             // agujero de bala con sus grietas
+    float n=6.0, sp=a/6.2832*n+sd*5.0, id=floor(sp), f=abs(fract(sp)-0.5), gr=1.0-smoothstep(0.82,1.0,life);
+    float ho=step(r,(0.2+0.05*sin(a*7.0+sd*20.0))*gr), ln=step(f*r,0.02+pw*0.6)*step(r,(0.4+0.6*h1(id*2.1+sd*3.0))*gr)*step(0.1,r);
+    if(ho+ln<0.5) discard; col=mix(c2,c,ho);
+  } else if(kd==13){                             // vapor: lo único blando (el escape, el aliento del asfalto)
+    alpha=al*(1.0-smoothstep(0.25,1.0,r))*(0.55+0.45*vn(q*2.0+sd*9.0)); if(alpha<0.004) discard;
+  } else if(kd==14){                             // tramo del rayo
+    float d=abs(q.y); if(d>1.0) discard; col=d<0.45?vec3(1.0):c;
+  } else {                                       // tuerca: hexágono con su agujero
+    vec2 p=abs(q); float d=max(p.x*0.866+p.y*0.5,p.y); if(d>0.9||r<0.36) discard; col=mix(c2,c,step(0.0,tl)); ink=max(step(0.9-rw*1.4,d),step(r,0.36+rw));
+  }
+  col*=L;
+  if(uPass<0.5){ oC=vec4(mix(col,vec3(0.045,0.03,0.07),ink*ik*al),1.0); oN=vec4(vNr*0.5+0.5,0.0); }    // alfa 0 en las normales: el pase final no les pone su tinta encima
+  else { oC=vec4(col,alpha); oN=vec4(0.0); } }`,['aP','aA','aC','aD','aE']);
+const FXV=gl.createVertexArray(), FXB=gl.createBuffer();
+{ gl.bindVertexArray(FXV); gl.bindBuffer(gl.ARRAY_BUFFER,FXB); gl.bufferData(gl.ARRAY_BUFFER,FXD.byteLength,gl.DYNAMIC_DRAW);
+  for(let i=0;i<5;i++){ gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i,4,gl.FLOAT,false,FXS*4,i*16); gl.vertexAttribDivisor(i,1); } gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER,null); }
+const FXW=[1,1,1], FXK=[.62,.56,.8];
+/* de la casa al mundo (las cosas de adentro viven en las coordenadas de la casa) */
+function fxPt(p,fr){ return fr?[p[0],p[1],p[2]]:M4.pt(MIW,p[0],p[1],p[2]); }
+function fxDir(v,fr){ return fr?[v[0],v[1],v[2]]:[v[0]*HM.gs-v[2]*HM.gc,v[1],v[0]*HM.gc+v[2]*HM.gs]; }
+function fxCam(){ if(FX.cam) return FX.cam; const y=CW[3], pt=cam.pitch, cy=cos(y), sy=sin(y), cp=cos(pt), sp=sin(pt); return {eye:[CW[0],CW[1],CW[2]],R:[cy,0,-sy],U:[sy*sp,cp,cy*sp],F:[-sy*cp,sp,-cy*cp]}; }
+/* una partícula. o: k forma, p y v (mundo; fr:0 si vienen en coordenadas de la casa), T vida, s0→s1 tamaño, c y c2 colores, g gravedad, dr freno, rot/vr giro,
+   md 0 mira a la cámara / 1 estirada (ax eje o la velocidad; len medio largo) / 2 apoyada (ax la normal), ps 0 dura / 1 translúcida / 2 luz, lit 1 con la luz del lugar,
+   fp 1 va con la cámara (p en el mundo, v en ejes de la cámara: derecha, arriba, adelante), bn rebota en gy, wd cuánto la lleva el viento, dl demora, al tinta o alfa */
+function fxAdd(o){ const fr=o.fr==null?1:o.fr, C=o.c||FXW; let p=o.cs?o.cs.slice():fxPt(o.p,fr), v=o.v?(o.fp?o.v.slice():fxDir(o.v,fr)):[0,0,0];
+  if(o.fp&&!o.cs){ const K=fxCam(), d=[p[0]-K.eye[0],p[1]-K.eye[1],p[2]-K.eye[2]]; p=[d[0]*K.R[0]+d[1]*K.R[1]+d[2]*K.R[2],d[0]*K.U[0]+d[1]*K.U[1]+d[2]*K.U[2],d[0]*K.F[0]+d[1]*K.F[1]+d[2]*K.F[2]]; }
+  const q={k:o.k||0,p,v,dl:o.dl||0,t:-(o.dl||0),T:o.T||.5,s0:o.s0==null?.1:o.s0,s1:o.s1==null?(o.s0==null?.1:o.s0):o.s1,c:C,c2:o.c2||[C[0]*FXK[0],C[1]*FXK[1],C[2]*FXK[2]],al:o.al==null?1:o.al,
+    g:o.g||0,dr:o.dr||0,rot:o.rot==null?Math.random()*6.283:o.rot,vr:o.vr||0,ax:o.ax?(o.fp?o.ax.slice():fxDir(o.ax,fr)):null,len:o.len||0,md:o.md||0,ps:o.ps||0,lit:o.lit?1:0,ins:o.ins!=null?o.ins:(fr?0:1),
+    fp:o.fp?1:0,bn:o.bn?1:0,gy:o.gy==null?-1e9:(fr?o.gy:o.gy+YO),wd:o.wd||0,sd:Math.random(),sx:o.sx==null?1:o.sx,sy:o.sy==null?1:o.sy,ln:o.ln?1:0,fa:o.fa==null?1:o.fa,fn:o.fn||null,tag:o.tag||''};
+  FX.tot++; if(q.tag) FX.log[q.tag]=(FX.log[q.tag]||0)+1;
+  if(FXL.length>=FXN){ FX.rr=((FX.rr||0)+7)%FXN; FXL[FX.rr]=q; } else FXL.push(q); return q; }
+function fxTick(dt,keep){ if(FX.hold&&keep==null) return; FX.fl=Math.max(0,FX.fl-dt*9); const wx=FX.wind[0], wz=FX.wind[1];
+  for(let i=FXL.length-1;i>=0;i--){ const q=FXL[i]; if(keep!=null&&q.t>=keep-q.dl) continue; q.t+=dt; if(q.t<0) continue;
+    if(q.t>=q.T){ if(keep!=null) q.t=q.T*.985; else { FXL[i]=FXL[FXL.length-1]; FXL.pop(); continue; } }
+    const v=q.v, p=q.p; if(q.g) v[1]-=q.g*dt; if(q.dr){ const f=Math.exp(-q.dr*dt); v[0]*=f; v[1]*=f; v[2]*=f; } if(q.wd){ v[0]+=(wx-v[0])*q.wd*dt; v[2]+=(wz-v[2])*q.wd*dt; }
+    p[0]+=v[0]*dt; p[1]+=v[1]*dt; p[2]+=v[2]*dt; q.rot+=q.vr*dt;
+    if(q.bn&&p[1]<q.gy){ p[1]=q.gy; if(Math.abs(v[1])<.7){ v[0]=v[1]=v[2]=0; q.vr=0; q.g=0; q.bn=0; } else { v[1]*=-.36; v[0]*=.55; v[2]*=.55; q.vr*=.5; if(q.hit){ q.hit(q); q.hit=null; } } }
+    if(q.fn) q.fn(q,dt); }
+  if(keep==null) fxAmb(dt); }
+/* para las capturas y las pruebas: lleva cada partícula a los t segundos de haber nacido y la congela ahí (frz() las suelta) */
+FX.frz=t=>{ if(t==null){ FX.hold=0; return; } FX.hold=1; for(let i=0;i<600&&FXL.some(q=>q.t<t-q.dl&&q.t<q.T*.98);i++) fxTick(1/120,t); };
+FX.clear=()=>{ FXL.length=0; };
+function fxDraw(VPm,eye,R,U,F,tm,amb){ FX.cam={eye:[eye[0],eye[1],eye[2]],R,U,F}; if(tm.wind) FX.wind=tm.wind; FX.n=0; if(!FXL.length) return;
+  const cnt=[0,0,0,0,0,0], at=[0,0,0,0,0,0]; for(const q of FXL){ if(q.t<0){ q.b=-1; continue; } if(!q.fp){ const dx=q.p[0]-eye[0], dz=q.p[2]-eye[2]; if(dx*dx+dz*dz>32400){ q.b=-1; continue; } } q.b=q.ps*2+q.fp; cnt[q.b]++; }
+  let tot=0; for(let b=0;b<6;b++){ at[b]=tot; tot+=cnt[b]; } if(!tot) return; const st=at.slice(), D=FXD;
+  for(const q of FXL){ if(q.b<0) continue; const o=at[q.b]++*FXS, k=q.t/q.T, e=q.ln?k:1-(1-k)*(1-k), s=q.s0+(q.s1-q.s0)*e; let px=q.p[0], py=q.p[1], pz=q.p[2], ax=q.ax, aw=q.len;
+    if(q.md===1&&!ax){ const v=q.v, sp=Math.hypot(v[0],v[1],v[2])||1; ax=[v[0]/sp,v[1]/sp,v[2]/sp]; }
+    if(q.fp){ const x=px, y=py, z=pz; px=eye[0]+R[0]*x+U[0]*y+F[0]*z; py=eye[1]+R[1]*x+U[1]*y+F[1]*z; pz=eye[2]+R[2]*x+U[2]*y+F[2]*z; if(ax&&q.md) ax=[R[0]*ax[0]+U[0]*ax[1]+F[0]*ax[2],R[1]*ax[0]+U[1]*ax[1]+F[1]*ax[2],R[2]*ax[0]+U[2]*ax[1]+F[2]*ax[2]]; }
+    D[o]=px; D[o+1]=py; D[o+2]=pz; D[o+3]=s;
+    if(q.md){ D[o+4]=ax?ax[0]:0; D[o+5]=ax?ax[1]:1; D[o+6]=ax?ax[2]:0; D[o+7]=q.md===1?(q.lk?aw*(1-k):aw):0; } else { D[o+4]=q.sx; D[o+5]=q.sy; D[o+6]=0; D[o+7]=0; }
+    D[o+8]=q.c[0]; D[o+9]=q.c[1]; D[o+10]=q.c[2]; D[o+11]=q.k; D[o+12]=k; D[o+13]=q.rot; D[o+14]=q.sd; D[o+15]=q.md+4*q.lit+8*q.ins;
+    D[o+16]=q.c2[0]; D[o+17]=q.c2[1]; D[o+18]=q.c2[2]; D[o+19]=q.ps?q.al*(q.fa?1-k*k:1):q.al; }
+  FX.n=tot; const P=FXP.u, g=1/2.2, nk=tm.night||0;
+  gl.useProgram(FXP.p); gl.bindVertexArray(FXV); gl.bindBuffer(gl.ARRAY_BUFFER,FXB); gl.bufferSubData(gl.ARRAY_BUFFER,0,D,0,tot*FXS);
+  gl.uniformMatrix4fv(P.uVP,false,VPm); gl.uniform3f(P.uEye,eye[0],eye[1],eye[2]); gl.uniform3fv(P.uR,R); gl.uniform3fv(P.uU,U);
+  gl.uniform3f(P.uLw,Math.pow(tm.lit[0],g)+nk*.16,Math.pow(tm.lit[1],g)+nk*.1,Math.pow(tm.lit[2],g)); gl.uniform3f(P.uLi,Math.min(1.1,1.02*amb),Math.min(1.08,amb),Math.min(1.05,.95*amb));
+  gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
+  const run=b=>{ const c=cnt[b]; if(!c) return; const off=st[b]*FXS*4; for(let i=0;i<5;i++) gl.vertexAttribPointer(i,4,gl.FLOAT,false,FXS*4,off+i*16); if(b&1) gl.depthRange(0,.08); gl.drawArraysInstanced(gl.TRIANGLES,0,6,c); if(b&1) gl.depthRange(0,1); };
+  gl.disable(gl.BLEND); gl.depthMask(true); gl.uniform1f(P.uPass,0); run(0); run(1);
+  gl.enable(gl.BLEND); gl.depthMask(false); gl.uniform1f(P.uPass,1); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA); run(2); run(3); gl.blendFunc(gl.SRC_ALPHA,gl.ONE); run(4); run(5);
+  gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(true); gl.disable(gl.BLEND); gl.enable(gl.CULL_FACE); gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER,null); }
+window.__fx=FX; FX.add=fxAdd; FX.tick=fxTick;
+/* --- los colores y las piezas con que se arma cada efecto --- */
+const FXC={hu:hex('#f1ece3'),hu2:hex('#b7b0c6'),hg:hex('#8d8a9a'),hg2:hex('#55516a'),po:hex('#e0cba6'),po2:hex('#aa917c'),fu:hex('#ffd23f'),fu2:hex('#ff7a1a'),ch:hex('#fff6c2'),br:hex('#f0b648'),br2:hex('#8f5c1c'),
+  ag:hex('#e2f1ff'),ag2:hex('#86b6e4'),ro:hex('#ff4d6d'),ac:hex('#e6ecf3'),ac2:hex('#8b96a8'),ti:hex('#1a1424'),ti2:hex('#4a4456'),ve:hex('#7fb04a'),ve2:hex('#4f7d33'),oc:hex('#d9a441'),oc2:hex('#a8652a'),bl:[1,1,1],li:hex('#c9b8ff'),ne:hex('#3a3644'),ne2:hex('#221f2b')};
+const fxr=(a,b)=>a+Math.random()*(b-a);
+/* nubes: humo de pólvora, polvo de la pared, tierra */
+function fxPuffs(p,n,o){ o=o||{}; const s=o.s||.12, d=o.d, sp=o.sp==null?.6:o.sp; for(let i=0;i<n;i++){ const a=Math.random()*TAU, r=sp*fxr(.3,1), j=o.j||0, v=[cos(a)*r,(o.up==null?.5:o.up)*fxr(.4,1.2),sin(a)*r];
+    if(d){ const k=(o.ds||1.5)*fxr(.35,1.1); v[0]=v[0]*.5+d[0]*k; v[1]=v[1]*.5+d[1]*k; v[2]=v[2]*.5+d[2]*k; }
+    fxAdd({k:0,p:[p[0]+fxr(-j,j),p[1]+fxr(-j,j),p[2]+fxr(-j,j)],v,fr:o.fr,T:(o.T||.7)*fxr(.65,1.3),s0:s*.4,s1:s*fxr(.9,1.6),c:o.c||FXC.hu,c2:o.c2||(o.c?null:FXC.hu2),dr:o.dr==null?2.6:o.dr,g:o.g||0,lit:o.lit==null?1:o.lit,wd:o.wd||0,vr:fxr(-.8,.8),dl:(o.dl||0)+(o.dj?Math.random()*o.dj:0),tag:o.tag||'humo'}); } }
+/* chispas: rayas cortas que salen en un cono */
+function fxSparks(p,d,n,o){ o=o||{}; const cn=o.cone==null?.4:o.cone, sp=o.sp||9; for(let i=0;i<n;i++){ const v=[d[0]+fxr(-cn,cn),d[1]+fxr(-cn,cn),d[2]+fxr(-cn,cn)], l=Math.hypot(v[0],v[1],v[2])||1, s=sp*fxr(.45,1.2)/l;
+    fxAdd({k:2,md:1,p,fr:o.fr,v:[v[0]*s,v[1]*s,v[2]*s],T:(o.T||.24)*fxr(.6,1.4),s0:o.w||.009,s1:.003,len:(o.len||.07)*fxr(.6,1.5),c:o.c||FXC.ch,c2:o.c2||FXC.fu2,g:o.g==null?8:o.g,dr:o.dr==null?2:o.dr,al:0,dl:o.dl||0,bn:o.gy!=null,gy:o.gy,tag:o.tag||'chispa'}); } }
+/* pedazos que saltan y rebotan en el piso (k: 4 astilla, 15 tuerca) */
+function fxChips(p,d,n,o){ o=o||{}; const sp=o.sp||2.4; for(let i=0;i<n;i++) fxAdd({k:o.k||4,p,fr:o.fr,v:[d[0]*sp*fxr(.3,1)+fxr(-1,1),d[1]*sp*fxr(.3,1)+fxr(.4,2.2),d[2]*sp*fxr(.3,1)+fxr(-1,1)],T:fxr(.8,1.5),s0:(o.s||.02)*fxr(.6,1.3),s1:(o.s||.02)*.5,ln:1,
+    c:o.c||FXC.po,c2:o.c2||(o.c?null:FXC.po2),g:9.8,dr:.4,vr:fxr(-16,16),lit:1,bn:o.gy!=null,gy:o.gy,dl:o.dl||0,al:.9,tag:o.tag||'astilla'}); }
+/* una raya que viaja de un punto a otro (la bala de los otros, los perdigones) */
+function fxLine(a,b,fr,T,o){ o=o||{}; const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]], L=Math.hypot(d[0],d[1],d[2])||1, hl=Math.min(o.len||.5,L*.4);
+  return fxAdd({k:2,md:1,p:a,fr,v:[d[0]/T,d[1]/T,d[2]/T],ax:[d[0]/L,d[1]/L,d[2]/L],len:hl,T,ln:1,s0:o.w||.014,s1:o.w||.014,c:o.c||FXC.ch,c2:o.c2||FXC.fu2,al:0,dl:o.dl||0,tag:o.tag||'bala'}); }
+/* el fogonazo: la estrella, su resplandor y la luz que tira un instante */
+function fxFlash(p,fr,s,o){ o=o||{}; fxAdd({k:1,p,fr,fp:o.fp,T:o.T||.075,s0:s*.7,s1:s*1.2,ln:1,c:o.c||FXC.fu,c2:o.c2||FXC.fu2,al:.85,tag:'fogonazo'});
+  fxAdd({k:8,ps:2,p,fr,fp:o.fp,T:(o.T||.075)*1.5,s0:s*3.4,s1:s*4.4,c:o.g||[1,.78,.38],al:o.ga==null?.5:o.ga,tag:'luz'}); FX.fl=Math.max(FX.fl,o.fl==null?1:o.fl); }
+/* dónde pegó: 'cuerpo' (estrella de golpe), 'metal' (chispas), 'pared' y 'piso' (polvo, cascotes y, si se puede, el agujero).
+   p y d (de dónde venía) en el mismo marco; nr la normal de la superficie; dec si ahí se puede dejar la marca */
+function fxHit(kind,p,d,fr,nr,o){ o=o||{}; const dl=o.dl||0, b=[-d[0],-d[1],-d[2]], gy=o.gy; FX.log.hit=kind;
+  if(kind==='cuerpo'){ const q=[p[0]+b[0]*.1,p[1]+b[1]*.1,p[2]+b[2]*.1];
+    fxAdd({k:10,p:q,fr,T:.17,s0:.06,s1:o.s||.24,c:FXC.fu,c2:FXC.ro,dl,tag:'golpe'}); fxAdd({k:8,ps:2,p:q,fr,T:.14,s0:.3,s1:.5,c:[1,.85,.5],al:.35,dl,tag:'luz'});
+    fxSparks(q,b,6,{fr,sp:4.5,cone:.9,c:FXC.bl,c2:FXC.fu,T:.2,len:.05,dl}); fxPuffs(q,3,{fr,s:.07,sp:.9,up:.5,T:.4,dl,tag:'polvo'}); return; }
+  if(kind==='metal'){ const q=[p[0]+b[0]*.06,p[1]+b[1]*.06,p[2]+b[2]*.06];
+    fxAdd({k:1,p:q,fr,T:.07,s0:.05,s1:.13,ln:1,c:FXC.bl,c2:FXC.ch,al:.6,dl,tag:'golpe'}); fxAdd({k:3,p:q,fr,T:.2,s0:.04,s1:.2,c:FXC.ch,al:.5,dl,tag:'aro'});
+    fxSparks(q,[b[0]*.5,b[1]*.5+.5,b[2]*.5],13,{fr,sp:6.5,cone:.95,T:.42,len:.06,gy,dl}); return; }
+  const n=nr||b, q=[p[0]+n[0]*.02,p[1]+n[1]*.02,p[2]+n[2]*.02], wet=kind==='piso'&&fr&&WX.wet>.45&&fxCalle(p[0],p[2]);
+  if(wet){ fxAdd({k:3,md:2,ax:[0,1,0],p:q,fr,T:.45,s0:.05,s1:.42,c:FXC.ag,c2:FXC.ag2,al:.6,dl,tag:'onda'});
+    for(let i=0;i<7;i++) fxAdd({k:2,md:1,p:q,fr,v:[fxr(-1.4,1.4),fxr(1.8,3.6),fxr(-1.4,1.4)],g:9.8,T:fxr(.3,.5),s0:.012,s1:.005,len:.05,c:FXC.ag,c2:FXC.ag2,al:0,dl,tag:'gota'}); return; }
+  if(o.dec) fxAdd({k:12,md:2,ax:n,p:[p[0]+n[0]*.012,p[1]+n[1]*.012,p[2]+n[2]*.012],fr,T:fxr(9,13),s0:o.ds||.1,s1:o.ds||.1,ln:1,c:FXC.ti,c2:FXC.ti2,dl,tag:'marca'});
+  fxPuffs(q,5,{fr,d:n,ds:1.3,s:.1,sp:.5,up:.25,T:.55,c:o.c||FXC.po,c2:o.c2||FXC.po2,dl,tag:'polvo'}); fxChips(q,n,5,{fr,gy,c:o.c,c2:o.c2,dl}); fxSparks(q,n,3,{fr,sp:3.5,cone:.8,T:.16,len:.04,dl}); }
+/* una explosión (el cohete del bazuquero) */
+function fxBoom(p,fr,r){ r=(r||1)*1.5; const gy=p[1]; fxFlash([p[0],p[1]+.4*r,p[2]],fr,.7*r,{T:.11,fl:1});
+  fxAdd({k:3,md:2,ax:[0,1,0],p:[p[0],p[1]+.04,p[2]],fr,T:.4,s0:.3*r,s1:2.4*r,c:FXC.fu,c2:FXC.fu2,al:.7,tag:'aro'});
+  fxPuffs([p[0],p[1]+.4*r,p[2]],10,{fr,s:.5*r,sp:2.6*r,up:1.6,T:.75,c:FXC.fu,c2:FXC.fu2,lit:0,j:.2*r,tag:'fuego'}); fxPuffs([p[0],p[1]+.5*r,p[2]],12,{fr,s:.62*r,sp:2.2*r,up:2.2,T:1.5,c:FXC.hg,c2:FXC.hg2,j:.3*r,dl:.08,dj:.2,wd:.5});
+  fxSparks([p[0],p[1]+.3,p[2]],[0,1,0],22,{fr,sp:9*r,cone:1.2,T:.6,len:.12,gy}); fxChips([p[0],p[1]+.2,p[2]],[0,1.4,0],12,{fr,gy,s:.035,sp:3.4,c:FXC.ne,c2:FXC.ne2}); }
+/* --- el tiro del jugador: cada arma con su fogonazo, su humo, sus chispas y lo que escupe --- */
+const FXG={trabuco:{s:.14,hu:10,hs:.17,ch:14,hT:1.1,bang:1},revolver:{s:.1,hu:4,hs:.1,ch:7,hT:.7},escopeta:{s:.16,hu:8,hs:.15,ch:18,hT:.85,dos:1},ametra:{s:.06,hu:1,hs:.06,ch:4,hT:.4,nut:1},
+  glock:{s:.075,hu:2,hs:.07,ch:3,hT:.45,cas:[.0095,.5,.2]},ak47:{s:.11,hu:2,hs:.085,ch:6,hT:.5,cas:[.019,.3,.26],cruz:1},minigun:{s:.095,hu:1,hs:.07,ch:3,hT:.4,cas:[.016,.32,.34],bajo:1}};
+function fxAim(){ const cp=cos(cam.pitch); return [-sin(cam.yaw)*cp,sin(cam.pitch),-cos(cam.yaw)*cp]; }
+function fxShot(){ const w=gunW(), hide=!!(FPV.hide&&FPV.hide()), fr=ZONE?1:0, d=fxAim(); FX.log.shot=w.id; FX.shots=(FX.shots||0)+1;
+  if(w.melee){ if(!hide) fxAdd({k:9,ps:1,cs:[-.03,-.03,.6],p:[0,0,0],fp:1,T:.22,dl:.06,s0:.3,s1:.38,ln:1,rot:.42,c:FXC.bl,c2:FXC.ag2,al:.8,tag:'tajo'}); return; }
+  const G=FXG[w.id]||FXG.revolver; let m=hide?null:FPV.muzzle(); const fp=m?1:0; if(!m) m=[cam.p[0]+d[0]*.7,cam.p[1]-.38,cam.p[2]+d[2]*.7];
+  if(G.bang&&fp){ fxAdd({k:8,ps:2,p:m,fr,fp,T:.11,s0:G.s*3.4,s1:G.s*4.4,c:[1,.78,.38],al:.5,tag:'luz'}); FX.fl=1; } else fxFlash(m,fr,G.s,{fp});   // el trabuco saca su cartel de ¡BANG!
+  if(G.dos) fxAdd({k:1,p:m,fr,fp,T:.06,s0:G.s*1.1,s1:G.s*1.5,ln:1,c:FXC.fu2,c2:FXC.ro,al:.7,dl:.012,tag:'fogonazo'});
+  if(G.cruz&&fp) for(const ax of [[1,0,0],[0,1,0]]) fxAdd({k:2,md:1,p:m,fr,fp:1,ax,len:G.s*1.25,T:.06,s0:G.s*.24,s1:G.s*.1,c:FXC.ch,c2:FXC.fu2,al:0,tag:'fogonazo'});
+  const q=[m[0]+d[0]*.07,m[1]+d[1]*.07,m[2]+d[2]*.07];
+  fxPuffs(q,G.hu,{fr,d,ds:G.hu>5?2.6:1.6,s:G.hs,sp:.5,up:.45,T:G.hT,wd:fr?.7:0,j:.02,dl:G.bang&&fp?.16:0,dj:G.bang?.1:0}); fxSparks(q,d,G.ch,{fr,sp:G.hu>5?9:7,cone:G.hu>5?.5:.32,T:.2});
+  if(G.nut) fxAdd({k:15,p:q,fr,v:[d[0]*26,d[1]*26,d[2]*26],T:.28,s0:.02,s1:.02,c:FXC.ac,c2:FXC.ac2,vr:40,lit:1,al:.8,tag:'tuerca'});
+  if(G.cas){ const K=fxCam(), W=fxPt(m,fr), e=[W[0]-K.eye[0],W[1]-K.eye[1],W[2]-K.eye[2]], c=[e[0]*K.R[0]+e[1]*K.R[1]+e[2]*K.R[2],e[0]*K.U[0]+e[1]*K.U[1]+e[2]*K.U[2],e[0]*K.F[0]+e[1]*K.F[1]+e[2]*K.F[2]];
+    if(fp) fxAdd({k:7,cs:[c[0]+.012,c[1]+(G.bajo?-.07:.02),c[2]-G.cas[2]],p:[0,0,0],fp:1,v:G.bajo?[fxr(.5,1),fxr(-.2,.4),fxr(-.2,.1)]:[fxr(1.1,1.9),fxr(1.5,2.3),fxr(-.5,-.1)],g:9.8,T:.75,s0:G.cas[0],s1:G.cas[0],sy:G.cas[1],vr:fxr(-22,22),lit:1,c:FXC.br,c2:FXC.br2,al:.9,tag:'casquillo'});
+    else { const r=[cos(cam.yaw),0,-sin(cam.yaw)], gy=fr?BARRIO.groundY(m[0]-CX,m[2])+.012:.012; fxAdd({k:7,p:m,fr,v:[r[0]*1.6+fxr(-.3,.3),fxr(1.6,2.4),r[2]*1.6+fxr(-.3,.3)],g:9.8,T:2.2,s0:G.cas[0],s1:G.cas[0],sy:G.cas[1],vr:fxr(-22,22),lit:1,c:FXC.br,c2:FXC.br2,al:.9,bn:1,gy,tag:'casquillo'}); } } }
+/* el tiro de los otros: fogonazo en la mano, humo y la raya de la bala que te pasa cerca */
+function fxFoeShot(c){ if(!c||!c.root||!c.root.v) return; const fr=c.root.fr?1:0, s=c.root.s?c.root.s[1]||1:1, fx=Math.sin(c.yaw), fz=Math.cos(c.yaw), p=c.root.p, m=[p[0]+fx*.62*s-fz*.16*s,(p[1]||0)+1.34*s,p[2]+fz*.62*s+fx*.16*s];
+  fxFlash(m,fr,.1,{fl:.25}); fxPuffs(m,2,{fr,d:[fx,0,fz],s:.09,sp:.3,T:.55,wd:fr?.7:0}); fxSparks(m,[fx,0,fz],4,{fr,sp:6,cone:.3,T:.16});
+  const e=[cam.p[0]+fxr(-.55,.55),cam.p[1]+fxr(-.5,.1),cam.p[2]+fxr(-.55,.55)], dd=Math.hypot(e[0]-m[0],e[2]-m[2]); if(dd>1.2&&dd<60) fxLine(m,e,fr,clamp(dd/70,.07,.3),{w:.012,len:.6}); }
+/* --- el clima y la calle: el rayo, las hojas que lleva el viento, el agua que levantan los autos y los pasos, el humo de los escapes y las polillas de los faroles --- */
+const FXA={lf:0,mo:0,t:0,hk:0,ex:0};
+/* ¿ese punto está al aire libre, en la calle o la vereda? (adentro de un local o de la nave no llueve ni vuelan hojas) */
+function fxCalle(x,z){ if(!ZONE||inTall()) return false; const O=BARRIO.opt, r=O.ride; O.ride=1; let ok=false; try{ ok=BARRIO.walkable(x-CX,z); } finally{ O.ride=r; } return ok; }
+/* el rayo: una línea quebrada con ramas, lejos, del lado al que estás mirando; se ve dos veces, como parpadea la luz */
+function fxBolt(){ const K=fxCam(), a=Math.atan2(K.F[0],K.F[2])+fxr(-.65,.65), di=fxr(118,160), x0=K.eye[0]+sin(a)*di, z0=K.eye[2]+cos(a)*di, S=[];
+  const rama=(p,y1,w,dx,dep)=>{ let n=0; while(p[1]>y1&&n++<26){ const q=[p[0]+fxr(-6,6)+dx,p[1]-fxr(5,12),p[2]+fxr(-4,4)]; S.push([p,q,w]); if(dep<1&&p[1]>30&&Math.random()<.28) rama(q,q[1]-fxr(18,40),w*.5,fxr(-5,5),dep+1); p=q; w*=.97; } };
+  rama([x0+fxr(-10,10),fxr(96,118),z0],4,fxr(.75,1.05),0,0);
+  for(const dl of [0,.17]){ for(const s of S){ const d=[s[1][0]-s[0][0],s[1][1]-s[0][1],s[1][2]-s[0][2]], L=Math.hypot(d[0],d[1],d[2]);
+      fxAdd({k:14,md:1,p:[(s[0][0]+s[1][0])/2,(s[0][1]+s[1][1])/2,(s[0][2]+s[1][2])/2],ax:[d[0]/L,d[1]/L,d[2]/L],len:L/2+s[2]*.5,T:dl?.13:.1,dl,s0:s[2],s1:s[2]*.75,ln:1,c:FXC.li,al:0,tag:'rayo'}); }
+    fxAdd({k:8,ps:2,p:[x0,58,z0],T:.22,dl,s0:60,s1:85,c:[.78,.74,1],al:.3,tag:'luz'}); }
+  FX.log.rayos=(FX.log.rayos||0)+1; return S.length; }
+/* el paso en la calle mojada: una onda y unas gotas; corriendo en seco, un poco de tierra */
+function fxStep(){ if(!ZONE||FX.hold) return; const x=cam.p[0], z=cam.p[2]; if(!fxCalle(x,z)) return; const gy=BARRIO.groundY(x-CX,z)+.03;
+  if(WX.wet>.45){ fxAdd({k:3,md:2,ax:[0,1,0],p:[x,gy,z],T:.4,s0:.06,s1:.3,c:FXC.ag,c2:FXC.ag2,al:.5,tag:'onda'}); for(let i=0;i<4;i++) fxAdd({k:2,md:1,p:[x,gy,z],v:[fxr(-1.1,1.1),fxr(1.2,2.4),fxr(-1.1,1.1)],g:9.8,T:fxr(.25,.4),s0:.01,s1:.004,len:.04,c:FXC.ag,c2:FXC.ag2,al:0,tag:'gota'}); }
+  else if(MOV.sp>5) fxPuffs([x,gy+.04,z],1,{s:.09,sp:.4,up:.3,T:.45,c:FXC.po,c2:FXC.po2,tag:'polvo'}); }
+/* lo que pasa solo, alrededor tuyo */
+function fxAmb(dt){ const K=FX.cam; if(!K||!ZONE) return; const E=K.eye, w=FX.wind, ws=Math.hypot(w[0],w[1])||1, nt=VHS.night||0;
+  /* hojas: pocas con buen tiempo, muchas con tormenta */
+  FXA.lf+=dt*(.4+5*(WX.storm||0)+.6*WX.c+(ws>2.2?1:0)); let n=0;
+  while(FXA.lf>1&&n++<4){ FXA.lf--; const u=fxr(1.5,10), sd=fxr(-5,5), fh=Math.hypot(K.F[0],K.F[2])||1, x=E[0]+K.F[0]/fh*u+K.R[0]*sd-w[0]/ws*fxr(0,4), z=E[2]+K.F[2]/fh*u+K.R[2]*sd-w[1]/ws*fxr(0,4); if(!fxCalle(x,z)) continue;
+    const gy=BARRIO.groundY(x-CX,z)+.04, oc=Math.random()<.4, fl=fxr(5,11), ph=Math.random()*6, st=1+2.2*(WX.storm||0), hop=.5+1.3*(WX.storm||0);
+    fxAdd({k:6,p:[x,gy+fxr(.1,2.8),z],v:[w[0]*st*fxr(.6,1.3),fxr(-.3,.8),w[1]*st*fxr(.6,1.3)],g:1.1+WX.r*3,dr:.25,T:fxr(3.5,6),s0:fxr(.08,.13),s1:.065,ln:1,sy:.6,vr:fxr(-5,5),lit:1,al:.8,c:oc?FXC.oc:FXC.ve,c2:oc?FXC.oc2:FXC.ve2,
+      fn:(q,dt)=>{ q.sy=.2+.8*Math.abs(Math.cos(q.t*fl)); q.v[0]+=(w[0]*st-q.v[0])*dt*.8; q.v[2]+=(w[1]*st-q.v[2])*dt*.8; q.v[1]+=Math.sin(q.t*2.3+ph)*1.6*dt; if(q.p[1]<gy){ q.p[1]=gy; q.v[1]=fxr(.3,1)*hop; } },tag:'hoja'}); }
+  /* los autos: con la calle mojada levantan agua atrás de las ruedas; el cascajo, el flete y el colectivo echan humo */
+  FXA.t+=dt; if(FXA.t>.07){ FXA.t=0; FXA.ex^=1; const wet=WX.wet>.4;
+    for(const V of VHS.L){ if(V.o.still||V.n.vis===false) continue; const sp=Math.abs(V.v||0); if(sp<2.2||sp>40) continue; const x=CX+V.px, z=V.pz, dx=x-E[0], dz=z-E[2]; if(dx*dx+dz*dz>3000) continue;
+      const sy=sin(V.py), cy=cos(V.py), vh=V.D.veh||{}, hb=(vh.wb||2.4)*.5, hw=vh.wb?.72:0, bx=x-sy*hb, bz=z-cy*hb, k=Math.min(1,sp/9);
+      if(wet) for(const sd of hw?[-1,1]:[0]){ const px=bx+cy*hw*sd, pz=bz-sy*hw*sd;
+          fxAdd({k:13,ps:1,p:[px-sy*.3,.25,pz-cy*.3],v:[-sy*sp*.2+fxr(-.3,.3),fxr(.6,1.3)*k,-cy*sp*.2+fxr(-.3,.3)],T:.65,s0:.22,s1:.8*k+.3,c:FXC.bl,al:.55*k,lit:1,tag:'rocio'});
+          for(let j=0;j<3;j++) fxAdd({k:2,md:1,p:[px,.08,pz],v:[-sy*sp*fxr(.1,.4)+cy*sd*fxr(0,1.8),fxr(1.5,3.6)*k,-cy*sp*fxr(.1,.4)-sy*sd*fxr(0,1.8)],g:9.8,T:fxr(.3,.5),s0:.026,s1:.008,len:.1,c:FXC.bl,c2:FXC.ag,al:0,lit:1,tag:'gota'}); }
+      if(FXA.ex&&(V.id==='casc'||V.id==='bondi'||V.id==='flete')){ const L=(typeof VSPEC!=='undefined'&&VSPEC[V.id]?VSPEC[V.id].L:4.2)*.5;
+        fxAdd({k:13,ps:1,p:[x-sy*L-cy*.45,.34,z-cy*L+sy*.45],v:[-sy*.8+fxr(-.2,.2),fxr(.5,.9),-cy*.8+fxr(-.2,.2)],T:fxr(.8,1.2),s0:.07,s1:V.id==='casc'?.42:.3,c:FXC.hg,dr:1.2,wd:.6,lit:1,al:V.id==='casc'?.5:.34,tag:'escape'}); } } }
+  /* de noche, sin lluvia, las polillas dan vueltas alrededor de los faroles */
+  if(nt>.6&&WX.r<.1){ FXA.mo-=dt; if(FXA.mo<=0){ FXA.mo=.25; const i=(Math.random()*4|0)*3, L=[LPw[i],LPw[i+1],LPw[i+2]], dx=L[0]-E[0], dz=L[2]-E[2];
+      if(L[1]>1.5&&dx*dx+dz*dz<1800&&FXL.reduce((a,q)=>a+(q.tag==='polilla'?1:0),0)<16){ const a0=Math.random()*TAU, r=fxr(.25,.75), wv=fxr(2,5)*(Math.random()<.5?-1:1), ph=Math.random()*6;
+        fxAdd({k:11,p:L,T:fxr(4,8),s0:.02,s1:.02,c:[1,.97,.85],fn:q=>{ const a=a0+q.t*wv; q.p[0]=L[0]+cos(a)*r*(1+.3*sin(q.t*3+ph)); q.p[1]=L[1]-.2+.25*sin(q.t*4.3+ph); q.p[2]=L[2]+sin(a)*r; },tag:'polilla'}); } } } }
+/* el calor: con la ola de calor, de día y sin lluvia, el aire de lejos tiembla (lo hace el pase final) */
+function fxHeat(dt,night){ const on=ZONE&&TY.ev==='calor'&&night<.3&&WX.r<.05?1:(window.__FXHEAT||0); FXA.hk+=(on-FXA.hk)*Math.min(1,dt*1.5); return FXA.hk; }
+Object.assign(FX,{calle:fxCalle,foe:fxFoeShot,heat:()=>FXA.hk,hit:fxHit,boom:fxBoom,puffs:fxPuffs,sparks:fxSparks,chips:fxChips,line:fxLine,flash:fxFlash,shot:fxShot,bolt:fxBolt,step:fxStep,amb:fxAmb,A:FXA,C:FXC});
 /* ============ vehículos: el motor y los modelos ============ */
 /* Cada vehículo es un modelo del mismo sistema que las armas (WMD['v_'+id] y su malla BDEF['w_v_'+id]): un hueso por lo que se mueve
    (0 la carrocería, después las ruedas), una paleta de colores con su material y la tinta de siempre. Miran hacia +Z y están a escala 1:1.
@@ -4037,7 +4273,7 @@ function ambTick(dt){ const A=AMB; if(!A) return; A.t-=dt; const V=BARRIO.amb, b
     if(L.length){ let x=0,z=0; for(const m of L){ x+=m.root.p[0]; z+=m.root.p[2]; } x/=L.length; z/=L.length; b.root.p[0]=x; b.root.p[2]=z; b.root.p[1]=damp(b.root.p[1],.6,6,dt); camilla.vis=true; camilla.p=[x,b.root.p[1]-.1,z]; if(L.length>1) camilla.r[1]=Math.atan2(L[0].root.p[0]-L[1].root.p[0],L[0].root.p[2]-L[1].root.p[2]); }
     else { camilla.vis=false; killChar(b); const i=CH.indexOf(b); if(i>=0) CH.splice(i,1); if(ROB===b) ROB=null; A.st='go'; A.t=24; V.st=2; toast('La ambulancia se lo llevó. Por unos días no vuelve ninguno.',false,4400); } }
   else if(A.st==='go'){ sir(); if(V.gone||A.t<=0){ V.st=0; V.v=0; let i=BARRIO.cars.indexOf(V); if(i>=0) BARRIO.cars.splice(i,1); i=CARS.indexOf(V); if(i>=0) CARS.splice(i,1); V.bub.hidden=true; AMB=null; } } }
-function bang(){ if(!GUN.on||GUN.cool>0||GUN.k<.8) return; GUN.cool=1.5*SKF.gun()*(TY.st&&TY.st.pk&&TY.st.pk.tuercas?.7:1)*gunW().cool; GUN.bang=1; sfx.bang();
+function bang(){ if(!GUN.on||GUN.cool>0||GUN.k<.8) return; GUN.cool=1.5*SKF.gun()*(TY.st&&TY.st.pk&&TY.st.pk.tuercas?.7:1)*gunW().cool; GUN.bang=1; sfx.bang(); fxShot();
   let hit=null, hs=0; for(const c of CH){ if((c.sp.role!=='ladron'&&!c.foe)||c.dead||c.demo||c.state==='shot'||(c.foe&&(c.state==='flee'||c.state==='leave'))||!c.root.vis||c.root.p[0]>3.4) continue; if(c.foe&&!los(cam.p[0],cam.p[2],c.root.p[0],c.root.p[2])) continue; const q=aimHit(c); if(q>hs){ hs=q; hit=c; } }
   if(hit){ if(hit.foe) foeHit(hit); else shotDown(hit); }
   for(const c of CH.slice()){ if(!inRoom(c)||c===hit||c.foe||c.state==='shot') continue; c.jolt=1; const r=c.sp.role;
@@ -4054,7 +4290,7 @@ function spawnRob(){ if(ROB||G.on||!RSPEC.length) return; const c=mkChar(RSPEC[r
 function gunTick(dt){ GUN.k=damp(GUN.k,GUN.on?1:0,12,dt); GUN.cool=Math.max(0,GUN.cool-dt); GUN.bang=Math.max(0,GUN.bang-dt/1.2); WP.vis=true; wpG.vis=GUN.k>.02; WEB.ck=damp(WEB.ck,(WEB.carry||CARRY==='printer'||(ZONE&&CARRYD.length&&!(TY.veh&&TY.ride)))&&!GUN.on&&!placing?1:0,12,dt); boxG.vis=WEB.ck>.02; const bs=canvas.width<canvas.height?.6:1; boxG.s=[bs,bs,bs]; boxG.p[0]=sin(cam.ph)*.012*cam.bob; boxG.p[1]=-.33-(1-easeOutBack(clamp(WEB.ck,0,1)))*.5+Math.abs(cos(cam.ph))*.014*cam.bob; boxG.p[2]=-.6; boxG.r=[.1,0,sin(cam.ph)*.02*cam.bob];
   WP.p[0]=cam.p[0]; WP.p[1]=cam.p[1]+MOV.y+sin(cam.ph*2)*.03*cam.bob; WP.p[2]=cam.p[2]; WP.r[0]=cam.pitch; WP.r[1]=cam.yaw;
   const kick=GUN.bang>.75?(GUN.bang-.75)*4:0; wpG.p[0]=.3+sin(cam.ph)*.012*cam.bob; wpG.p[1]=-.3-(1-easeOutBack(clamp(GUN.k,0,1)))*.55+Math.abs(cos(cam.ph))*.012*cam.bob+.006*sin(time*2); wpG.p[2]=-.62; wpG.r[0]=0; wpG.r[1]=.06;
-  const fl=GUN.bang>.78; flagPole.vis=false; flagQ.vis=fl; if(fl){ const q=.55+2.2*(1-GUN.bang); flagQ.s[0]=.42*q; flagQ.s[1]=.21*q; flagQ.r[2]=sin(time*60)*.12; }
+  const fl=GUN.bang>.78; flagPole.vis=false; flagQ.vis=fl&&gunW().id==='trabuco'; if(fl){ const q=.55+2.2*(1-GUN.bang); flagQ.s[0]=.42*q; flagQ.s[1]=.21*q; flagQ.r[2]=sin(time*60)*.12; }
   if(started&&!G.on&&!shopOpen&&!placing&&!ZONE&&!inTall()&&TUT.done&&!dayOpen&&!cpOpen){ if(TY.robDay==null){ TY.robDay=CLK.day>1?CLK.day+1:2; TY.robMin=760; }
     const force=robT<=0; if(force) robT=38; robCk-=dt; if(force||robCk<0){ robCk=2; if(force?(!ROB&&!AMB):(CLK.day>=2&&CLK.day>=TY.robDay&&(CLK.day>TY.robDay||CLK.min>=TY.robMin)&&CLK.min>=9*60&&CLK.min<21.5*60&&!ROB&&!FIGHT&&!AMB&&!COUR&&!copIn())){ spawnRob(); if(ROB){ if(!force) robNext(2); if(!TY.robTip){ TY.robTip=1; toast('¡Un chorro!',true,2600); } } } } }
   ambTick(dt);
@@ -4760,8 +4996,9 @@ function render(amb){
     for(const q of quads){ if(q.blend!==!!pass) continue; if(q.node&&!q.node.v) continue; const fr=q.node?q.node.fr:(q.zone||0); if(fr?!OUTV:!INV) continue;
       M4.mul(MV,fr?VPW:VPI,q.node?q.node.w:q.m); gl.uniformMatrix4fv(TEX.u.uMVP,false,MV); gl.uniform1f(TEX.u.uA,pass?1:(fr?ambW:amb)*(q.a==null?1:q.a)); gl.bindTexture(gl.TEXTURE_2D,q.tex.t); if(q.fp) gl.depthRange(0,.08); gl.drawArrays(gl.TRIANGLES,0,6); if(q.fp) gl.depthRange(0,1); } }
   gl.depthMask(true); gl.disable(gl.BLEND); gl.enable(gl.CULL_FACE);
+  fxDraw(VPW,eye,R,U,F,tm,amb);                        // los efectos: humo, fogonazos, chispas, salpicaduras
   if(OUTV&&tm.wx[1]>.02&&!inTall()) BARRIO.rain(VPl,eyeL,tm,time%600,fov);
-  BARRIO.end({near,far,fov,dt:rdt,ink:ZONE?tm.ink:.9,ao:ZONE?(tm.night>.5?.3:.42):.5,aor:ZONE?.5:.22,aot:5.5,v3:[VW[0],VW[1],VW[2],VW[4],VW[5],VW[6],VW[8],VW[9],VW[10]],sat:ZONE?1.14*tm.sat:1.2,grade:ZONE?tm.grade:[1,1,1]});
+  BARRIO.end({heat:fxHeat(rdt,tm.night),ht:time%600,near,far,fov,dt:rdt,ink:ZONE?tm.ink:.9,ao:ZONE?(tm.night>.5?.3:.42):.5,aor:ZONE?.5:.22,aot:5.5,v3:[VW[0],VW[1],VW[2],VW[4],VW[5],VW[6],VW[8],VW[9],VW[10]],sat:ZONE?1.14*tm.sat:1.2,grade:ZONE?tm.grade:[1,1,1]});
 }
 /* ============ HUD ============ */
 function hud(dt){
@@ -5128,7 +5365,7 @@ function cloudBoot(tries){ const cl=window.claude; if(!(cl&&cl.use)){ if(tries>0
     if(j&&j.v===1&&(!SAVE0||j.t>SAVE0.t)){ if(!started) SAVE0=j; else if(!TYC.loaded||j.t>TYC.loaded){ TYC.hold=1; toast('Hay una partida más nueva guardada en tu cuenta. Recargá la página para seguirla.',true,6000); } }
     cloud=db; cloudId=id; TYC.cloudOK=j?1:0; }).catch(()=>{}).then(release); }
 try{ cloudBoot(3); }catch(e){}
-window.__ty={step(n,dt){ dt=dt||.05; for(let i=0;i<n;i++){ time+=dt; webTick(dt); gunTick(dt); skTick(dt); phTick(dt); dayTick(dt); TYC.tick(dt); animPrinter(dt); if(!G.on){ HD.ring.length=0; queueTick(dt); for(const c of CH.slice()) animChar(c,dt); } animCity(dt); doorTick(dt); updAll(); animFly(dt); animCoins(dt); } },AREAS,SLOT,get dayOpen(){return dayOpen;},get cpOpen(){return cpOpen;},get zoneBusy(){return zoneBusy;},TY,TYC,FARM,EMPS,VEH,GOALS,ACHS,PANELS,REFS,hire,fire,openGalpon,mkUnit,unitStart,unitCollect,pieceDone,get CARRYD(){return CARRYD;},get SAVE0(){return SAVE0;},set SAVE0(v){SAVE0=v;},SK,PH,CLK,STOCK,REFO,gainXP,sleepNow,closeDay:()=>closeDay(),phTick,get DEBT(){return DEBT;}};
+window.__ty={step(n,dt){ dt=dt||.05; for(let i=0;i<n;i++){ time+=dt; webTick(dt); gunTick(dt); skTick(dt); phTick(dt); dayTick(dt); TYC.tick(dt); animPrinter(dt); if(!G.on){ HD.ring.length=0; queueTick(dt); for(const c of CH.slice()) animChar(c,dt); } animCity(dt); doorTick(dt); updAll(); animFly(dt); animCoins(dt); fxTick(dt); } },AREAS,SLOT,get dayOpen(){return dayOpen;},get cpOpen(){return cpOpen;},get zoneBusy(){return zoneBusy;},TY,TYC,FARM,EMPS,VEH,GOALS,ACHS,PANELS,REFS,hire,fire,openGalpon,mkUnit,unitStart,unitCollect,pieceDone,get CARRYD(){return CARRYD;},get SAVE0(){return SAVE0;},set SAVE0(v){SAVE0=v;},SK,PH,CLK,STOCK,REFO,gainXP,sleepNow,closeDay:()=>closeDay(),phTick,get DEBT(){return DEBT;}};
 
 /* ============ casa y barrio en un solo mundo: puerta, timbre y paso sin corte ============ */
 const HM=BARRIO.home, YO=.17, CW=[0,0,0,0], CI=[0,0,0,0], BELL=[3.45,0,4.0], SIDE=[4.55,0,4.0], DXW=2.78;
@@ -6275,7 +6512,7 @@ function movePlayer(dt){ let fx=0,fz=0; if(keys.KeyW||keys.ArrowUp)fz+=1; if(key
   const side=(MOV.vx*cy-MOV.vz*sy), yr=dt>1e-4?clamp((cam.yaw-MOV.yawL)/dt,-6,6):0; MOV.yawL=cam.yaw; MOV.yawR=damp(MOV.yawR,yr,8,dt);
   MOV.lean=damp(MOV.lean,clamp(-side*.0055,-.035,.035)+(ride?clamp(MOV.yawR*MOV.sp*.0045,-.11,.11):0),ride?6:9,dt);
   MOV.fk=damp(MOV.fk,(run&&has&&MOV.sp>4.4?.055:0)+(MOV.air?.018:0),6,dt);
-  const pph=cam.ph; if(!MOV.air) cam.ph+=moved*3.4; cam.bob=damp(cam.bob,moved>1e-4&&!MOV.air?(ride?.55:clamp(MOV.sp/3.4,.45,1.7)):0,10,dt); if(!MOV.air&&Math.floor(pph/PI)!==Math.floor(cam.ph/PI)) sfx.step(); doorCross(); }
+  const pph=cam.ph; if(!MOV.air) cam.ph+=moved*3.4; cam.bob=damp(cam.bob,moved>1e-4&&!MOV.air?(ride?.55:clamp(MOV.sp/3.4,.45,1.7)):0,10,dt); if(!MOV.air&&Math.floor(pph/PI)!==Math.floor(cam.ph/PI)){ sfx.step(); fxStep(); } doorCross(); }
 /* lo vertical y los resortes de la cámara: corre siempre, también con un panel abierto, para que un salto no quede colgado */
 function camFx(dt){ const M=MOV; M.want=Math.max(0,M.want-dt);
   if(M.air){ M.coy=Math.max(0,M.coy-dt); M.vy-=M.g*dt; M.jy+=M.vy*dt;
@@ -6346,7 +6583,7 @@ function wxMake(){ const ev=TY.ev, d=CLK.day, R=Math.random, S=[], sol=()=>.04+R
     else if(q<.79){ S.push([0,nub(),0,0]); if(R()<.45) S.push([(13+R()*5)*60,par(),0,0]); }
     else { const a=9.6+R()*8.5, len=1.3+R()*1.8; S.push([0,R()<.5?par():sol(),0,0],[(a-.9)*60,1,0,0],[a*60,1,.7+R()*.3,R()<.5?1:0],[(a+len)*60,.92,0,0],[(a+len+1.2)*60,par(),0,0]); } }
   TY.wx={d,k:S}; }
-function wxFlash(){ WX.fl=1; WX.fl2=Math.random()<.6?.11+Math.random()*.1:0; WX.thT=.35+Math.random()*2.3; WX.thT0=WX.thT/2.65; WX.thK=1; }
+function wxFlash(){ fxBolt(); WX.fl=1; WX.fl2=Math.random()<.6?.11+Math.random()*.1:0; WX.thT=.35+Math.random()*2.3; WX.thT0=WX.thT/2.65; WX.thK=1; }
 function wxThunder(k){ if(!AC||muted||!started) return; try{ const sr=AC.sampleRate, n=Math.floor(sr*2.8), b=AC.createBuffer(1,n,sr), d=b.getChannelData(0); let v=0;
     for(let i=0;i<n;i++){ v=v*.986+(Math.random()*2-1)*.11; d[i]=v*Math.pow(1-i/n,1.5)*(1+.5*Math.sin(i/sr*17)); }
     const s=AC.createBufferSource(); s.buffer=b; const lp=AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=240+520*k; const g=AC.createGain(); g.gain.value=(.25+.55*k)*(ZONE?1:.6); s.connect(lp); lp.connect(g); g.connect(master); s.start(); }catch(e){} }
@@ -6413,7 +6650,7 @@ function vitDown(){ VIT.dn=4;
 /* ---------- el chorro armado: si le apuntás, en vez de asustarse te tira ---------- */
 const DUELL=['¡Yo también vine calzado!','¿Con eso me apuntás? El mío es de verdad.','¡Bajá eso, que se me escapa un tiro!'];
 function robBrave(){ if(VIT.braveP!=null) return Math.random()<VIT.braveP; return !!TY.robTip&&Math.random()<clamp(.3+(CLK.day-3)*.05,.3,.7); }
-function shotFx(c){ sfx.bang(); c.jolt=.6; floatText('¡PUM!',c,true); c.flash=.22; }
+function shotFx(c){ sfx.bang(); c.jolt=.6; floatText('¡PUM!',c,true); c.flash=.22; fxFoeShot(c); }
 function robDuel(c){ if(c.duel||c.dead||c.state==='shot'||c.state==='panic'||c.panicked) return; c.duel={back:c.state==='flee'||c.state==='leave'?'out':'rob',lost:0,calm:0};
   c.state='duel'; c.t=0; c.path=[]; c.fireT=1.15+Math.random()*.5; c.aim=0; say(c,pick(DUELL),1.5); }
 function duelEnd(c,line){ const D=c.duel; c.duel=null; c.held=false; c.aim=0; if(line) say(c,line,2); if(D&&D.back==='out') leave(c,true); else { c.state='rob_in'; c.path=[RSPOT.slice()]; } }
@@ -6844,7 +7081,7 @@ function trJub(){ const p=trP('negro'); for(let i=0;i<5;i++) trX(VAR(i%2?'Una ju
     toast('Te bajaron: -$'+loss+' en la guardia',true,4400); sfx.no(); TY.hp=70; TY.en=Math.max(TY.en,30); cfFail(); labels(); };
   /* el arma fuera de casa (con la riñonera) y la ráfaga de la ametralladora */
   const b0=bang; bang=function(){ const am=gunW().id==='ametra'; if(!ZONE){ const c0=GUN.cool; b0(); if(am&&!TR.inB&&c0<=0&&GUN.bang>=1){ TR.burst=2; TR.bt=.1; } return; }
-    if(!GUN.on||GUN.cool>0||GUN.k<.8) return; GUN.cool=1.5*SKF.gun()*(ST().pk.tuercas?.7:1)*gunW().cool; GUN.bang=1; sfx.bang(); cfShot(); if(am&&!TR.inB){ TR.burst=2; TR.bt=.1; } };
+    if(!GUN.on||GUN.cool>0||GUN.k<.8) return; GUN.cool=1.5*SKF.gun()*(ST().pk.tuercas?.7:1)*gunW().cool; GUN.bang=1; sfx.bang(); fxShot(); cfShot(); if(am&&!TR.inB){ TR.burst=2; TR.bt=.1; } };
   /* el multicolor sale con cualquier impresora, no cuenta como color equivocado y paga más */
   const bp=beginPrint; beginPrint=function(o){ bp(o); if(LOAD===MULTI){ o.wrong=false; o.payK=PM.pay*SKF.pay(o)*(o.bonus||1)*1.35; piece.bands=2.5/o.pr.h; piece.c2=hex('#2ec4b6'); } };
   const fp=failPrint; failPrint=function(){ fp(); const s=ST(); if(!s.pk.recic) return; s.f.scr=(s.f.scr||0)+1; if(s.f.scr>=3){ s.f.scr=0; STOCK[MULTI]=Math.min(RMAX,(STOCK[MULTI]||0)+ROLL); toast('La recicladora juntó tres fallas: salió un rollo multicolor',false,4200); } }; }
@@ -7317,7 +7554,7 @@ function bzClear(){ for(const b of BZ){ b.on=0; b.bt=0; b.g.vis=b.ring.vis=b.bl.
 function bzTick(dt){ for(const b of BZ){
     if(b.bt>0){ b.bt-=dt; const k=1-Math.max(0,b.bt)/.34, r=.5+k*BZR*1.7; b.bl.s=[r,r*.8,r]; b.b2.s=[r*.55,r*.5,r*.55]; if(b.bt<=0) b.bl.vis=b.b2.vis=false; }
     if(!b.on) continue; b.t+=dt; const k=Math.min(1,b.t/b.T); b.g.p=[lerp(b.fx,b.tx,k),lerp(b.fy,b.ty+.25,k)+Math.sin(k*PI)*.9,lerp(b.fz,b.tz,k)]; b.g.r[2]=(k-.5)*-.9; b.ring.s[0]=b.ring.s[2]=BZR*2*(1+.06*Math.sin(time*18));
-    if(k>=1){ b.on=0; b.g.vis=false; b.ring.vis=false; b.bt=.34; b.bl.p=[b.tx,b.ty+.3,b.tz]; b.b2.p=[b.tx,b.ty+.45,b.tz]; b.bl.vis=b.b2.vis=true; tone(120,.6,'sawtooth',.34,.25); tone(60,.7,'square',.3,.5); tone(900,.25,'triangle',.06,.4,.02);
+    if(k>=1){ b.on=0; b.g.vis=false; b.ring.vis=false; b.bt=.34; b.bl.p=[b.tx,b.ty+.3,b.tz]; b.b2.p=[b.tx,b.ty+.45,b.tz]; b.bl.vis=b.b2.vis=true; fxBoom([b.tx,b.ty,b.tz],1,1); tone(120,.6,'sawtooth',.34,.25); tone(60,.7,'square',.3,.5); tone(900,.25,'triangle',.06,.4,.02);
       const d=Math.hypot(cam.p[0]-b.tx,cam.p[2]-b.tz); if(ZONE&&d<BZR&&trLos(b.tx,b.tz,cam.p[0],cam.p[2])&&vitHurt(Math.max(4,Math.round(BZD*(1-d/BZR))),b.by)){ bzClear(); return; } } }
   if(!TR.cf&&BZ.some(b=>b.on)) bzClear(); }
 
@@ -7447,7 +7684,7 @@ function turAI(c,dt,F){ const T=c.tur, dx=cam.p[0]-c.root.p[0], dz=cam.p[2]-c.ro
 function turTick(dt){ for(const T of AFP.tur){ T.k=Math.max(0,T.k-dt*7); if(T.dead){ T.h.r[0]=damp(T.h.r[0],.75,5,dt); T.las.vis=false; T.led.c=[.12,.12,.14]; continue; }
     let d=T.yawT-T.yaw; d=Math.atan2(Math.sin(d),Math.cos(d)); T.yaw+=clamp(d,-3.2*dt,3.2*dt); T.h.r[1]=T.yaw; T.h.r[0]=-T.k*.12; T.h.p[2]=-T.k*.05; T.las.vis=!!T.aim; T.led.c=T.aim?(Math.sin(time*30)>0?[1,.2,.25]:[.5,.05,.08]):[.6,.9,.4]; } }
 function turHit(c){ const T=c.tur; c.hp-=gunW().dmg; T.k=1; tone(1100,.06,'square',.06,.6); tone(260,.1,'sawtooth',.07,.5);
-  if(c.hp<=0){ c.state='shot'; c.t=0; c.path=[]; c.say=''; c.sayT=0; if(c.bub) c.bub.hidden=true; afDown(c); T.dead=1; T.aim=0; tone(120,.5,'sawtooth',.3,.3); tone(70,.6,'square',.24,.5); floatText('¡PUM!',c,true); TY.stats.kills=(TY.stats.kills||0)+1; } }
+  if(c.hp<=0){ c.state='shot'; c.t=0; c.path=[]; c.say=''; c.sayT=0; if(c.bub) c.bub.hidden=true; afDown(c); T.dead=1; T.aim=0; fxBoom([c.root.p[0],(c.root.p[1]||0)+.5,c.root.p[2]],c.root.fr?1:0,.4); tone(120,.5,'sawtooth',.3,.3); tone(70,.6,'square',.24,.5); floatText('¡PUM!',c,true); TY.stats.kills=(TY.stats.kills||0)+1; } }
 /* los robots y los socios no se quedan atrás de un pallet esperando: si no te ven, buscan desde dónde sí */
 function afFlank(F){ for(const c of F.foes){ if(!c.afz||c.ai||c.state==='shot'||c.path.length||!(c.blind>1.6)||time<(c.repT||0)) continue; c.repT=time+1.3; const ox=c.root.p[0], oz=c.root.p[2], pd=Math.hypot(cam.p[0]-ox,cam.p[2]-oz); if(pd>22) continue; let best=null, bs=1e9;
     for(let k=0;k<8;k++) for(const r of [1.8,3.4]){ const a=k*PI/4+(c.cn||0), x=ox+Math.sin(a)*r, z=oz+Math.cos(a)*r; if(Math.hypot(x-c.home[0],z-c.home[1])>9||!c.zn(x-CX,z)||!BARRIO.walkable((x+ox)/2-CX,(z+oz)/2)||!BARRIO.walkable(x-CX,z)) continue;
@@ -8168,9 +8405,9 @@ function frame(now){
   if(started){ if(!shopOpen&&!mapOpen&&!FREE&&!skOpen&&!cpOpen&&!dayOpen) movePlayer(dt); camFx(dt); } else cam.yaw=sin(time*.25)*.12;
   if(placing) placeTick(); animFurn(); const sdt=dt*(window.__TS||1); webTick(sdt); gunTick(dt); skTick(dt); phTick(sdt); dayTick(sdt); TYC.tick(sdt); animPrinter(sdt); animRoom(dt);
   if(G.on){ for(const c of G.list) animChar(c,dt); } else { HD.ring.length=0; queueTick(dt); for(const c of CH.slice()) animChar(c,dt); }
-  animCity(dt); doorTick(dt); updAll(); animFilament(); animFly(dt); animCoins(dt); updAll();
+  animCity(dt); doorTick(dt); updAll(); animFilament(); animFly(dt); animCoins(dt); fxTick(dt); updAll();
   flickNext-=dt; if(flickNext<0){flick=.16;flickNext=5+rnd()*7;} flick-=dt; const amb=flick>0&&((flick*30|0)%2===0)?.8:1;
-  { const k=dayK(), b0=REFO.led?.86:.66; render(amb*(b0+(1-b0)*k)*(window.__DARK&&!inTall()?.5:1)*(window.__CORTE&&!ZONE?.5:1)); } hud(dt);
+  { const k=dayK(), b0=REFO.led?.86:.66; render((1+FX.fl*.22)*amb*(b0+(1-b0)*k)*(window.__DARK&&!inTall()?.5:1)*(window.__CORTE&&!ZONE?.5:1)); } hud(dt);
   fpsN++; fpsT+=dt; if(fpsT>=.5){$('fps').textContent=Math.round(fpsN/fpsT)+' fps';fpsN=0;fpsT=0;}
   requestAnimationFrame(frame);
 }
@@ -10027,7 +10264,7 @@ Object.assign(CB,{secDps:()=>secDps(),UPW,WU,aiFoe,modal,useNoGun});
    dispersión chica según el arma (`cone`: la minigun dispersa más; la mira impresa y la mira de feria, menos); pega en el primer cuerpo
    que cruza (un cilindro a la altura real de cada personaje) y solo si no hay una pared en el medio. La bala se dibuja desde el caño
    hasta donde pegó (o hasta el piso o la pared). El machete pega a lo que tengas adelante y cerca (`MELEE`). */
-const RAY={cur:null,inBang:0,lastT:null};
+const RAY={cur:null,inBang:0,lastT:null,hitC:null};
 function eyeY(){ return cam.p[1]+(typeof MOV!=='undefined'?MOV.y||0:0); }
 function spreadOf(g){ let s=Math.max(0,.97-(g.cone||.88))*.32; if(TY.mira) s*=.7; return s; }
 function newRay(){ const g=gunW(), sp=g.melee?0:spreadOf(g), a=Math.random()*TAU, r=Math.sqrt(Math.random())*sp, yaw=cam.yaw+Math.cos(a)*r, pit=cam.pitch+Math.sin(a)*r, cp=Math.cos(pit);
@@ -10049,10 +10286,10 @@ function rayT(R,c,max){ const B=body(c), o=R.o, d=R.d;
   return te<=max?te:null; }
 /* el primero que cruza el rayo, de una lista, con una prueba de pared */
 function pick(L,max,ok,wall){ const R=curRay(); let best=null, bt=1e9; for(const c of L){ if(ok&&!ok(c)) continue; const t=rayT(R,c,max); if(t==null||t>=bt) continue; if(wall&&!wall(c)) continue; best=c; bt=t; }
-  if(best&&(!RAY.lastT||bt<RAY.lastT)) RAY.lastT=bt; return best; }
+  if(best&&(!RAY.lastT||bt<RAY.lastT)){ RAY.lastT=bt; RAY.hitC=best; } return best; }
 CB.ray=curRay; CB.rayT=rayT; CB.pick=pick; CB.body=body; CB.RAY=RAY; CB.spreadOf=spreadOf;
 /* la casa: el que está en la mira (y nadie más) */
-aimHit=function(c){ const t=rayT(curRay(),c,7.5); if(t==null) return 0; if(!RAY.lastT||t<RAY.lastT) RAY.lastT=t; return 100-t; };
+aimHit=function(c){ const t=rayT(curRay(),c,7.5); if(t==null) return 0; if(!RAY.lastT||t<RAY.lastT){ RAY.lastT=t; RAY.hitC=c; } return 100-t; };
 /* la ciudad: los de la historia, la persecución y los civiles */
 const lineOk=c=>trLos(cam.p[0],cam.p[2],c.root.p[0],c.root.p[2]);
 cfShot=function(){ const F=TR.cf, H=TR.ch, L=(F?F.foes:[]).concat(H&&H.c&&!H.over?[H.c]:[]);
@@ -10060,26 +10297,41 @@ cfShot=function(){ const F=TR.cf, H=TR.ch, L=(F?F.foes:[]).concat(H&&H.c&&!H.ove
   if(!RAY.inBang) tracer();
   if(hit) cfHit(hit); else if(!F&&!H){ if(wnShot()) return; for(const c of PEDS){ if(c.sp.role!=='poli'||c.state==='shot'||c.wn||trDist(c)>14) continue; say(c,'¡Tiros en la calle! Multa: $100.',3); fineMoney(100,c); sus=Math.min(5,sus+1); setSus(); break; } } };
 wnShot=function(){ if(!ZONE||TR.cf||TR.ch) return false; const hit=pick(PEDS,20,wnCiv,lineOk); wnScare(); if(!hit) return false; wnHit(hit); return true; };
-/* dónde termina la bala si no pegó en nadie: el piso, una pared o lejos */
-function endT(R,max){ let t=max; if(R.d[1]<-1e-3) t=Math.min(t,-R.o[1]/R.d[1]);
-  if(ZONE){ const h=Math.hypot(R.d[0],R.d[2]); if(h>1e-3) for(let s=.6;s<t;s+=.45){ if(!BARRIO.walkable(R.o[0]+R.d[0]*s-CX,R.o[2]+R.d[2]*s)){ t=s; break; } } }
-  else t=Math.min(t,6); return t; }
-/* la bala: unos puntitos que salen del caño y llegan rápido al lugar del impacto, y un chispazo ahí */
-const TRC=[]; const TRH=hex('#fff1a8'), TRF=hex('#ffb347');
-function tracer(){ const R=RAY.cur||curRay(); if(R.melee) return; const t=RAY.lastT!=null?RAY.lastT:endT(R,ZONE?28:7.5), par=ZONE?cscene:scene;
+/* dónde termina la bala si no pegó en nadie: el piso, una pared o lejos. Devuelve también qué tocó (k), la normal (n) y si ahí se puede dejar la marca (dec):
+   en la casa, las paredes, el piso y el techo de los ambientes; en la calle, el piso. La línea de fachadas del barrio no dice si hay una pared de verdad
+   (puede ser un baldío), así que ahí solo salta el polvo. */
+function endT(R,max,E){ E=E||{}; let t=max; E.k=null; E.n=null; E.dec=0; const o=R.o, d=R.d;
+  if(ZONE){ const gy=BARRIO.groundY(o[0]-CX,o[2]); if(d[1]<-1e-3){ const tf=-(o[1]-gy-.02)/d[1]; if(tf<t){ t=tf; E.k='piso'; E.n=[0,1,0]; E.dec=1; } }
+    const h=Math.hypot(d[0],d[2]), W=s=>BARRIO.walkable(o[0]+d[0]*s-CX,o[2]+d[2]*s); if(h>1e-3) for(let s=.6;s<t;s+=.45){ if(!W(s)){ let a=s-.45, b=s; for(let i=0;i<5;i++){ const m=(a+b)/2; if(W(m)) a=m; else b=m; } t=a; E.k='pared'; E.n=[-d[0]/h,0,-d[2]/h]; E.dec=0; break; } }
+    E.gy=BARRIO.groundY(o[0]+d[0]*t-CX,o[2]+d[2]*t)+.012; }
+  else { const IN=(x,z)=>AREAS.some(a=>x>=a[0]&&x<=a[1]&&z>=a[2]&&z<=a[3]), HC=H-.012; E.gy=.012;
+    if(d[1]<-1e-3){ const tf=-(o[1]-.005)/d[1]; if(tf<t){ t=tf; E.k='piso'; E.n=[0,1,0]; E.dec=1; } } else if(d[1]>1e-3){ const tc=(HC-o[1])/d[1]; if(tc<t){ t=tc; E.k='pared'; E.n=[0,-1,0]; E.dec=1; } }
+    if(IN(o[0],o[2])) for(let s=.1;s<t;s+=.1){ const x=o[0]+d[0]*s, z=o[2]+d[2]*s; if(IN(x,z)) continue; let a=s-.1, b=s; for(let i=0;i<5;i++){ const m=(a+b)/2; if(IN(o[0]+d[0]*m,o[2]+d[2]*m)) a=m; else b=m; }
+        const ax=o[0]+d[0]*a, az=o[2]+d[2]*a, ex=!IN(ax+Math.sign(d[0])*.03,az), ez=!IN(ax,az+Math.sign(d[2])*.03); t=a; E.k='pared'; E.n=ex&&!ez?[-Math.sign(d[0]),0,0]:ez&&!ex?[0,0,-Math.sign(d[2])]:[-d[0],0,-d[2]];
+        E.dec=(ex!==ez)&&!(az>ZR-.2&&ax>.7&&ax<1.8)?1:0; break; } }
+  E.t=t; return t; }
+/* la bala: una raya de luz que sale del caño y llega rápido adonde pegó, y ahí el golpe: estrella en un cuerpo, chispas en el metal, polvo y cascotes en la pared o el piso */
+const TRC=[];
+function metalC(c){ return !!(c.tur||c.van||(c.ety==='escudo'&&!c.shOff&&CB.hitK(c)<1)); }
+function tracer(){ const R=RAY.cur||curRay(), fr=ZONE?1:0, hc=RAY.lastT!=null?RAY.hitC:null;
+  if(R.melee){ if(hc){ const B=body(hc), y=clamp(R.o[1]-.15,B.y0+.5,B.y1-.15), dx=B.x-R.o[0], dz=B.z-R.o[2], dd=Math.hypot(dx,dz)||1, k=Math.max(0,dd-B.r)/dd; fxHit(metalC(hc)?'metal':'cuerpo',[R.o[0]+dx*k,y,R.o[2]+dz*k],[dx/dd,0,dz/dd],fr,null,{dl:.1,s:.3}); } RAY.lastT=null; RAY.hitC=null; return; }
+  const E={}, t=RAY.lastT!=null?RAY.lastT:endT(R,ZONE?28:7.5,E);
   const rx=Math.cos(cam.yaw), rz=-Math.sin(cam.yaw), m=FPV.muzzle()||[R.o[0]+R.d[0]*.55+rx*.13,R.o[1]+R.d[1]*.55-.13,R.o[2]+R.d[2]*.55+rz*.13], e=[R.o[0]+R.d[0]*t,R.o[1]+R.d[1]*t,R.o[2]+R.d[2]*t];
-  const g=node(par,{}), dots=[]; for(let i=0;i<6;i++){ const z=i?.05-.005*i:.065; dots.push(node(g,{g:'sph',s:[z,z,z],c:i<2?TRH:TRF,ol:0,unlit:1})); }
-  const sp=node(par,{g:'sph',p:e.slice(),s:[.001,.001,.001],c:TRF,ol:0,unlit:1,vis:false});
-  TRC.push({g,sp,dots,m,e,t:0,T:Math.max(.08,Math.min(.22,t/90)),par}); RAY.lastT=null; }
-function tracerTick(dt){ for(let i=TRC.length-1;i>=0;i--){ const q=TRC[i]; q.t+=dt; const k=q.t/q.T;
-    q.dots.forEach((n,j)=>{ const f=clamp(k-j*.045,0,1); n.vis=k-j*.045>0&&k<1.12; n.p=[lerp(q.m[0],q.e[0],f),lerp(q.m[1],q.e[1],f),lerp(q.m[2],q.e[2],f)]; });
-    if(k>=1){ q.sp.vis=true; const u=clamp((q.t-q.T)/.18,0,1), sz=.16*(1-u)+.02; q.sp.s=[sz,sz,sz]; }
-    if(q.t>q.T+.2){ for(const n of [q.g,q.sp]){ const a=q.par.kids.indexOf(n); if(a>=0) q.par.kids.splice(a,1); } for(const n of [q.sp,...q.dots]){ const a=DL.indexOf(n); if(a>=0) DL.splice(a,1); } TRC.splice(i,1); } } }
+  const kind=hc?(metalC(hc)?'metal':'cuerpo'):E.k, T=Math.max(.06,Math.min(.2,t/110)), W0=fxPt(m,fr), W1=fxPt(e,fr), L=Math.hypot(W1[0]-W0[0],W1[1]-W0[1],W1[2]-W0[2])||1, ax=[(W1[0]-W0[0])/L,(W1[1]-W0[1])/L,(W1[2]-W0[2])/L];
+  const am=gunW().id==='ametra', fx=fxAdd({k:2,md:1,p:W0,ax,len:.01,T:1e9,s0:am?.011:.015,s1:am?.011:.015,c:am?FXC.ac:FXC.ch,c2:am?FXC.ac2:FXC.fu2,al:0,tag:'bala'});
+  fxAdd({k:2,md:1,ps:1,p:[(W0[0]+W1[0])/2,(W0[1]+W1[1])/2,(W0[2]+W1[2])/2],ax,len:L/2,T:.3,dl:T*.6,s0:.006,s1:.016,c:FXC.bl,c2:FXC.bl,al:.28,tag:'estela'});
+  if(R.pel){ const gy=E.gy; for(let i=0;i<5;i++){ const j=.05*t+.05, q=[e[0]+fxr(-j,j),e[1]+fxr(-j,j),e[2]+fxr(-j,j)]; fxLine(m,q,fr,T,{w:.009,len:.4}); if(!hc&&E.k) fxHit(E.k,q,R.d,fr,E.n,{dl:T,gy,dec:E.dec,ds:.06}); } }
+  TRC.push({fx,m:W0,ax,L,e,fr,d:R.d.slice(),kind,n:E.n,dec:E.dec,gy:E.gy,t:0,T}); RAY.lastT=null; RAY.hitC=null; }
+function tracerTick(dt){ for(let i=TRC.length-1;i>=0;i--){ const q=TRC[i]; q.t+=dt; const k=Math.min(1,q.t/q.T), hl=Math.min(.6,q.L*k*.5), c=q.L*k-hl, f=q.fx;
+    f.p[0]=q.m[0]+q.ax[0]*c; f.p[1]=q.m[1]+q.ax[1]*c; f.p[2]=q.m[2]+q.ax[2]*c; f.len=Math.max(.01,hl);
+    if(k>=1&&!q.hit){ q.hit=1; if(q.kind) fxHit(q.kind,q.e,q.d,q.fr,q.n,{dec:q.dec,gy:q.gy}); }
+    if(q.t>q.T+.03){ f.t=f.T; TRC.splice(i,1); } } }
 CB.tracer=tracer; CB.TRC=TRC;
 /* cada tiro: un rayo nuevo (con su dispersión); si salió el tiro, se dibuja la bala */
-{ const b0=bang; bang=function(){ const c0=GUN.cool, on=GUN.on; RAY.cur=newRay(); RAY.cur.at=time; RAY.lastT=null; RAY.inBang=1;
+{ const b0=bang; bang=function(){ const c0=GUN.cool, on=GUN.on; RAY.cur=newRay(); RAY.cur.at=time; RAY.lastT=null; RAY.hitC=null; RAY.inBang=1;
     try{ b0(); } finally{ RAY.inBang=0; } if(on&&GUN.cool>c0) tracer(); else RAY.lastT=null; }; }
 { const gt=gunTick; gunTick=function(dt){ gt(dt); tracerTick(dt); miraTick(); }; }
+CB.bang=()=>bang();                                  // el tiro entero, con todo lo que le agregan las armas y el combate (para las pruebas)
 /* el punto de mira en el centro de la pantalla */
 const mira=document.createElement('div'); mira.id='mira'; mira.hidden=true; mira.innerHTML='<i></i>'; document.body.appendChild(mira);
 { const st=document.createElement('style'); st.textContent=`#mira{position:fixed;left:50%;top:50%;z-index:3;pointer-events:none;transform:translate(-50%,-50%);width:6px;height:6px}
