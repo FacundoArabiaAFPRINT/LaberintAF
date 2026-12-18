@@ -31,7 +31,7 @@ const RETIRO=[
   const ft=finishTut; finishTut=function(){ ft(); if(CLK.day===1) PH.t=Math.max(PH.t,32); };
   /* la nota se ve en la tarjeta del pedido */
   const cd=TYC.card; TYC.card=function(o,sw){ const h=cd.call(TYC,o,sw); if(!o.note) return h; return h.replace('</div><p>','</div><p class="nota">«'+o.note+'»</p><p>'); };
-  const st=document.createElement('style'); st.textContent='#phbody .po .nota{font-style:italic;background:#fff6d8;border-left:3px solid #ffd23f;padding:4px 8px;margin:4px 0;border-radius:4px}'; document.head.appendChild(st); }
+  const st=document.createElement('style'); st.textContent='#phbody .po .nota{font-style:italic;font-weight:600;background:#fff3b8;border:2px solid var(--ink);border-radius:3px 9px 3px 9px;padding:4px 9px;margin:4px 3px 4px 0;transform:rotate(-.6deg);box-shadow:2px 2px 0 rgba(21,16,31,.2)}'; document.head.appendChild(st); }
 /* día 1: nada de pedidos web (la pestaña Web aparece el día 2) */
 { const wt=webTick; webTick=function(dt){ if(CLK.day<2) WEB.t=Math.max(WEB.t,12); return wt(dt); }; }
 /* al retirar: descubren que no sos Marta */

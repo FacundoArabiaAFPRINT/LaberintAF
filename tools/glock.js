@@ -71,11 +71,12 @@ function sawBody(c,o){ const dx=o.root.p[0]-c.root.p[0], dz=o.root.p[2]-c.root.p
 const behind=c=>{ const f=fwd(c), dx=cam.p[0]-c.root.p[0], dz=cam.p[2]-c.root.p[2], dd=Math.hypot(dx,dz)||1; return (f[0]*dx+f[1]*dz)/dd<-.15; };
 /* ---------- la pantalla: objetivo, distancia, sospecha y tiempo ---------- */
 const hudEl=document.createElement('div'); hudEl.id='gkh'; hudEl.hidden=true; document.body.appendChild(hudEl);
-{ const st=document.createElement('style'); st.textContent=`#gkh{position:fixed;left:50%;top:34px;transform:translateX(-50%);z-index:4;pointer-events:none;text-align:center;font:700 14px system-ui,sans-serif;color:#fff;text-shadow:0 2px 0 #15101f,0 0 6px #15101f;max-width:min(560px,80vw)}
-#gkh .t{font-size:11px;letter-spacing:1.5px;color:#ffd23f}#gkh .o{font-size:16px;margin-top:2px}#gkh .d{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-size:13px}
-#gkh .d i{display:inline-block;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:14px solid #ffd23f}
-#gkh .su{width:220px;height:7px;margin:6px auto 0;background:#15101f99;border:2px solid #15101f;border-radius:5px;overflow:hidden}#gkh .su span{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#ff4d6d)}
-#gkh .ti{font-size:22px;color:#ff8c42;margin-top:2px}#gkh small{display:block;font-size:12px;opacity:.85;font-weight:600}`; document.head.appendChild(st); }
+{ const st=document.createElement('style'); st.textContent=`#gkh{position:fixed;left:50%;top:38px;transform:translateX(-50%);z-index:4;pointer-events:none;text-align:center;font:700 14px var(--body);color:#fff;text-shadow:var(--tk);max-width:min(580px,80vw)}
+#gkh .t{display:inline-block;font:400 15px/1 var(--display);letter-spacing:1.6px;color:var(--ink);text-shadow:none;background:var(--sun);border:2px solid var(--ink);border-radius:4px 6px 4px 6px;padding:2px 9px 1px;transform:rotate(-1.5deg);box-shadow:2px 3px 0 var(--ink)}
+#gkh .o{font-size:17px;line-height:1.25;margin-top:5px}#gkh .d{display:inline-flex;align-items:center;gap:7px;margin-top:4px;font-size:14px}
+#gkh .d i{display:inline-block;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:16px solid var(--sun);filter:drop-shadow(0 2px 0 var(--ink)) drop-shadow(0 -1.5px 0 var(--ink)) drop-shadow(1.5px 0 0 var(--ink)) drop-shadow(-1.5px 0 0 var(--ink))}
+#gkh .su{width:230px;height:13px;margin:7px auto 0;background:var(--rayab),var(--ink2);border:2.5px solid var(--ink);border-radius:4px;overflow:hidden;transform:skewX(-16deg);box-shadow:2.5px 3px 0 var(--ink)}#gkh .su span{display:block;height:100%;background:linear-gradient(90deg,var(--sun),var(--hot));border-right:2px solid var(--ink)}
+#gkh .ti{font:400 34px/1 var(--display);letter-spacing:1.5px;color:var(--naranja);text-shadow:var(--tk2);margin-top:4px}#gkh small{display:block;font-size:12.5px;font-weight:600}`; document.head.appendChild(st); }
 let hudK='';
 function hudSet(){ if(!M||!ZONE||!started){ if(!hudEl.hidden){ hudEl.hidden=true; hudK=''; } return; }
   const tg=M.tgt&&M.tgt(); let d='';

@@ -15,18 +15,19 @@ const DESK=[-.05,-1.62];
 { const css=document.createElement('style'); css.textContent=`
 body.cin>*:not(#gl):not(#cin){opacity:0!important;pointer-events:none!important;transition:opacity .2s}
 #cin{position:fixed;inset:0;z-index:72;pointer-events:none}
-#cin .b{position:absolute;left:0;right:0;height:11vh;background:#0c0912;transition:transform .5s cubic-bezier(.2,.9,.3,1)}
-#cin .b1{top:0;transform:translateY(-100%)} #cin .b2{bottom:0;transform:translateY(100%)}
+#cin .b{position:absolute;left:0;right:0;height:11vh;background:var(--ink);transition:transform .5s cubic-bezier(.2,.9,.3,1)}
+#cin .b1{top:0;transform:translateY(-100%);border-bottom:4px solid var(--sun)} #cin .b2{bottom:0;transform:translateY(100%);border-top:4px solid var(--sun)}
 #cin.in .b1,#cin.in .b2{transform:none}
-#cin .fd{position:absolute;inset:0;background:#0c0912;opacity:0;transition:opacity .9s}
+#cin .fd{position:absolute;inset:0;background:var(--ink);opacity:0;transition:opacity .9s}
 #cin.dark .fd{opacity:1}
-#cin .sb{position:absolute;left:50%;bottom:calc(11vh + 14px);transform:translateX(-50%);width:min(860px,calc(100% - 32px));text-align:center;opacity:0;transition:opacity .18s}
+#cin .sb{position:absolute;left:50%;bottom:calc(11vh + 18px);transform:translateX(-50%) rotate(-.6deg);width:max-content;max-width:min(860px,calc(100% - 40px));text-align:center;opacity:0;transition:opacity .18s;
+  background:var(--paper);border:3px solid var(--ink);border-radius:var(--r2);box-shadow:5px 6px 0 var(--ink);padding:7px 18px 9px}
 #cin .sb.on{opacity:1}
-#cin .sb span{display:inline;font:600 clamp(16px,2.3vw,24px)/1.45 var(--body);color:#fff;background:rgba(12,9,18,.78);padding:.18em .5em;-webkit-box-decoration-break:clone;box-decoration-break:clone;border-radius:6px}
-#cin .sb b{font-weight:800;margin-right:.35em}
-#cin .sb i{font-style:italic;color:#e9e2ff}
-#cin .sk{position:absolute;right:16px;top:calc(11vh + 10px);font:700 13px var(--body);color:#fff;background:rgba(12,9,18,.6);padding:4px 10px;border-radius:8px;opacity:.85}
-#cin .sk kbd{font:inherit;background:#fff;color:#15101f;border-radius:4px;padding:0 5px;margin-right:5px}
+#cin .sb span{display:inline;font:600 clamp(16px,2.2vw,23px)/1.35 var(--body);color:var(--ink)}
+#cin .sb b{font:400 1.12em/1 var(--display);letter-spacing:1px;margin-right:.4em;text-shadow:var(--tk)}
+#cin .sb i{font-style:italic;color:#4a3d7a}
+#cin .sk{position:absolute;right:18px;top:calc(11vh + 12px);font:700 13px var(--body);color:var(--ink);background:var(--paper);border:2.5px solid var(--ink);border-radius:var(--r1);box-shadow:2.5px 3.5px 0 var(--ink);padding:3px 11px 3px 5px}
+#cin .sk kbd{font:400 14px/1.3 var(--display);letter-spacing:.5px;background:var(--ink);color:var(--paper);border-radius:5px;padding:0 6px;margin-right:7px}
 `; document.head.appendChild(css);
   const e=document.createElement('div'); e.id='cin'; e.hidden=true; e.innerHTML='<i class="b b1"></i><i class="b b2"></i><div class="fd"></div><div class="sb" aria-live="polite"></div><div class="sk"><kbd>Esc</kbd>Saltar</div>'; document.body.appendChild(e); INS.el=e; }
 const QUIEN={vos:['Vos','#ffd23f'],mora:['Mora','#ff8c42']};

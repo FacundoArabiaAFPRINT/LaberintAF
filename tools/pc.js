@@ -72,13 +72,15 @@ setInterval(()=>{ if(PCX.on&&phOpen&&(ZONE||!nearPC())) togglePhone(false);
 /* ---------- estilos: el celular hecho monitor ---------- */
 { const st=document.createElement('style'); st.textContent=`
 #shopb{display:none!important}
-body.pcm #phone{left:50%;right:auto;top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(780px,calc(100% - 24px));height:min(580px,calc(100% - 40px));border-radius:16px;padding:14px 14px 34px;background:#22232e;box-shadow:0 0 0 3px #3a3a4a,0 0 0 9px #15101f,10px 10px 0 9px rgba(0,0,0,.45);animation:none}
-body.pcm #phone::after{content:'KOMPUTÅ';position:absolute;left:0;right:0;bottom:8px;text-align:center;font:700 11px var(--body);letter-spacing:3px;color:#8f90a6}
-body.pcm #phone .phs{border-radius:8px;background:#eef3ff}
-body.pcm #phone .phbar{background:#3a6ea5;color:#fff;padding:7px 14px}
-body.pcm #phone .phtabs{padding:8px 12px}
-body.pcm #phbody{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));align-content:start;gap:10px}
-body.pcm #phbody>.phe{grid-column:1/-1}
+body.pcm #phone{left:50%;right:auto;top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(840px,calc(100% - 24px));height:min(610px,calc(100% - 40px));border-radius:var(--r3);padding:12px 13px 36px 12px;background:var(--rayab),#3b3552;box-shadow:9px 10px 0 rgba(21,16,31,.6);animation:none}
+body.pcm #phone::after{content:'KOMPUTÅ';position:absolute;left:0;right:0;bottom:7px;text-align:center;font:400 15px/1.2 var(--display);letter-spacing:5px;color:var(--paper)}
+body.pcm #phone::before{content:'';position:absolute;right:22px;bottom:13px;width:9px;height:9px;border-radius:50%;background:var(--lima);border:2px solid var(--ink)}
+body.pcm #phone .phs{border-radius:var(--r1);background:var(--trama) 0 0/9px 9px,#dff3ee}
+body.pcm #phone .phbar{background:var(--teal);color:var(--ink);padding:6px 14px 5px;font-size:13px}
+body.pcm #phone .phtabs{padding:10px 12px 9px;gap:8px;background:var(--paper);border-bottom:2.5px solid var(--ink)}
+body.pcm #phbody{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));align-content:start;gap:12px;padding:12px 14px 12px 12px}
+body.pcm #phbody>.phe{grid-column:1/-1;background:var(--paper);border:2.5px dashed var(--ink);border-radius:var(--r2);padding:18px 14px;color:var(--gris);margin:6px 0}
+body.pcm #phone #phx{margin:8px 14px 12px 12px}
 body.pcm #acts{right:16px}
 @media (max-width:640px){ body.pcm #phone{height:calc(100% - 24px)} body.pcm #phbody{grid-template-columns:1fr} }
 `; document.head.appendChild(st); }

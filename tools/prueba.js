@@ -3,7 +3,7 @@
    con la impresora instalada, el tutorial terminado, $9.999, las siete armas, todos los objetos, filamento de todos los colores
    y ya en el día 2 (pedidos web y la trama). Arriba dice que es la versión de prueba. */
 {
-const tag=document.createElement('div'); tag.textContent='VERSIÓN DE PRUEBA · todo desbloqueado'; tag.style.cssText='position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:9;pointer-events:none;background:#ff4d6d;color:#fff;font:800 12px system-ui,sans-serif;padding:3px 10px;border-radius:8px;border:2px solid #15101f;letter-spacing:.5px';
+const tag=document.createElement('div'); tag.textContent='VERSIÓN DE PRUEBA · todo desbloqueado'; tag.style.cssText='position:fixed;left:212px;top:8px;transform:rotate(-1deg);z-index:1;pointer-events:none;background:var(--hot);color:#fff;font:400 15px/1.2 var(--display);padding:2px 12px 1px;border-radius:5px 7px 5px 7px;border:2.5px solid var(--ink);box-shadow:2px 3px 0 var(--ink);letter-spacing:1.6px';
 document.body.appendChild(tag);
 let done=false;
 function unlock(){ const I=window.__intro;
