@@ -108,10 +108,23 @@ La rueda negra: encargos turbios y la línea trucha → plata negra → lavarla 
 - **Fin del día**: filas de plata negra del día, lavado y negra sin lavar con el calor.
 - Prueba: `node tests/t-negro.mjs` (31 comprobaciones, capturas en `.salidas/negro/`).
 
-## Parte 5: de las manos a jefe
+## Parte 5: de las manos a jefe (hecha: `tools/jefe.js`)
 
-- Más de un empleado por puesto, encargados por área, automatizar el empaque y lo de la web.
-- Un tablero de jefe: qué falta, qué se traba, dónde se pierde plata.
+Al principio hacés todo vos; de a poco cada área del negocio pasa a tu gente y vos mirás el tablero, decidís y salís a las misiones. Siempre podés meter mano. Estado en `TY.jf`; gancho `window.__jefe`.
+
+- **Más gente por puesto**: **Yamila**, segunda impresora (con Kevin y el fondo, $18): hace lo mismo que Kevin (cargar, imprimir, despegar, limpiar) a la par, sin pisarse, porque los trabajos se reservan (`sjClaimed`).
+- **Empaque y tienda online automáticos**: **Kiara** (con la mesa de empaquetado, $16):
+  - embala los envíos terminados y los deja en el canasto del correo (si no está el Bocha, que los lleva él);
+  - atiende la tienda online: lo que está en el depósito lo embala y lo manda en el día; lo que no, lo pone en cola para imprimir (un pedido de depósito) y el pedido queda «en cola» con más plazo. Si Kiara se va, lo que estaba en cola vuelve a esperarte.
+- **Encargados por área** (Patricia, producción, ya estaba):
+  - **Ramiro, logística** (con el taller de al lado, $22): rollos 10 % más baratos, compra los pellets de la extrusora cuando se acaban y Kiara embala el doble de rápido.
+  - **Lorena, ventas** (con la oficina, $24): contesta sola los pedidos (hasta 10 aceptados), la vidriera y la web venden 20 % más seguido y cada pedido paga 5 % más.
+- **El tablero del jefe** (pestaña **Jefe** de la compu, antes de Empresa; se marca con «!» si hay algo grave):
+  - **De las manos a jefe**: 11 áreas (imprimir, despegar, contestar pedidos, la ventana, comprar filamento, envíos, tienda online, llenar el depósito, limpieza y mantenimiento, seguridad, las cuentas), cuál hace tu gente y quién la haría si no. Según cuántas: «Hacés todo vos» (0), «Tenés quien te dé una mano» (2), «Encargado» (5), «Jefe» (8) y «Dueño: el taller anda solo» (11). Al subir, un aviso; el fin del día lo dice.
+  - **Qué falta**: filamento para los pedidos, atrasos, pedidos sin contestar, espagueti, piezas sin despegar, impresoras paradas, depósito lleno, envíos sin embalar, la extrusora sin pellets, calor o negra sin lavar, no llegar a los gastos de mañana, sospecha; cada uno con qué hacer.
+  - **Dónde se traba**: lo que espera en cada paso (pedidos sin contestar, piezas por imprimir, para despegar, para entregar o enviar, en el depósito para vender), cuánto sale por minuto según tu gente y tus máquinas, y el **cuello de botella** marcado con un consejo.
+  - **Dónde se pierde plata**: hoy y los últimos 7 días, de mayor a menor, con un consejo: sueldos, alquiler, luz y lo demás del fin del día, fallas (lo que vale el plástico), pedidos sin contestar, la mitad de lo que se pierde por atraso o color equivocado, clientes que se fueron, pedidos web vencidos, multas (y las otras partes anotan Rentas, redadas, comisión del lavado y contratos con `window.__jfLoss(categoría, $)`).
+- Prueba: `node tests/t-jefe.mjs` (31 comprobaciones, capturas en `.salidas/jefe/`).
 
 ## Parte 6: el final y volver a empezar
 

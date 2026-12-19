@@ -4865,7 +4865,7 @@ function drawWeb(){ const busy=P.state!=='idle', L=WEB.list;
   $('shopmoney').textContent='Tenés $'+money+'. En el canasto: '+WEB.box.length+'. Cobrado por la web: $'+WEB.paid+'.';
   $('cards').innerHTML=L.length?L.map(o=>{ const st=o.state, nm=o.pr.name.replace(/^(unas|unos|una|un) /,'');
     const btn=st==='new'?(busy?'<button type="button" disabled>Impresora ocupada</button>':'<button type="button" data-w="'+o.id+'">Mandar a imprimir</button>')+'<button type="button" class="alt" data-wx="'+o.id+'">Rechazar</button>':
-      '<button type="button" disabled>'+(st==='printing'?'Imprimiendo':st==='printed'?'Lista: andá a embalarla':'En tus manos: llevala al correo')+'</button>';
+      '<button type="button" disabled>'+(st==='cola'?'En cola: sale del depósito':st==='printing'?'Imprimiendo':st==='printed'?'Lista: andá a embalarla':'En tus manos: llevala al correo')+'</button>';
     return '<div class="card"><h3><i class="pico" style="--f:'+o.col+';--a:'+o.col+'"></i>#'+o.id+' · '+nm+'</h3><p class="tg">Compra de '+o.nick+'</p><div class="st"><span>Paga</span><span>$'+o.price+'</span></div>'+
       '<div class="st"><span>Vence en</span><span data-left="'+o.id+'">'+Math.ceil(o.left)+' s</span></div><div class="wbar"><i style="width:'+(o.left/o.max*100)+'%"></i></div>'+btn+'</div>'; }).join(''):'<p class="tg">No hay pedidos por ahora. Llegan solos mientras la compu esté conectada.</p>'; }
 function drawShop(){ const web=shopMode==='web'; $('tabs').hidden=web; $('tests').hidden=true; if(web){ drawWeb(); return; } $('shopt').textContent='TIENDA';
@@ -6471,7 +6471,7 @@ function staffTick(dt){ if(!started) return;
   const hd=TYC.houseDo; TYC.houseDo=function(a){ if(a==='dclean'){ if(SNEAR>=0) dirtClean(SNEAR); sfx.p('limpia_cama',{r:.7}); return true; } return hd.call(TYC,a); };
   TYC.lab.dclean=()=>'Limpiar';
   const ap=TYC.apply; TYC.apply=function(s){ ap.call(TYC,s); for(const k in SJ) SJ[k]=null; if(TY.rau&&TY.rau.st==='back'){ TY.rau.st='out'; TY.rau.t=6; } TY.dirt=(TY.dirt||[]).filter(i=>i>=0&&i<DSPOT.length); dirtSync(); };
-  Object.assign(window.__ty,{SJ,DSPOT,DN,dirtAdd,dirtClean,dirtSync,dirtAim,rauList,kevPick,normaPick,staffTick}); }
+  Object.assign(window.__ty,{SJ,sjGo,sjClaimed,DSPOT,DN,dirtAdd,dirtClean,dirtSync,dirtAim,rauList,kevPick,normaPick,staffTick}); }
 
 /* ============ el taller: una nave en el Centro que reemplaza al galpón del fondo ============ */
 /* Por dentro vive en las mismas coordenadas de la casa, pero lejos (fuera de la vista del barrio).

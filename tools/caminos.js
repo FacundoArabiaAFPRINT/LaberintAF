@@ -9,6 +9,7 @@
    Estado: TY.cm = {a: {con, pro, neg} la fama, vm máquinas vendidas, dec impresoras secuestradas, cl clausura hasta el día,
    dd día del diario, dn próximo diario, sn próxima sociedad, fv próximo favor, rd última redada, gd día del último regalo, tl día de los talleres}. */
 {
+const JL=(k,v)=>window.__jfLoss&&window.__jfLoss(k,v);   // el tablero del jefe (jefe.js): dónde se pierde plata
 const CAM=window.__caminos={};
 const S=()=>{ const s=TY.cm||(TY.cm={}); s.a=Object.assign({con:0,pro:0,neg:0},s.a||{}); s.dec=s.dec||[]; s.vm=s.vm||0; return s; };
 CAM.S=S;
@@ -111,7 +112,7 @@ function redada(t){ const s=S(), a=af(), k=1-.35*rk('abogado'), L=[];
     if(n>0){ L.push('Del depósito se llevaron '+n+' piezas. «Pruebas».'); if(typeof invSync==='function') invSync(); }
     if(!L.length) L.push('<b>Allanamiento.</b> Revolvieron todo el taller y no encontraron nada. Te dejaron el desorden de regalo.'); }
   else if(tipo==='clausura'){ const d=Math.max(1,3-rk('abogado')); s.cl=CLK.day+d-1; L.push('<b>Clausura.</b> Te pusieron una faja en la puerta: '+d+(d>1?' días':' día')+' sin vidriera y con la mitad de la gente que entra.'); }
-  else { const f=Math.min(Math.max(0,money),Math.round((60+a.neg*2)*SKF.fine()*k)); money-=f; bump(); __DAY.spent+=f; L.push('<b>Redada.</b> No encontraron nada, pero igual te hicieron una multa de $'+f+'. «Por las dudas».'); }
+  else { const f=Math.min(Math.max(0,money),Math.round((60+a.neg*2)*SKF.fine()*k)); JL('Redadas',f); money-=f; bump(); __DAY.spent+=f; L.push('<b>Redada.</b> No encontraron nada, pero igual te hicieron una multa de $'+f+'. «Por las dudas».'); }
   s.rd=CLK.day; sus=Math.min(5,sus+1); setSus(); CAM.n.redadas++; return L; }
 CAM.redada=redada; CAM.n.redadas=0;
 /* la chance de una redada por mañana (negro.js la cambia según el calor) */
@@ -134,7 +135,7 @@ CAM.riesgo=()=>{ const a=af(); return a.neg>=35?(a.neg-30)/140*(TY.red>=CLK.day?
     if(a.con>=40&&!(TY.rv&&TY.rv.dead)&&Math.random()<.2){ TYC.rep(-.03); L.push('El Tano anda diciendo que tus piezas se rompen. Te tiene en la mira.'); }
     /* proveedor: competidores y garantías */
     if(a.pro>=50&&typeof rvOn==='function'&&rvOn()){ TY.rv.str=Math.min(100,TY.rv.str+4); if(CLK.day%3===0) L.push('PlastiMundo bajó los precios otra vez: te declaró la guerra.'); }
-    for(let i=0;i<Math.min(6,s.vm);i++) if(Math.random()<.05){ const c=Math.round(40*(rk('garant')?.5:1)); money-=c; bump(); __DAY.spent+=c; if(rk('garant')) fama('con',1); else fama('pro',-1); L.push('Reclamo de garantía: una de las impresoras que vendiste vino con el extrusor tapado. Arreglo: -$'+c+'.'); }
+    for(let i=0;i<Math.min(6,s.vm);i++) if(Math.random()<.05){ const c=Math.round(40*(rk('garant')?.5:1)); JL('Garantías',c); money-=c; bump(); __DAY.spent+=c; if(rk('garant')) fama('con',1); else fama('pro',-1); L.push('Reclamo de garantía: una de las impresoras que vendiste vino con el extrusor tapado. Arreglo: -$'+c+'.'); }
     if(L.length){ const el=$('dayl'); if(el) el.insertAdjacentHTML('beforeend',L.map(t=>'<p>'+t+'</p>').join('')); }
     return r; }; }
 function socio(){ let o=null; for(let i=0;i<8;i++){ o=TYC.gen(false); if(!o.shady) break; } if(!o||o.shady) return null; const q=6+Math.floor(Math.random()*5);

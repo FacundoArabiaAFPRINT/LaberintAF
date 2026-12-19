@@ -16,6 +16,7 @@
    mq {id: n} máquinas truchas, cx calor de lo que hiciste, auto lavado de Norma a la noche, v {puesto, mq, lav, com} acumulados,
    d {neg, lav, net, exc, ins} del día (se reinicia a la mañana), insp inspección pendiente}. */
 {
+const JL=(k,v)=>window.__jfLoss&&window.__jfLoss(k,v);   // el tablero del jefe (jefe.js): dónde se pierde plata
 const NX=window.__negro={};
 const S=()=>{ const s=TY.nx||(TY.nx={}); s.neg=s.neg||0; s.ct=Object.assign({turco:0,norma:0,flaco:0},s.ct||{}); s.pr=s.pr||''; s.mq=s.mq||{}; s.cx=s.cx||0;
   s.v=Object.assign({puesto:0,mq:0,lav:0,com:0},s.v||{}); s.d=Object.assign({neg:0,lav:0,net:0,exc:0},s.d||{}); return s; };
@@ -59,7 +60,7 @@ const cupo=()=>{ const s=S(); return Math.round(60+.5*Math.max(0,__DAY.earn-s.d.
 const resto=()=>Math.max(0,cupo()-S().d.lav);
 NX.cupo=cupo; NX.resto=resto; NX.com=COM;
 function lavar(n,quiet){ const s=S(); n=Math.min(Math.round(n),s.neg); if(n<=0) return 0; const r=resto(), exc=Math.max(0,n-r), com=Math.round(n*COM()), net=n-com;
-  s.neg-=n; s.d.lav+=n; s.d.net+=net; s.d.exc+=exc; s.v.lav+=n; s.v.com+=com; money+=net; bump(); __DAY.earn+=net; if(NG()&&NG().anota) NG().anota('lavado',net,0);
+  JL('Lavado',com); s.neg-=n; s.d.lav+=n; s.d.net+=net; s.d.exc+=exc; s.v.lav+=n; s.v.com+=com; money+=net; bump(); __DAY.earn+=net; if(NG()&&NG().anota) NG().anota('lavado',net,0);
   if(exc>0){ s.cx+=exc/40; }
   if(!quiet){ sfx.p('caja_reg'); toast('Pasaste '+$$(n)+' por la caja: entran '+$$(net)+' (comisión '+$$(com)+')'+(exc?'. Pasaste el cupo por '+$$(exc)+': se nota.':''),!!exc,3600); }
   dirty=1; return net; }
@@ -97,7 +98,7 @@ NX.venderMq=venderMq;
 function secuestraTruchas(){ const s=S(), T=TY.sto||{}, L=[]; let n=0;
   for(const id of Object.keys(s.mq)){ let q=s.mq[id]; while(q>0){ q--; if(T[id]>0){ T[id]--; if(!T[id]) delete T[id]; n++; continue; }
       const f=FURN.find(f=>f.def.unit&&f.def.unit.id===id&&f.u&&f.u.st==='idle'&&!(placing&&placing.obj===f)); if(f){ rmFurn(f); if(typeof setComf==='function') setComf(); n++; } } delete s.mq[id]; }
-  if(n){ const f=Math.round(40*n*SKF.fine()); money-=f; bump(); __DAY.spent+=f; L.push('Se llevaron '+n+(n>1?' impresoras':' impresora')+' sin factura (las del Flaco) y te multaron con '+$$(f)+'. Esas no vuelven.'); }
+  if(n){ const f=Math.round(40*n*SKF.fine()); JL('Redadas',f); money-=f; bump(); __DAY.spent+=f; L.push('Se llevaron '+n+(n>1?' impresoras':' impresora')+' sin factura (las del Flaco) y te multaron con '+$$(f)+'. Esas no vuelven.'); }
   return L; }
 
 /* ---------- la protección ---------- */
@@ -113,7 +114,7 @@ function dejar(){ const s=S(); if(!s.pr) return; const P=PRT[s.pr]; s.pr=''; s.p
 NX.dejar=dejar;
 function cuota(){ const s=S(); if(!s.pr||CLK.day<s.prD) return null; const P=PRT[s.pr];
   if(s.neg>=P.p){ s.neg-=P.p; s.prD=CLK.day+7; return P.n+' pasó a cobrar la cuota: -'+$$(P.p)+' de la negra.'; }
-  const b=Math.round(P.p*1.5); if(money>=b){ money-=b; bump(); __DAY.spent+=b; s.prD=CLK.day+7; return P.n+' pasó a cobrar y no tenías negra: se la llevaron en blanco, con recargo. -'+$$(b)+'.'; }
+  const b=Math.round(P.p*1.5); if(money>=b){ JL('Recargo de la protección',b-P.p); money-=b; bump(); __DAY.spent+=b; s.prD=CLK.day+7; return P.n+' pasó a cobrar y no tenías negra: se la llevaron en blanco, con recargo. -'+$$(b)+'.'; }
   const I=TY.inv||{}, n=Math.ceil(Object.values(I).reduce((a,b)=>a+b,0)/2); let q=n; for(const k of Object.keys(I)){ if(q<=0) break; const t=Math.min(I[k],q); I[k]-=t; q-=t; if(!I[k]) delete I[k]; }
   if(typeof invSync==='function') invSync(); s.pr=''; s.prD=0; s.cx+=8;
   return '<b>Represalia.</b> No tenías para la cuota de '+P.n+'. Entraron de noche y se llevaron '+n+' piezas del depósito. Ya no te cuidan.'; }
@@ -138,9 +139,9 @@ const CALN=c=>c<20?'tranqui':c<40?'se habla':c<60?'te miran':c<80?'te buscan':'t
     C.redada=function(t){ const s=S(), c=calor(), L=[];
       if(s.pr==='capo'&&Math.random()<.6){ L.push('<b>Te avisaron una hora antes.</b> El Capo cumple: escondiste la plata negra y lo trucho.'); L.push(...d0('multa')); return L; }
       if(c>=80&&!t){ L.push('<b>Operativo grande.</b> Vinieron dos patrulleros y un fiscal con chaleco. Se llevaron todo lo que olía raro.'); L.push(...d0('allana'),...d0('clausura'));
-        if(s.neg>0){ L.push('Encontraron la plata negra: -'+$$(s.neg)+'.'); s.neg=0; } L.push(...secuestraTruchas()); s.cx=Math.max(0,s.cx-25); return L; }
+        if(s.neg>0){ JL('Redadas',s.neg); L.push('Encontraron la plata negra: -'+$$(s.neg)+'.'); s.neg=0; } L.push(...secuestraTruchas()); s.cx=Math.max(0,s.cx-25); return L; }
       const R=d0(t); L.push(...R);
-      if(c>=55&&s.neg>0){ const q=Math.round(s.neg/2); s.neg-=q; L.push('Encontraron plata sin papeles en un cajón: se llevaron '+$$(q)+' de la negra.'); }
+      if(c>=55&&s.neg>0){ const q=Math.round(s.neg/2); JL('Redadas',q); s.neg-=q; L.push('Encontraron plata sin papeles en un cajón: se llevaron '+$$(q)+' de la negra.'); }
       if(R.length&&/Allanamiento/.test(R[0])) L.push(...secuestraTruchas());
       return L; };
     NX.redada0=d0; } }
@@ -159,7 +160,7 @@ function calma(){ const s=S(); s.cx=Math.max(0,s.cx*.85-1); }
     const exc=s.d.exc;
     const r=nd.apply(TYC,arguments); if(!TUT.done) return r; const L=[];
     if(nl) L.push('Norma pasó plata negra por la caja a la noche: entraron '+$$(nl)+'.');
-    if(exc>0&&Math.random()<Math.min(.85,exc/(cupo()+80))){ const m=Math.round(exc*.6); money-=m; bump(); __DAY.spent+=m; TYC.rep(-.1); s.cx+=10;
+    if(exc>0&&Math.random()<Math.min(.85,exc/(cupo()+80))){ const m=Math.round(exc*.6); JL('Rentas',m); money-=m; bump(); __DAY.spent+=m; TYC.rep(-.1); s.cx+=10;
       L.push('<b>Inspección de Rentas.</b> «Mucha venta para tan poco movimiento, ¿no?». Ayer pasaste '+$$(exc)+' de más por la caja. Multa: -'+$$(m)+'.'); }
     const q=cuota(); if(q) L.push(q);
     calma(); s.d={neg:0,lav:0,net:0,exc:0};
