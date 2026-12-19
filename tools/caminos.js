@@ -103,8 +103,8 @@ function calle(dt){ if(!ZONE||mapOpen||shopOpen||phOpen) return; const a=af(), a
 CAM.n={saludo:0,cruza:0}; CAM.calle=calle; CAM.cw=()=>CW;
 
 /* ---------- la policía: redadas cuando el negro se nota ---------- */
-function redada(){ const s=S(), a=af(), k=1-.35*rk('abogado'), L=[];
-  const tipo=rnd1(['allana','allana','clausura','multa']);
+function redada(t){ const s=S(), a=af(), k=1-.35*rk('abogado'), L=[];
+  const tipo=t||rnd1(['allana','allana','clausura','multa']);
   if(tipo==='allana'){ const U=FURN.filter(f=>f.def.unit&&f.u&&f.u.st==='idle'&&!(placing&&placing.obj===f));
     if(U.length&&Math.random()<.65*k+.1){ const f=rnd1(U), m=f.def.unit; rmFurn(f); setComf(); s.dec.push([m.id,CLK.day+3]); L.push('<b>Allanamiento.</b> La policía entró de madrugada y se llevó la '+m.name+' «para peritaje». Dicen que la devuelven en 3 días.'); }
     const I=TY.inv||{}, n=Math.round(Object.values(I).reduce((a,b)=>a+b,0)*.5*k); let q=n; for(const key of Object.keys(I)){ if(q<=0) break; const t=Math.min(I[key],q); I[key]-=t; q-=t; if(!I[key]) delete I[key]; }
@@ -114,6 +114,8 @@ function redada(){ const s=S(), a=af(), k=1-.35*rk('abogado'), L=[];
   else { const f=Math.min(Math.max(0,money),Math.round((60+a.neg*2)*SKF.fine()*k)); money-=f; bump(); __DAY.spent+=f; L.push('<b>Redada.</b> No encontraron nada, pero igual te hicieron una multa de $'+f+'. «Por las dudas».'); }
   s.rd=CLK.day; sus=Math.min(5,sus+1); setSus(); CAM.n.redadas++; return L; }
 CAM.redada=redada; CAM.n.redadas=0;
+/* la chance de una redada por mañana (negro.js la cambia según el calor) */
+CAM.riesgo=()=>{ const a=af(); return a.neg>=35?(a.neg-30)/140*(TY.red>=CLK.day?.3:1):0; };
 
 /* ---------- cada mañana ---------- */
 { const nd=TYC.newDay; TYC.newDay=function(){ const r=nd.apply(TYC,arguments); if(!TUT.done) return r; const s=S(), L=[];
@@ -122,7 +124,7 @@ CAM.redada=redada; CAM.n.redadas=0;
     /* lo secuestrado vuelve */
     s.dec=s.dec.filter(e=>{ if(CLK.day<e[1]) return true; const m=PRINTERS.find(p=>p.id===e[0]); if(m){ const T=TY.sto||(TY.sto={}); T[m.id]=(T[m.id]||0)+1; L.push('Te devolvieron la '+m.name+' del peritaje. Está guardada: la sacás desde la Tienda.'); } return false; });
     /* negro: redadas, protección y favores */
-    if(a.neg>=35&&CLK.day-(s.rd||-9)>=3&&Math.random()<(a.neg-30)/140*(TY.red>=CLK.day?.3:1)) L.push(...redada());
+    if(CLK.day-(s.rd||-9)>=3&&Math.random()<CAM.riesgo()) L.push(...CAM.redada());
     if(rk('favores')&&a.neg>=50&&CLK.day>=(s.fv||0)){ s.fv=CLK.day+4+Math.floor(Math.random()*3); const NG=window.__negocio, M=PRINTERS.filter(m=>!m.st&&m.id!=='cacharro'&&(!NG||NG.tierOk(m)));
       if(M.length){ const m=rnd1(M), T=TY.sto||(TY.sto={}); T[m.id]=(T[m.id]||0)+1; sus=Math.min(5,sus+1); setSus(); L.push('<b>Favor de los muchachos.</b> Amaneció una '+m.name+' en la puerta, con un moño. «Se cayó de un camión». Está guardada. La sospecha subió.'); } }
     /* confianza: regalos, el diario, sociedades, El Tano */

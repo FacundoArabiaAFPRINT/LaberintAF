@@ -93,12 +93,20 @@ La rueda de insumos: pellets (o tus fallas) → extrusora → rollos propios →
 - **En la compu**: pestaña Ventas, secciones «Fábrica de insumos» y «Contratos de abastecimiento».
 - Prueba: `node tests/t-proveedor.mjs` (29 comprobaciones, capturas en `.salidas/proveedor/`).
 
-## Parte 4: el negro
+## Parte 4: el negro (hecha: `tools/negro.js`)
 
-- Productos turbios propios, la red de contactos y la plata negra que hay que lavar (pasarla por la caja del negocio con su costo y su riesgo).
-- Redadas que escalan según la afinidad y la sospecha.
-- Mercado negro de máquinas.
-- La protección de los capos.
+La rueda negra: encargos turbios y la línea trucha → plata negra → lavarla por la caja → contactos, máquinas sin factura y protección. Cuanto más se nota, más **calor**, y con calor las redadas escalan. Estado en `TY.nx`; gancho `window.__negro`. Todo se maneja desde la pestaña **Trastienda** de la compu, que aparece con negro 10 o con plata negra.
+
+- **Plata negra**: lo que pagan los encargos turbios (también los de El Capo) y lo que vende el puesto de la feria no entra a la caja: queda aparte y se ve debajo de la plata, en violeta. No sirve para la Tienda ni para el alquiler.
+- **Lavar**: se pasa por la caja como si fueran ventas. Cupo por día: $60 + la mitad de lo vendido en blanco ese día (+$80 con Norma). Comisión 30 % (15 % con Norma). Lo que pasa del cupo «se nota»: sube el calor y a la mañana puede venir una **inspección de Rentas** (multa del 60 % de lo excedido, baja la reputación, +10 de calor).
+- **Contactos** (se conocen con afinidad negra, 5 menos por nivel de «Contactos», y la presentación se paga en negro):
+  - **El Turco** (negro 15, $40): el **puesto de la feria**, de 16 a 2, vende lo trucho del depósito, uno cada ~60 s, al 130 % del precio y en negro. Abre la **línea trucha** en el plan de producción: relojes «suizos», medallas de maratón (que nadie corrió) y figuras de colección «originales» (más las fichas, la copa, los llaveros y el trofeo de siempre). La vidriera y la web ya no venden nada trucho. Sin jugar sigue vendiendo, a la mitad.
+  - **Norma, la contadora** (negro 25, $120): comisión 15 %, +$80 de cupo y, si querés, lava sola a la noche lo que entra en el cupo.
+  - **El Flaco** (negro 30, $150): impresoras sin factura al 55 % del precio, en negro, hasta un escalón antes de que se abran en la Tienda; quedan guardadas. Son **truchas**: suben el calor (+5 cada una) y en un allanamiento son lo primero que se llevan (con multa). También compra las guardadas al 60 %, en negro.
+- **Protección** (cuota semanal en negro, por adelantado): **Los Bichos** (negro 20, $35: ningún chorro) o **El Capo** (negro 45 o tres trabajos para él, $110: ningún chorro, redadas ×0,35 y el 60 % de las veces te avisan antes: solo una multa y la negra a salvo). Si no hay negra para la cuota, te la cobran en blanco con 50 % de recargo; si tampoco hay, **represalia**: se llevan la mitad del depósito y ya no te cuidan.
+- **Calor** (0 a 100): afinidad negra × 0,45 + sospecha × 7 + la negra guardada (hasta 25) + 5 por cada trucha + lo que hiciste hace poco (presentaciones, ventas del puesto, el cupo pasado, Rentas; se calma 15 % por día). Con calor 40 llegan redadas aunque la afinidad negra sea baja (`CAM.riesgo`). Escalan (`CAM.redada`): desde 55 además se llevan la mitad de la negra; desde 80, **operativo grande**: allanamiento, clausura, toda la negra y las truchas.
+- **Fin del día**: filas de plata negra del día, lavado y negra sin lavar con el calor.
+- Prueba: `node tests/t-negro.mjs` (31 comprobaciones, capturas en `.salidas/negro/`).
 
 ## Parte 5: de las manos a jefe
 
