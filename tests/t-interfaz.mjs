@@ -94,7 +94,7 @@ await shot('8-celular'); await ev(() => document.getElementById('phx').click());
 await ev(() => { const C = window.__capa, f = C.FURN.find(f => f.def.pc), c = C.cam, q = f.rect; c.p[0] = (q[0] + q[1]) / 2; c.p[2] = q[3] + .5 > 2.0 ? q[2] - .5 : q[3] + .5; window.__pcOpen(); }); await w(600);
 r = await ev(() => { const tabs = [...document.querySelectorAll('#phone .phtabs button')].filter(x => !x.hidden && x.offsetParent).map(x => x.id); document.getElementById('ptEmp').click(); const a = document.getElementById('ptEmp').classList.contains('on'); document.getElementById('ptTie').click();
   return { tabs, pcm: document.body.classList.contains('pcm'), emp1: a, emp2: document.getElementById('ptEmp').classList.contains('on'), tie: document.getElementById('ptTie').classList.contains('on'), acts: getComputedStyle(document.getElementById('acts')).opacity }; });
-T('4.2 la compu: sus seis pestañas, y al cambiar de pestaña «Empresa» ya no queda marcada', r.pcm && r.tabs.length === 6 && r.emp1 && !r.emp2 && r.tie, r);
+T('4.2 la compu: sus siete pestañas (con Ventas), y al cambiar de pestaña «Empresa» ya no queda marcada', r.pcm && r.tabs.length === 7 && r.tabs.includes('ptVen') && r.emp1 && !r.emp2 && r.tie, r);
 await ev(() => document.getElementById('ptEmp').click()); await w(300); await shot('9-compu-empresa');
 r = await ev(() => { const s = document.querySelector('#phbody svg'); if (!s) return null; const h = s.outerHTML; return { tinta: (h.match(/stroke="#15101f"/g) || []).length, viejo: /#c8cfe6|#3a6ea5|#2ec46b/.test(h) }; });
 T('4.3 el gráfico de la empresa está dibujado con tinta', r && r.tinta >= 2 && !r.viejo, r);
