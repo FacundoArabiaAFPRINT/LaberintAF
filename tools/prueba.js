@@ -1,5 +1,5 @@
 /* ============ versión de prueba: todo desbloqueado ============ */
-/* Solo para la versión de prueba (npm run build:prueba → prueba.html; no se publica). Al empezar a jugar: sin la llegada,
+/* Solo para la versión de prueba (npm run build:prueba → prueba.html; no se publica). Al empezar a jugar (en las pruebas automáticas; jugada por una persona, después de la llegada y el tutorial): sin la llegada,
    con la impresora instalada, el tutorial terminado, $9.999, las siete armas, todos los objetos, filamento de todos los colores
    y ya en el día 2 (pedidos web y la trama). Arriba dice que es la versión de prueba. */
 {
@@ -7,6 +7,9 @@ const tag=document.createElement('div'); tag.textContent='VERSIÓN DE PRUEBA · 
 document.body.appendChild(tag);
 let done=false;
 function unlock(){ const I=window.__intro;
+  /* jugada por una persona: primero la llegada y el tutorial de siempre; se desbloquea todo al terminarlos.
+     En las pruebas automáticas (navigator.webdriver) se saltea todo, como antes. */
+  if(!navigator.webdriver&&!TUT.done) return;
   if(I&&I.on){ try{ I.skip(); }catch(e){} return; }
   if(!TUT.done){ TUT.bought=true; if(!TUT.installed){ try{ phAct('install'); }catch(e){} TUT.installed=true; }
     const o=PH.list.find(x=>x.tut||x.intro); if(o) try{ phDone(o); }catch(e){} if(!TUT.done){ try{ finishTut(); }catch(e){ TUT.done=true; } } }

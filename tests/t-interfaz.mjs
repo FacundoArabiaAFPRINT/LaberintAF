@@ -69,20 +69,21 @@ await ev(() => window.__menu.act('play'));
 await p.waitForFunction(() => { const Tt = window.__ty.TY, S = window.__mochila && window.__mochila.I(); return Tt.guns && Tt.guns.minigun && S && S.seen && S.seen.tapa; }, null, { timeout: 60000 }).catch(() => {}); await w(4000);
 await ev(() => { window.__ty.wxSet(.15, 0, 0); window.__ty.CLK.min = 11 * 60; const c = window.__capa.cam; c.p[0] = .2; c.p[2] = .3; c.yaw = 0; c.pitch = -.05; window.__ty.H2.call = 999; window.__ty.step(3, .05); }); await w(900);
 r = { go: await ev(() => document.body.classList.contains('go')), clk: await caja('#clk'), money: await letra('#money'), obj: await caja('#obj'), lvl: await caja('#lvl'), pz: await caja('#pzb') };
-T('3.1 el HUD: la plata en letra de historieta, el reloj y los botones en placas de papel con tinta', r.go && r.money === 'Bangers' && r.clk && r.clk.bc === INK && r.clk.bw >= 2 && /255, 2(46|53), 2(14|45)/.test(r.clk.bg) && r.pz && r.pz.bc === INK, r);
+r.blur = await ev(() => { const c = getComputedStyle(document.getElementById('clk')); return (c.backdropFilter || c.webkitBackdropFilter || '') + ' ' + c.borderTopLeftRadius; });
+T('3.1 el HUD: la plata en la letra redonda, el reloj y los botones en placas de vidrio esmerilado redondeadas (sin tinta gruesa)', r.go && r.money === 'Fredoka' && r.clk && r.clk.bw <= 1.5 && /rgba\(24, 19, 38/.test(r.clk.bg) && /blur/.test(r.blur) && r.pz && r.pz.bw <= 1.5, r);
 await shot('6-hud-todo');
 await fr(3); r = { todo: await ev(() => document.querySelectorAll('#hud .z').length) };
 await ev(() => { const H2 = window.__ty.H2; H2.call = 0; for (const k in H2.H) H2.H[k] = 0; }); await fr(4); r.quieto = await ev(() => document.querySelectorAll('#hud .z').length);
 await ev(() => { window.__ty.H2.call = 999; }); await fr(4); r.vuelve = await ev(() => document.querySelectorAll('#hud .z').length);
 T('3.2 sigue siendo dinámico: quieto se apagan datos y vuelven cuando hacen falta', r.quieto > r.todo && r.vuelve <= r.todo, r);
-r = await ev(() => { window.__ui.toast('Pedido entregado: +$45', false, 20000); window.__ui.toast('Se cortó la luz', true, 20000); window.__ty.step(2, .05); const t = [...document.querySelectorAll('.toast')].map(e => { const c = getComputedStyle(e); return { bc: c.borderTopColor, bg: c.backgroundColor, ff: c.fontFamily.split(',')[0].replace(/["']/g, '') }; }); return t; }); await w(900);
-T('3.3 los avisos son carteles de papel con tinta (el malo, en rojo)', r.length >= 2 && r.every(t => t.bc === INK) && /255, 77, 109/.test(r[r.length - 1].bg), r);
+r = await ev(() => { window.__ui.toast('Pedido entregado: +$45', false, 20000); window.__ui.toast('Se cortó la luz', true, 20000); window.__ty.step(2, .05); const t = [...document.querySelectorAll('.toast')].map(e => { const c = getComputedStyle(e); return { bw: parseFloat(c.borderTopWidth), bg: c.backgroundColor, rd: parseFloat(c.borderTopLeftRadius), ff: c.fontFamily.split(',')[0].replace(/["']/g, '') }; }); return t; }); await w(900);
+T('3.3 los avisos son tarjetas de vidrio redondeadas (el malo, en rojo)', r.length >= 2 && r.every(t => t.bw <= 1.5 && t.rd >= 10) && /rgba\(150, 20, 46/.test(r[r.length - 1].bg), r);
 await shot('7-avisos');
 r = await ev(() => { const d = document.createElement('div'); d.className = 'mb'; d.textContent = 'x'; document.body.appendChild(d); const a = getComputedStyle(d).borderTopWidth, e = document.createElement('div'); e.className = 'bb'; document.body.appendChild(e); const h = getComputedStyle(e).height, o = getComputedStyle(e).overflow; d.remove(); e.remove(); return { mb: a, bb: h, o }; });
 T('3.4 los estilos de cada parte no se pisan (una «.mb» o «.bb» suelta no hereda el menú ni la barra del jefe)', r.mb === '0px' && r.o === 'visible', r);
 r = await ev(() => { const C = window.__capa; window.__ty.TY.gun = 'glock'; if (!C.GUN.on) C.toggleGun(); window.__armas.look(); window.__ty.step(3, .05); const a = document.getElementById('amm'), m = document.getElementById('mira'), n = a && a.querySelector('b,.n,span') || a;
   const o = { amm: a && !a.hidden, mira: m && !m.hidden, ff: a ? getComputedStyle(a.firstElementChild || a).fontFamily.split(',')[0].replace(/["']/g, '') : '', txt: a ? a.textContent : '' }; C.toggleGun(); return o; });
-T('3.5 con el arma afuera: contador de balas en letra de historieta y punto de mira', r.amm && r.mira && r.ff === 'Bangers' && /\d/.test(r.txt), r);
+T('3.5 con el arma afuera: contador de balas en la letra redonda y punto de mira', r.amm && r.mira && r.ff === 'Fredoka' && /\d/.test(r.txt), r);
 
 /* 4. las pantallas */
 await ev(() => { window.__ty.H2.call = 0; document.getElementById('phb').click(); }); await w(600);
@@ -118,7 +119,7 @@ await ev(() => window.__capa.goZone(1)); await p.waitForFunction(() => window.__
 r = await ev(() => { window.__ty.H2.call = 999; window.__ty.step(3, .05); const cv = document.getElementById('mini'); if (!cv) return null; const c = getComputedStyle(cv), g = cv.getContext('2d'), d = g.getImageData(0, 0, cv.width, cv.height).data; let tinta = 0, claro = 0;
   for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 200) continue; if (d[i] < 40 && d[i + 1] < 40 && d[i + 2] < 50) tinta++; else if (d[i] > 240 && d[i + 1] > 240 && d[i + 2] > 230) claro++; }
   return { bc: c.borderTopColor, bg: c.backgroundColor, tinta, claro, vis: cv.offsetParent !== null || c.position === 'fixed' }; });
-T('5.1 el mapa chico es de papel: calles claras con borde de tinta', r && r.bc === INK && r.tinta > 150 && r.claro > 150, r);
+T('5.1 el mapa chico es de papel (en su marco de vidrio): calles claras con borde de tinta', r && r.tinta > 150 && r.claro > 150, r);
 await shot('15-calle');
 await ev(() => { const Tt = window.__ty; Tt.WN.lv = 3; Tt.WN.kills = 3; Tt.WN.seenT = 1e9; /* recién visto: si no, la búsqueda se vence sola */ }); await fr(3);
 r = await ev(() => { const Tt = window.__ty, e = document.getElementById('want'); const o = e ? { z: e.classList.contains('z'), on: e.querySelectorAll('i.on').length, c: getComputedStyle(e.querySelector('i.on') || e).color } : null; Tt.WN.lv = 0; Tt.WN.kills = 0; Tt.WN.seenT = -1e9; return o; }); await fr(2);
