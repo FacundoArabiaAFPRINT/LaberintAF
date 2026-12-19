@@ -51,7 +51,8 @@ const pubK=()=>1+.25*S().c.pub;
 /* cuánto paga una pieza por un canal */
 function precio(pr,c,ch){ return Math.max(1,Math.round(pr.price*(c===LOCKC?1.15:1)*CH[ch].k*(1+.2*rk('slicer'))*(1+.06*(TY.rep-2.5))*(ch==='vid'?(1+.08*rk('labia'))*(TY.local?1.1:1):1)*(ch==='web'?(1+.2*rk('online')):1))-(ch==='web'?2:0)); }
 NG.precio=precio;
-const invKeys=()=>Object.keys(TY.inv||{}).filter(k=>TY.inv[k]>0);
+/* lo trucho (shady) no sale por la vidriera ni por la web: lo vende el puesto del Turco (negro.js) */
+const invKeys=()=>Object.keys(TY.inv||{}).filter(k=>TY.inv[k]>0&&!(prOf(k)||{}).shady);
 const prOf=k=>PRODUCTS.find(p=>p.id===k.split('|')[0]);
 /* el registro del ritmo: lo que entró en los últimos 10 minutos (tiempo de verdad) */
 const RT=NG.RT=[]; const WIN=600;
@@ -122,7 +123,7 @@ function offline(sec){ const s=S(), M=atendidas(), plan=Object.entries(s.plan).f
   let gastar=puesto; for(const c of Object.keys(STOCK)){ if(gastar<=0) break; const t=Math.min(STOCK[c]||0,gastar); STOCK[c]-=t; gastar-=t; }
   if(gastar>0&&rep){ r.fil=Math.round(gastar/ROLL*rollP(12)); }
   /* lo que se vende, canal por canal */
-  for(const c of ['vid','web']){ const n=Math.floor(cap[c]); if(n<=0) continue; const ks=()=>Object.keys(I).filter(k=>I[k]>0); let q=0, v=0;
+  for(const c of ['vid','web']){ const n=Math.floor(cap[c]); if(n<=0) continue; const ks=invKeys; let q=0, v=0;
     for(let i=0;i<n;i++){ const K=ks(); if(!K.length) break; K.sort((a,b)=>I[b]-I[a]); const k=K[0], pr=prOf(k); I[k]--; if(!I[k]) delete I[k]; if(!pr) continue; v+=precio(pr,k.split('|')[1],c); q++; }
     r.by[c]=[q,v]; r.vend+=q; r.plata+=v; s.v[c]+=q; }
   /* lo que se gastó: la mitad de lo de todos los días por el tiempo que pasó (un día del juego son 800 s) */
