@@ -8,11 +8,18 @@ const PCD=FDEF.find(d=>d.id==='compu');
 if(PCD){ PCD.start=1; PCD.fixed=1; PCD.desc='La compu del taller. Acá llegan los pedidos y se compra todo.'; }
 function pcPlace(){ if(!PCD||FURN.some(f=>f.def.pc)) return; const o=mkFurn(PCD,0,0,0); let best=null, bd=1e9;
   for(const rot of [0,1,2,3]) for(let x=-2.3;x<=2.3;x+=.1) for(let z=-1.9;z<=1.9;z+=.1){ o.x=x; o.z=z; o.rot=rot; setRect(o); if(!canPlace(o)) continue;
-    const r=o.rect, wall=Math.min(r[0]+X,X-r[1],r[2]+ZR,ZR-r[3]), back=rot===0?r[2]+ZR:rot===2?ZR-r[3]:rot===1?X-r[1]:r[0]+X, d=wall*3+back*4+Math.hypot(x-1.2,z-.4)*.4;
+    const r=o.rect, wall=Math.min(r[0]+X,X-r[1],r[2]+ZR,ZR-r[3]), back=rot===0?r[2]+ZR:rot===2?ZR-r[3]:rot===1?r[0]+X:X-r[1], d=wall*3+back*4+Math.hypot(x-1.2,z-.4)*.4;
     if(d<bd){ bd=d; best=[x,z,rot]; } }
   if(best){ o.x=best[0]; o.z=best[1]; o.rot=best[2]; } else { o.x=-1.0; o.z=1.6; o.rot=2; } setRect(o); o.g.p[0]=o.x; o.g.p[2]=o.z; o.g.r[1]=o.rot*PI/2; }
+/* la compu mira al cuarto: con el giro 1 el frente da a +X y con el 3 a -X (antes estaban al revés y quedaba con la pantalla contra la pared).
+   En las partidas que ya la tenían de espaldas al cuarto, se da vuelta sola si entra. */
+const pcFrente=o=>{ const r=o.rect; return [r[3]<ZR?ZR-r[3]:0, r[1]<X?X-r[1]:0, r[2]+ZR, r[0]+X][o.rot]; };
+const pcAtras=o=>{ const r=o.rect; return [r[2]+ZR, r[0]+X, ZR-r[3], X-r[1]][o.rot]; };
+function pcFix(){ const o=FURN.find(f=>f.def.pc); if(!o||placing&&placing.obj===o) return; if(!(pcFrente(o)<.35&&pcAtras(o)>pcFrente(o)+.3)) return;
+  const r0=o.rot; o.rot=(o.rot+2)%4; setRect(o); if(!canPlace(o)){ o.rot=r0; setRect(o); return; } o.g.r[1]=o.rot*PI/2; }
+window.__pcFix=()=>{ pcFix(); const o=FURN.find(f=>f.def.pc); return o?{rot:o.rot,frente:+pcFrente(o).toFixed(2),atras:+pcAtras(o).toFixed(2)}:null; };
 pcPlace();
-{ const ap=TYC.apply; TYC.apply=function(s){ ap.call(TYC,s); pcPlace(); }; }
+{ const ap=TYC.apply; TYC.apply=function(s){ ap.call(TYC,s); pcPlace(); pcFix(); }; }
 /* los pedidos web empiezan después del tutorial */
 { const wt=webTick; webTick=function(dt){ if(!TUT.done) WEB.t=Math.max(WEB.t,12); return wt(dt); }; }
 /* la compu no se guarda ni se vende */

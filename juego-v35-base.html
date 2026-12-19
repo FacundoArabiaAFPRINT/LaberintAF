@@ -4741,6 +4741,8 @@ function spawn(sp,at){ while(!sp&&['ladron','correo','medico'].includes(ROSTER[r
 function queueTick(dt){
   spawnT-=dt; if(spawnT<0&&Q.length<2&&!ROB&&!FIGHT&&!ZONE&&TUT.done&&CLK.day>=3){ spawnT=(80+rnd()*60)/(1+sus*.6); spawn(POLIS[polN++%POLIS.length]); }
   Q.forEach((c,i)=>{ if(c.qi!==i){ c.qi=i; c.faceYaw=FY[i]; c.path=[QP[i].slice()]; if(c.state==='idle') c.state='walk'; } });
+  /* el que viene a buscar su pedido habla recién cuando llega a la ventana (antes lo decía apenas aparecía, a media cuadra) */
+  for(const c of Q) if(c.pickSay&&c.state==='idle'&&!c.path.length){ const t=c.pickSay; c.pickSay=null; say(c,t,4); }
   const f=Q[0]; if(f&&f.state==='idle'&&!f.path.length&&!f.greeted){ f.greeted=true;
     if(f.sp.role==='poli'){ f.state='inspect'; f.t=0; f.verdict=false; say(f,'Inspección de rutina. La rutina es cobrar.',2.6); } else { f.order=mkOrder(f); f.patMax=58*(f.sp.pat||1)*fx().patK*SKF.pat(); f.patT=f.patMax; say(f,ask(f),6); } }
   if(f&&f.order&&f.state==='idle'&&!f.busy&&P.state!=='fail'&&!ROB&&!FIGHT){ f.patT-=dt; if(f.patT<=0) loseCustomer(f,f.sp.tired||'Me voy. En China ya me lo habrían mandado.'); }
@@ -5118,7 +5120,7 @@ function phTick(dt){ if(!started) return;
   for(const o of PH.list.slice()){
     if(o.state==='new'&&!o.tut){ o.left-=dt; if(o.left<=0){ phDone(o); TYC.lost(o); } }
     if(o.state==='ready'){ if(o.c&&!CH.includes(o.c)){ o.c=null; o.ring=12; }
-      if(!o.c){ o.ring-=dt; if(o.ring<=0&&Q.length<3&&!ROB&&!FIGHT&&hourNow()>=8&&hourNow()<22&&(!ZONE||TY.emp.vende)){ const c=spawn(o.sp); c.order=o; c.greeted=true; c.patMax=c.patT=999; o.c=c; say(c,'Vengo a buscar '+o.pr.name+'.<span class="dot" style="background:'+(o.pc||o.col)+'"></span>',4); } } } }
+      if(!o.c){ o.ring-=dt; if(o.ring<=0&&Q.length<3&&!ROB&&!FIGHT&&hourNow()>=8&&hourNow()<22&&(!ZONE||TY.emp.vende)){ const c=spawn(o.sp); c.order=o; c.greeted=true; c.patMax=c.patT=999; o.c=c; c.pickSay='Vengo a buscar '+o.pr.name+'.<span class="dot" style="background:'+(o.pc||o.col)+'"></span>'; } } } }
   const nn=PH.list.filter(o=>o.state==='new'||o.state==='bid').length, pb=$('phb'); const lbl='Celular'+(nn?' ('+nn+')':'')+(isTouch?'':' · C'); if(pb.textContent!==lbl) pb.textContent=lbl; pb.classList.toggle('has',nn>0||(!TUT.bought&&!phOpen));
   misTick();
   const ob=$('obj'), ot=objective(); if(ot!==$('objT').textContent){ $('objT').textContent=ot; ob.hidden=!ot; ob.classList.remove('fresh'); void ob.offsetWidth; ob.classList.add('fresh'); if(ot&&TUT.bought) sfx.coin(3); }

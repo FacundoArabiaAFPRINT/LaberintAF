@@ -28,7 +28,7 @@ r=await pg.evaluate(()=>{ const o=window.__ty.PH.list.find(x=>x.note&&!x.tut); r
 T('1.5 la tarjeta del pedido en la compu muestra la nota', !!r&&/class="nota"/.test(r)&&/Marta|Marti/.test(r));
 // alguien viene a buscar: descubre que no sos Marta
 const nick=await pg.evaluate(()=>{ const o=window.__ty.PH.list.find(x=>x.marta===0&&!x.tut); o.made=1; o.state='ready'; o.ring=0; return o.nick; });
-r=await pg.waitForFunction(()=>{ const s=document.querySelector('#cin .sb'); return s.classList.contains('on')&&/Marta/.test(s.textContent)?s.textContent:false; },null,{timeout:60000}).then(h=>h.jsonValue(),()=>false);
+r=await pg.waitForFunction(()=>{ window.__ty.step(20,.05); const s=document.querySelector('#cin .sb'); return s.classList.contains('on')&&/Marta/.test(s.textContent)?s.textContent:false; },null,{timeout:120000}).then(h=>h.jsonValue(),()=>false);
 T('2.1 al venir a buscarlo descubre que no sos Marta (con subtítulo)', !!r&&r.startsWith(nick+':'), r);
 await pg.screenshot({path:dir+'/1-retiro.png'});
 T('2.2 la voz se empieza a correr', await pg.evaluate(()=>window.__pd.rumor)>=1);
