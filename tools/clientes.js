@@ -47,7 +47,8 @@ function meet(c,by){ const s=S(); if(s.m[c.id]) return; s.m[c.id]={d:0,nx:CLK.da
 // quién está listo para pedir hoy: los de la etapa, los recomendados que ya tienen su etapa, y los conocidos que vuelven
 function due(){ const s=S(), i=stg(), out=[];
   for(const c of CL){ const m=s.m[c.id];
-    if(!m){ if(c.s>i) continue; if(c.via==='etapa') out.push([c,1]); else if(s.r[c.id]) out.push([c,1]); }
+    if(window.__camVeto&&window.__camVeto(c)) continue;   // con el negro, la escuela y el municipio no te llaman (caminos.js)
+    if(!m){ if(c.s>i) continue; if(c.via==='etapa') out.push([c,1]); else if(s.r[c.id]||(window.__camVip&&window.__camVip(c))) out.push([c,1]); }
     else if(CLK.day>=m.nx&&!PH.list.some(o=>o.cl===c.id)) out.push([c,0]); }
   return out; }
 CLI.due=due;

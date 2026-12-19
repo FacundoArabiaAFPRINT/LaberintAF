@@ -44,32 +44,42 @@ Todo lo que se agrega tiene que hacer girar esta rueda más rápido, o abrir una
 5. **Ritmo del negocio** (pestaña Ventas): plata por hora, piezas por hora, máquinas atendidas y depósito, con una barra por canal (incluye pedidos y pedidos web), sobre los últimos 10 minutos.
 6. **Mientras no estabas**: al cargar la partida se anota cuánto pasó desde que se guardó (más de 2 minutos, tope de 8 horas) y, ya jugando, se calcula a la mitad del ritmo: fabrican solo las máquinas atendidas y solo lo que pide el plan, hasta lo que se puede vender o guardar; venden la vidriera (11 de 24 horas) y la tienda online; se gasta filamento (si no hay quien compre rollos, no se fabrica más de lo que hay); se descuenta la mitad de los gastos fijos del tiempo que pasó. Nunca da pérdida. Sale un resumen.
 
-## Parte 2: los caminos
+## Parte 2: los caminos (hecha: `tools/caminos.js`)
 
-El árbol de habilidades suma tres caminos. Cada punto en un camino sube su **afinidad** (0 a 100). Las cosas que hacés también la mueven: cada encargo turbio aceptado suma al negro; los contratos con el municipio y la escuela suman a la confianza; vender filamento suma al proveedor. La afinidad cambia el mundo:
+El árbol de habilidades (K) suma, abajo, la sección **Caminos** con tres ramas de cuatro habilidades cada una. Cada camino tiene su **afinidad** de 0 a 100: 14 por cada punto de habilidad del camino más la **fama** de lo que hacés (de −20 a 40; se apaga 5 % por día). Cada barra muestra la afinidad que vale y, debajo, la lista de lo que te pasa (en verde lo bueno que ya tenés, en rosa las contras activas, en gris lo que todavía no llegó, con el número desde el que pasa). **El negro y la confianza se restan**: la mitad de uno le baja al otro.
 
-- **El taller de confianza** (imprimir por encargo, con calidad):
-  - La gente te saluda en la calle por tu nombre.
-  - Los vecinos pagan más y dejan propina.
-  - Te regalan cosas: facturas, un mate, un rollo que les sobró.
-  - El municipio, la escuela y las empresas te buscan con contratos.
-  - Salís en el diario: un día de pedidos a montones.
-  - Contra: los turbios no te ofrecen nada (la Puerta sin cartel se te cierra) y El Tano te tiene en la mira. Cobrar de más o entregar mal cuesta el doble de reputación.
-- **El proveedor** (filamento y máquinas): abre la rueda de los insumos (Parte 3).
-  - Los talleres del barrio te compran.
-  - Don Rollo pasa de vendedor a competidor.
-  - PlastiMundo te declara la guerra de precios.
-  - Contra: los clientes que se compran una impresora tuya dejan de encargarte piezas. La plata queda inmovilizada en stock y hay reclamos de garantía.
-- **El negro** (lo turbio como empresa): abre la rueda negra (Parte 4).
-  - Paga mucho.
-  - Los capos te regalan máquinas robadas y te protegen de los chorros.
-  - Contra:
-    - La gente cruza de vereda y los chicos dejan de venir.
-    - La escuela y el municipio no te contratan.
-    - La policía arma redadas: allanamiento (se llevan máquinas o stock), clausura del local por días y multas.
-    - La plata negra hay que lavarla a través del negocio.
+Qué suma fama: cada pedido bien entregado, +0,5 de confianza (+2 los grandes, los contratos, las sociedades y los clientes grandes); tarde o del color equivocado, −1,5. Cada encargo turbio cobrado, +2,5 de negro (+4 los de El Capo); aceptar uno en la Puerta sin cartel, +1. Cada lote del mayorista, +2 de proveedor; cada rollo que les vendés a los talleres, +1; cada máquina vendida, +3.
 
-Los caminos no se excluyen, pero chocan: el negro y la confianza se restan entre sí, y ser proveedor te hace competir con tus propios clientes.
+- **El taller de confianza**
+  - Habilidades: *Cara conocida* (mostrador +5 % por nivel), *Palabra de honor* (25 % menos de reputación perdida por nivel), *Proveedor del Estado* (la escuela, el club y la Municipalidad llegan sin recomendación), *Nota en el diario* (con 60, cada 7 días: ese día el doble de pedidos).
+  - Con la afinidad:
+    - Desde 25 los vecinos te saludan por tu nombre al pasar (el nombre del personaje).
+    - Desde 30 te regalan cosas, una vez por día: en la calle (desde 50) o en la puerta a la mañana. Facturas (+20 de energía), un rollo, una propina atrasada o yerba.
+    - En el mostrador pagan +afinidad/4 % y dejan +afinidad/3 % de propina.
+    - Desde 60 la escuela, el club y la Municipalidad llegan solos.
+    - Desde 70 otras empresas te mandan un pedido grande para trabajar juntos (cada 6 días).
+  - Contras desde 40:
+    - Los turbios no te encargan nada y la Puerta sin cartel te dice «Acá no te conocemos».
+    - El Tano te tiene en la mira: los chorros vienen 30 % más seguido y a veces anda diciendo que tus piezas se rompen.
+    - Cada error cuesta el doble de reputación.
+- **El proveedor** (la rueda de insumos se completa en la parte 3)
+  - Habilidades: *Reventa de rollos* (a las 15 los talleres del barrio te compran 2 rollos por nivel a $19, de los colores de los que tengas más de un rollo), *Vendedor de máquinas* (vendés las impresoras guardadas a vecinos, con 25 o 35 % de ganancia, desde la pestaña Ventas), *Importación directa* (rollos 25 % más baratos), *Garantía en regla* (reclamos a la mitad, y suman confianza).
+  - Contras:
+    - Desde 30, Don Rollo pasa a ser competidor: los rollos te salen 15 % más (salvo con importación).
+    - Desde 50, PlastiMundo te declara la guerra de precios: se hace más fuerte cada día.
+    - Cada vecino que te compró una máquina deja de encargarte: 3 % menos de pedidos por máquina, hasta 30 %.
+    - Reclamos de garantía: cada máquina vendida tiene 5 % por día de volver con un problema ($40).
+- **El negro** (la rueda negra se completa en la parte 4)
+  - Habilidades: *Contactos* (+10 % de encargos turbios por nivel, que pagan 15 % más por nivel), *Protección* (con 40, ningún chorro entra), *Favores* (con 50, cada 4 a 6 días amanece una impresora «caída de un camión»; sube la sospecha), *Abogado de la noche* (las redadas se llevan 35 % menos por nivel y la clausura dura un día menos).
+  - Con la afinidad, llegan más encargos turbios solos (+afinidad/4 %).
+  - Contras desde 30:
+    - La gente cruza de vereda: se aparta de vos y te lo dice («Mejor cruzo…»); Tomi: «Mi mamá no me deja hablar más con vos».
+    - Entra menos gente al local.
+    - La escuela, el club y la Municipalidad no te contratan.
+  - Desde 35, **redadas** (como mucho una cada 3 días, menos con el arreglo de la comisaría):
+    - Allanamiento: se llevan una impresora 3 días «para peritaje» y la mitad del depósito.
+    - Clausura: hasta 3 días sin vidriera y con menos gente.
+    - Multa.
 
 ## Parte 3: el proveedor
 
