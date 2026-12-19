@@ -199,7 +199,7 @@ P.ngcol=id=>{ const s=S(), L=COLS(), c=colDe(id), k0=id+'|'+c, w=s.plan[k0]||0, 
   const pc=()=>!!(window.__pcx&&window.__pcx.on);
   const dp=drawPhone; drawPhone=function(){ const want=phTab==='ven'&&pc()&&TUT.done; if(want) phTab='neg'; dp(); if(want) phTab='ven';
     tab.hidden=!(pc()&&TUT.done);
-    if(want){ for(const b of TB.querySelectorAll('button')) b.classList.toggle('on',b===tab); $('phbody').innerHTML=html(); } else tab.classList.remove('on'); };
+    if(want){ for(const b of TB.querySelectorAll('button')) b.classList.toggle('on',b===tab); $('phbody').innerHTML=NG.html(); } else tab.classList.remove('on'); };
   NG.tab=tab; }
 /* con la pestaña abierta, que el ritmo se actualice */
 setInterval(()=>{ if(phOpen&&phTab==='ven'&&!document.querySelector('#phbody :focus')) drawPhone(); },3000);
