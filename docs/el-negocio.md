@@ -81,11 +81,17 @@ Qué suma fama: cada pedido bien entregado, +0,5 de confianza (+2 los grandes, l
     - Clausura: hasta 3 días sin vidriera y con menos gente.
     - Multa.
 
-## Parte 3: el proveedor
+## Parte 3: el proveedor (hecha: `tools/proveedor.js`)
 
-- **Extrusora de filamento**: comprás pellets (o reciclás fallas) y hacés rollos propios para usar o vender a talleres del barrio y por la web.
-- **Marca propia de impresoras**: armás kits con piezas impresas más motores y placas, y los vendés. Cada impresora vendida da garantías y repuestos (ingreso que sigue), pero ese cliente deja de encargarte piezas.
-- **Mayoristas y distribuidores**: contratos de abastecimiento mensual.
+La rueda de insumos: pellets (o tus fallas) → extrusora → rollos propios → tus impresoras, los talleres, la web y los contratos; y la marca propia de impresoras. Estado en `TY.pv`; gancho `window.__proveedor`.
+
+- **Extrusora HILÄ** (mueble de la Tienda, $160, `FDEF` `extrusora`, modelo `MUEB.extrusora`: gabinete de chapa, motor, cañón con resistencias, tolva con pellets, batea de agua, tirador y la bobina adelante, que crece con el rollo). Un rollo cada 90 s de juego; la bolsa de pellets ($25, ×0,75 con Importación directa) rinde 5 rollos (un rollo sale $5 contra los $10 de Don Rollo) y tres piezas fallidas se reciclan en un rollo (`TY.stats.fails`). Cada rollo va primero a tu estante (si «Primero a mi estante: sí» y hay lugar) y si no queda como **rollo CAPA** para vender; con todo lleno se para. Dos mejoras desde Ventas: tornillo largo ($300, 60 % más rápida, guarda 20) y doble cabezal ($800, ×2,5, guarda 40). Frente a ella, E cambia el color. Gasta luz (fila «Luz de la extrusora»).
+- **Rollos CAPA**: la web vende uno cada ~110 s (más rápido con el nivel de la tienda online y la publicidad) a ~$17, desde el día 2; los talleres del barrio («Reventa de rollos», parte 2) se llevan primero los CAPA; y van a los contratos.
+- **Contratos de abastecimiento** (`QUIEN`): ferretería, escuela técnica (no con negro 30), club de makers, librería, una cadena de talleres (con la extrusora mejorada) y la distribuidora (kits). Llegan dos ofertas cada 3 días a la mañana; tope de 2 a la vez (+1 con importación, +1 con el doble cabezal). A las 10 del día que toca se llevan su cantidad (primero los CAPA, después tu estante) y pagan; al terminar, un premio y fama. Si no llegás: multa del 25 % y mala fama; con dos, se cae y baja la reputación.
+- **Marca propia** (con proveedor 15 o «Vendedor de máquinas»): kits CAPA-1 (6 piezas + $35 de partes, se vende a ~$95) y CAPA-2 (10 piezas + $70, ~$190, con el taller de al lado). Las piezas se imprimen como trabajo «Para vos» (`CB.job`, producto `g_kit`); al terminar queda el kit, que se vende desde Ventas. El vecino que compra cuenta como máquina vendida (deja de encargarte, parte 2) y cada mañana algunos piden repuestos (14 % cada uno, hasta 40, $6–11).
+- **Mientras no estabas**: la extrusora y la web siguen a la mitad (fila en el resumen).
+- **En la compu**: pestaña Ventas, secciones «Fábrica de insumos» y «Contratos de abastecimiento».
+- Prueba: `node tests/t-proveedor.mjs` (29 comprobaciones, capturas en `.salidas/proveedor/`).
 
 ## Parte 4: el negro
 

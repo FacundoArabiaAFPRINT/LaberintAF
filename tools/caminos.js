@@ -147,7 +147,7 @@ let lastMay=null;
     const v=TY.ng&&TY.ng.v?TY.ng.v.may:0; if(lastMay!=null&&v>lastMay) fama('pro',2); lastMay=v;
     if(rk('rollos')&&CLK.min>=900&&CLK.min<1200&&s.tl!==CLK.day){ s.tl=CLK.day; talleres(); } }; }
 const ROLLV=()=>Math.round(14*1.35);
-function talleres(){ let n=0, v=0; for(let i=0;i<2*rk('rollos');i++){ const L=SHELFA().filter(c=>(STOCK[c]||0)>=ROLL+2).sort((x,y)=>STOCK[y]-STOCK[x]); if(!L.length) break; STOCK[L[0]]-=ROLL; n++; v+=ROLLV(); }
+function talleres(){ let n=0, v=0; const pv=window.__pvToma?window.__pvToma(2*rk('rollos')):0; n=pv; v=pv*ROLLV(); for(let i=pv;i<2*rk('rollos');i++){ const L=SHELFA().filter(c=>(STOCK[c]||0)>=ROLL+2).sort((x,y)=>STOCK[y]-STOCK[x]); if(!L.length) break; STOCK[L[0]]-=ROLL; n++; v+=ROLLV(); }
   if(!n){ toast('Los talleres del barrio vinieron a comprar rollos y no tenías: guardá más de 1 rollo por color',true,3600); return 0; }
   money+=v; bump(); __DAY.earn+=v; TY.stats.earn+=v; fama('pro',n); if(window.__negocio) window.__negocio.anota('rollos',v,n); toast('Los talleres del barrio te compraron '+n+(n>1?' rollos':' rollo')+': +$'+v,false,3200); sfx.p('billetes'); return n; }
 CAM.talleres=talleres;

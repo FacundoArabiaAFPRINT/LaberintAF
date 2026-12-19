@@ -38,16 +38,53 @@ function subHide(){ INS.el.querySelector('.sb').classList.remove('on'); }
 const subDur=t=>Math.max(2.2,1+t.length*.052);
 
 /* ---------- la montaña de mantas sobre la mesa ---------- */
-function heapMk(){ if(INS.heap) return; const g=INS.heap=node(scene,{p:[DESK[0],.82,DESK[1]]}), M=[];
-  const add=(geo,p,s,c,r)=>{ const n=node(g,{g:geo,p,s,c:hex(c),r:r||[0,0,0]}); n.p0=p.slice(); n.r0=(r||[0,0,0]).slice(); M.push(n); return n; };
-  add('sph',[0,.17,0],[.92,.36,.8],'#c94f7c',[0,.2,0]);
-  add('sph',[.04,.38,-.02],[.8,.36,.7],'#7a4a8b',[0,.45,.06]);
-  add('sph',[-.13,.56,.01],[.56,.26,.5],'#3a6ea5',[.15,.3,0]);
-  add('box',[.12,.69,.03],[.46,.08,.36],'#e0a03a',[.06,-.35,.09]);
-  add('sph',[.33,.1,.23],[.34,.2,.3],'#3a6ea5');
-  add('box',[-.02,-.07,.45],[.62,.42,.03],'#c94f7c',[.12,0,.02]);
-  add('box',[-.45,-.02,.04],[.03,.36,.56],'#7a4a8b',[0,0,-.1]);
-  add('sph',[-.3,.22,.28],[.3,.24,.26],'#e0a03a');
+/* Las mantas son tela de verdad (Facu, diciembre 2026: «la manta que cubre la impresora no parece una manta»): una malla que cae
+   sobre la forma de la impresora y del rollo de arriba, se apoya en la mesa con pliegues y cuelga por los bordes de la mesa.
+   Una frazada escocesa grande con sus franjas, una manta polar tirada encima que cuelga por el costado con flecos, una doblada arriba
+   y otra enrollada al lado. H(x, z) es la altura de la tela sobre la tabla (la mesa mide 1,75 × 0,82). */
+const MESA_W=.875, MESA_D=.41;
+function hTela(x,z,sd){ const ax=.3, az=.27, top=.74;
+  const dx=Math.max(0,Math.abs(x+.02)-ax), dz=Math.max(0,Math.abs(z)-az), d=Math.hypot(dx,dz), ang=Math.atan2(z,x);
+  const fall=.3+.05*Math.sin(ang*3+sd), k=Math.min(1,d/fall), carpa=top*(1-k*k*(3-2*k));
+  const rollo=.11*Math.exp(-((x+.02)*(x+.02)+(z+.04)*(z+.04))/.012);
+  const plie=(.022*Math.sin(ang*11+sd*2.3+d*9)+.012*Math.sin(ang*23+sd))*Math.min(1,d*6)*(1-k*.6);
+  const arr=.012*Math.sin(x*17+sd)*Math.sin(z*13-sd*.7);
+  let y=Math.max(.012+Math.abs(arr),carpa+rollo+plie);
+  const ox=Math.max(0,Math.abs(x)-MESA_W), oz=Math.max(0,Math.abs(z)-MESA_D), o=Math.max(ox,oz);
+  if(o>0) y=Math.min(y,.012-Math.min(.42,o*o*9+o*1.6))+.01*Math.sin(x*31+z*23);
+  return y; }
+/* la malla: superior e inferior, con la normal de la tela; band = [desde, hasta] en el ancho para las franjas (se levantan un pelito) */
+function geoTela(x0,x1,z0,z1,sd,lift,band,nx,nz){ nx=nx||44; nz=nz||34; const v=[], P=[], N=[];
+  const H=(x,z)=>hTela(x,z,sd)+lift;
+  for(let j=0;j<=nz;j++){ P.push([]); N.push([]); for(let i=0;i<=nx;i++){ const x=x0+(x1-x0)*i/nx, z=z0+(z1-z0)*j/nz, e=.006;
+    const ddx=(H(x+e,z)-H(x-e,z))/(2*e), ddz=(H(x,z+e)-H(x,z-e))/(2*e), l=Math.hypot(ddx,1,ddz);
+    P[j].push([x,H(x,z),z]); N[j].push([-ddx/l,1/l,-ddz/l]); } }
+  const put=(j,i,s)=>{ const p=P[j][i], n=N[j][i]; v.push(p[0],p[1],p[2],n[0]*s,n[1]*s,n[2]*s,0,0,0); };
+  for(let j=0;j<nz;j++) for(let i=0;i<nx;i++){ if(band){ const u=(i+.5)/nx; if(!band.some(b=>u>=b[0]&&u<=b[1])) continue; }
+    put(j,i,1); put(j+1,i,1); put(j+1,i+1,1); put(j,i,1); put(j+1,i+1,1); put(j,i+1,1);
+    put(j,i,-1); put(j+1,i+1,-1); put(j+1,i,-1); put(j,i,-1); put(j,i+1,-1); put(j+1,i+1,-1); }
+  return new Float32Array(v); }
+let telaOk=0;
+function telas(){ if(telaOk) return; telaOk=1;
+  reg('tela_a',geoTela(-.8,.66,-.47,.62,1.3,0));
+  reg('tela_af',geoTela(-.8,.66,-.47,.62,1.3,.004,[[.14,.19],[.22,.24],[.58,.63],[.66,.68]]));
+  reg('tela_b',geoTela(-.12,1.02,-.36,.3,4.1,.03));
+  reg('tela_bf',geoTela(-.12,1.02,-.36,.3,4.1,.034,[[.9,.94]])); }
+function heapMk(){ if(INS.heap) return; telas(); const g=INS.heap=node(scene,{p:[DESK[0],.815,DESK[1]]}), M=[];
+  const add=(geo,p,s,c,r,o)=>{ const n=node(g,Object.assign({g:geo,p,s,c:hex(c),r:r||[0,0,0]},o||{})); n.p0=p.slice(); n.r0=(r||[0,0,0]).slice(); M.push(n); return n; };
+  const TELA={mt:3,rd:0};
+  /* la frazada escocesa: bordó con franjas mostaza y crema */
+  add('tela_a',[0,0,0],[1,1,1],'#8c2f45',null,TELA);
+  add('tela_af',[0,0,0],[1,1,1],'#e0a03a',null,TELA);
+  /* la manta polar violeta, tirada encima, cuelga por la derecha; los flecos en la punta */
+  add('tela_b',[0,0,0],[1,1,1],'#6b4a9b',null,TELA);
+  add('tela_bf',[0,0,0],[1,1,1],'#f4f0dc',null,TELA);
+  for(let i=0;i<9;i++){ const z=-.33+i*.075, y=hTela(1.0,z,4.1)+.03; add('box',[1.005,y-.045,z],[.008,.09,.012],'#f4f0dc',[0,0,.06*Math.sin(i*2.1)],{mt:3,rd:.002}); }
+  /* una manta doblada arriba de todo y otra enrollada al lado, sobre la tabla */
+  add('rbox',[.06,.83,.05],[.42,.07,.3],'#3a6ea5',[0,.32,.05],{mt:3,rd:.03});
+  add('rbox',[.06,.88,.05],[.4,.035,.29],'#5d8fc4',[0,.3,.04],{mt:3,rd:.015});
+  add('cyl',[-.68,.09,.12],[.17,.5,.17],'#c9763a',[PI/2,0,0],{mt:3,rd:.03});
+  add('cyl',[-.68,.09,.12],[.12,.505,.12],'#e8c07a',[PI/2,0,0],{mt:3,rd:.02});
   g.parts=M; }
 function heapFly(){ const g=INS.heap; if(!g) return; g.fly=0.001; }
 function heapTick(dt){ const g=INS.heap; if(!g||!g.fly) return; g.fly+=dt; const k=Math.min(1,g.fly/.8);

@@ -14,7 +14,7 @@ const A = a => '#mnu [data-a="' + a + '"]';
 await p.goto('file://' + file); await p.waitForTimeout(3000);
 for (const a of ['new', 'next', 'play']) { await p.click(A(a)); await p.waitForTimeout(300); }
 await p.waitForTimeout(1200);
-const toPC = () => p.evaluate(() => { const f = window.__capa.FURN.find(f => f.def.pc), c = window.__casa.cam; c.p[0] = f.x + (f.rot === 1 ? -.75 : f.rot === 3 ? .75 : 0); c.p[2] = f.z + (f.rot === 0 ? .75 : f.rot === 2 ? -.75 : 0); c.yaw = Math.atan2(c.p[0] - f.x, c.p[2] - f.z); });
+const toPC = () => p.evaluate(() => { const f = window.__capa.FURN.find(f => f.def.pc), c = window.__casa.cam; c.p[0] = f.x + Math.sin(f.rot * Math.PI / 2) * .75; c.p[2] = f.z + Math.cos(f.rot * Math.PI / 2) * .75; c.yaw = Math.atan2(c.p[0] - f.x, c.p[2] - f.z); });
 const tabs = () => p.evaluate(() => [...document.querySelectorAll('#phone .phtabs button')].filter(b => !b.hidden).map(b => b.textContent.replace(/\d+$/, '')));
 
 /* 1. la compu */

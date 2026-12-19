@@ -53,8 +53,11 @@ T('2.1 Esc salta todo: impresora instalada, pedido de Mora y el juego listo (sin
 r=await pg.evaluate(()=>{ const o=window.__ty.PH.list.find(x=>x.intro); return o?{nick:o.nick,state:o.state,tut:o.tut}:null; });
 T('2.2 el primer pedido es la maceta de Mora, ya aceptado', r&&r.nick==='Mora'&&r.state==='acc'&&r.tut, r);
 await pg.evaluate(()=>{ const o=window.__ty.PH.list.find(x=>x.intro); o.made=1; o.state='ready'; o.ring=0; });
-r=await pg.waitForFunction(()=>/^Mora:.*buscar/.test(document.querySelector('#cin .sb').textContent)&&document.querySelector('#cin .sb').classList.contains('on'),null,{timeout:60000}).then(()=>true,()=>false);
-T('2.3 cuando vuelve a buscarla, lo que dice Mora también sale con subtítulo', r);
+/* ahora habla recién al llegar a la ventana: se apura el reloj del juego hasta que llega */
+const subOk=()=>pg.evaluate(()=>/^Mora:.*buscar/.test(document.querySelector('#cin .sb').textContent)&&document.querySelector('#cin .sb').classList.contains('on'));
+r={lejos:null,ok:false}; for(let i=0;i<60&&!r.ok;i++){ r.ok=await subOk(); if(r.ok) break; const q=await pg.evaluate(()=>{ const c=window.__capa.CH.find(x=>x.sp&&x.sp.name==='Mora'&&x.order); const s=c?{x:+c.root.p[0].toFixed(1),st:c.state,dice:!!c.pickSay}:null; window.__ty.step(1,.05); return s; }); if(q&&r.lejos==null&&q.dice) r.lejos=q.x; await pg.waitForTimeout(300); }
+r=r.ok&&(r.lejos==null||r.lejos>4);
+T('2.3 cuando vuelve a buscarla habla recién al llegar a la ventana, y con subtítulo', r);
 await pg.screenshot({path:dir+'/6-vuelve.png'});
 T('2.4 sin errores', !pg.errs.length, pg.errs); await pg.close();
 
