@@ -6,8 +6,8 @@
      —el tiempo real es 1,5 × cool, menos con tuercas y con la habilidad—, puntería `cone`). El machete va primero: es el de arranque.
    - El machete es cuerpo a cuerpo: solo pega hasta MELEE metros (los golpes de más lejos no hacen nada) y no tira fogonazo.
    - AK-47 y minigun son automáticas: con E o el clic apretados siguen tirando (`HOLD`); la minigun primero tiene que girar.
-   - Dónde se consiguen: la Glock se gana con la historia de las tres misiones de Los Bichos (`glock.js`); el plano del AK-47 lo suelta
-     El Comisario al caer (queda en el piso) y con el plano se imprime en la impresora; la minigun está en un cajón tapado con una
+   - Dónde se consiguen: la Glock se gana con la historia de las tres misiones de Los Bichos (`glock.js`); el AK-47 es de El Comisario:
+     al bajarlo te lo llevás en una escena y un francotirador te baja a vos (aparecés en tu casa; las partidas viejas con el plano siguen igual); la minigun está en un cajón tapado con una
      lona en el taller de Marta (detrás de la pared, cuando ya se abrió). Z cambia de arma. */
 {
 const AR=window.__armas={};
@@ -17,7 +17,7 @@ const MELEE=1.9;
 const NEW=[
   {id:'machete',n:'machete',t:'Machete',art:'el',d:'Con el que arrancás. Cuerpo a cuerpo: pega fuerte, pero hay que estar al lado.',p:0,cool:.42,cone:.5,dmg:2,melee:1,how:'Lo tenés desde el principio.'},
   {id:'glock',n:'Glock',t:'Glock pintada',art:'la',d:'Semiautomática, liviana y rápida: un tiro por cada vez que apretás.',p:0,cool:.2,cone:.9,dmg:1,how:'No se vende: la tiene El Pintor, de Los Bichos. Preguntá en la parada del colectivo (desde el día 2).'},
-  {id:'ak47',n:'AK-47',t:'AK-47 impreso',art:'el',d:'Automático: dejá apretado y tira en ráfaga. Daño medio, cadencia alta.',p:0,cool:.075,cone:.86,dmg:1.3,auto:1,how:'No se vende: el plano lo tiene El Comisario. Con el plano, se imprime.'},
+  {id:'ak47',n:'AK-47',t:'AK-47 del Comisario',art:'el',d:'Automático: dejá apretado y tira en ráfaga. Daño medio, cadencia alta.',p:0,cool:.075,cone:.86,dmg:1.3,auto:1,how:'No se vende: es el de El Comisario. Bajalo y es tuyo.'},
   {id:'minigun',n:'minigun',t:'Minigun de Marta',art:'la',d:'Seis caños que giran: tarda en arrancar y después no para. Mucho plomo, poca puntería.',p:0,cool:.03,cone:.8,dmg:.6,auto:1,spin:.65,how:'No se vende: Marta la escondió en su taller.'}];
 GUNS.unshift(NEW[0]); GUNS.push(...NEW.slice(1));
 const W=()=>gunW(), isN=id=>NEW.some(g=>g.id===id);
@@ -177,11 +177,48 @@ Object.assign(TYC.lab,{arm_glock:()=>'Agarrar la Glock',arm_plano:()=>'Agarrar e
     if(a==='arm_mini'){ S.mini=1; give('minigun',true); sfx.p('maquina_deja'); sfx.p('rl_cinta',{d:.4}); toast('La minigun de Marta. Tarda en arrancar: dejá apretado. ('+stat(NEW[3])+')',false,5600); return true; }
     if(a==='arm_ak'){ if(money<120){ sfx.no(); toast('Te faltan $'+(120-money)+' para el filamento y los resortes',true,3000); return true; } money-=120; bump(); __DAY.spent+=120; S.akT=40; sfx.imprime(); toast('Imprimiendo el AK-47… tarda un rato.',false,3600); return true; }
     return pa(a); }; }
-/* El Comisario suelta el plano */
-{ const cd=cmsDown; cmsDown=function(c){ const p=c&&c.root&&c.root.p, S=A(); if(p&&!S.plano&&!S.pp){ S.pp=[p[0]+.6,p[2]+.3]; } cd(c); if(S.pp&&!S.plano) setTimeout(()=>toast('Al Comisario se le cayó un papel doblado. Andá a buscarlo.',false,5200),1500); }; }
+/* El Comisario cae: te llevás su arma y un francotirador te baja (Facu, diciembre 2026: «al matar al comisario te dan su arma en una animación,
+   te dan un tiro desde un francotirador y aparecés en tu casa»). Escena con el motor de la llegada (intro.js): te agachás junto a él, levantás su
+   AK-47, un brillo en una terraza, el tiro, caés y todo se pone negro; despertás en tu casa con el AK-47 (ya no hay plano que imprimir).
+   Esc la salta y deja todo igual que al terminarla. Las partidas viejas que ya tenían el plano tirado o guardado siguen como antes. */
+const CMSC={};
+function cmsFin(){ const S=A(); if(!own('ak47')){ give('ak47',true); S.plano=1; S.pp=null; S.akT=0; }
+  if(!CMSC.casa){ CMSC.casa=1; wakeHome(); TY.hp=70; TY.en=Math.max(TY.en,30); CLK.min+=120; }
+  const e=window.__intro&&window.__intro.el; if(e) e.classList.remove('hit','dark'); }
+function* cmsEscena(c){ const I=window.__intro, {wait,line,move,pose,yawTo}=I.S, p=c.root.p, fr=c.root.fr?1:0;
+  const dx=p[0]-cam.p[0], dz=p[2]-cam.p[2], d=Math.hypot(dx,dz)||1, ux=dx/d, uz=dz/d, ax=p[0]-ux*.95, az=p[2]-uz*.95;
+  GUN.on=false; gunLook();
+  move([ax,1.02,az,yawTo(p[0],p[2],ax,az),-.62],1.5);
+  yield line('vos','(Se terminó, Comisario.)',2.2);
+  yield line('vos','(Su fierro. Un AK-47 con el número limado y el sello de la comisaría en la culata.)');
+  give('ak47',true); const S=A(); S.plano=1; S.pp=null; S.akT=0; GUN.on=true; gunLook(); sfx.p('saca_arma'); sfx.p('rl_mete',{d:.35,v:.7});
+  const q=pose(); move([q[0],1.55,q[2],q[3]+.5,-.02],1.4);
+  yield line('vos','(Pesa más de lo que parece. Y está caliente todavía.)',2.4);
+  /* el francotirador: en una terraza, a unos 70 m, de costado */
+  const yaw=cam.yaw+.5, fx=-Math.sin(yaw), fz=-Math.cos(yaw), sn=[cam.p[0]+fx*70,13,cam.p[2]+fz*70];
+  if(window.__fx){ window.__fx.add({k:8,ps:2,p:sn,fr,T:1.6,s0:.5,s1:1.1,c:[1,.95,.75],al:.9,tag:'mira'}); window.__fx.add({k:1,p:sn,fr,T:.25,s0:.4,s1:.7,c:[1,1,.9],c2:[1,.85,.4],al:.6,dl:.9,tag:'mira'}); }
+  yield line('vos','(¿Qué es ese brillo en la terraza?)',1.6);
+  const eye=[cam.p[0],1.4,cam.p[2]];
+  sfx.at('tiro_ak',sn,{r:.62,v:1.6}); if(window.__fx){ window.__fx.add({k:1,p:sn,fr,T:.09,s0:.8,s1:1.4,c:[1,.9,.5],c2:[1,.55,.2],al:.85,tag:'fogonazo'}); }
+  { const d=[eye[0]-sn[0],eye[1]-sn[1],eye[2]-sn[2]], L=Math.hypot(d[0],d[1],d[2]), T=.11; CMSC.bala=[sn,eye];   // la bala, una raya de luz que viene de la terraza
+    if(window.__fx) window.__fx.add({k:2,md:1,p:sn.slice(),fr,v:[d[0]/T,d[1]/T,d[2]/T],ax:[d[0]/L,d[1]/L,d[2]/L],len:2.2,T,ln:1,s0:.03,s1:.03,c:[1,.95,.7],c2:[1,.6,.2],al:0,tag:'bala'}); }
+  yield wait(.12);
+  I.el.classList.add('hit'); sfx.p('golpe_carne',{v:1.4}); sfx.dolor&&sfx.dolor(); GUN.on=false; gunLook();
+  const q2=pose(); move([q2[0]-fx*.4,.32,q2[2]-fz*.4,q2[3]+.9,.75],1.0);
+  yield wait(.35); I.el.classList.add('dark');
+  yield line('radio','«Le di. El fierro dejalo, que está marcado. Que lo levante la ambulancia del barrio.»',3.4);
+  CMSC.caida={y:+cam.p[1].toFixed(2),dark:I.el.classList.contains('dark'),zona:ZONE};   // cómo estaba al caer (para la prueba)
+  cmsFin(); yield wait(.4);
+  I.el.classList.remove('hit','dark'); yield wait(.9);
+  yield line('vos','(...Estoy en mi casa. ¿Quién me trajo? El AK-47 sigue acá.)');
+}
+{ const cd=cmsDown; cmsDown=function(c){ cd(c); const I=window.__intro;
+    if(!c||!c.root||!I||!I.run||own('ak47')||I.on){ if(!own('ak47')){ give('ak47',true); const S=A(); S.plano=1; S.pp=null; } return; }
+    CMSC.casa=0; CMSC.caida=null; CMSC.n=(CMSC.n||0)+1; I.skipF=cmsFin; I.endF=()=>{ cmsFin(); CMSC.aviso=(CMSC.aviso||0)+1; toast('El AK-47 del Comisario es tuyo. Automático: dejá apretado para tirar en ráfaga. ('+stat(NEW[2])+')',false,6000); };
+    setTimeout(()=>{ if(!I.on) I.run(cmsEscena(c),'comisario'); },700); }; }
 { const tk=TYC.tick; TYC.tick=function(dt){ tk.call(TYC,dt); pkTick(dt); }; }
 /* partidas: el machete siempre es tuyo; las nuevas arrancan con él en la mano */
 { const ap=TYC.apply; TYC.apply=function(s){ ap.call(TYC,s); if(!TY.gun) TY.gun='machete'; gunLook(); }; }
 if(!TY.gun) TY.gun='machete'; gunLook();
-Object.assign(AR,{look:()=>gunLook(),NEW,FP,PG,PL,PM,MP,BUS,MELEE,pkTick});
+Object.assign(AR,{look:()=>gunLook(),NEW,FP,PG,PL,PM,MP,BUS,MELEE,pkTick,CMSC,cmsFin,cmsDown:c=>cmsDown(c)});
 }
