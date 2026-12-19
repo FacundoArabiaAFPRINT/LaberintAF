@@ -4865,7 +4865,7 @@ function drawWeb(){ const busy=P.state!=='idle', L=WEB.list;
   $('shopmoney').textContent='Tenés $'+money+'. En el canasto: '+WEB.box.length+'. Cobrado por la web: $'+WEB.paid+'.';
   $('cards').innerHTML=L.length?L.map(o=>{ const st=o.state, nm=o.pr.name.replace(/^(unas|unos|una|un) /,'');
     const btn=st==='new'?(busy?'<button type="button" disabled>Impresora ocupada</button>':'<button type="button" data-w="'+o.id+'">Mandar a imprimir</button>')+'<button type="button" class="alt" data-wx="'+o.id+'">Rechazar</button>':
-      '<button type="button" disabled>'+(st==='printing'?'Imprimiendo':st==='printed'?'Lista: andá a embalarla':'En tus manos: llevala al correo')+'</button>';
+      '<button type="button" disabled>'+(st==='cola'?'En cola: sale del depósito':st==='printing'?'Imprimiendo':st==='printed'?'Lista: andá a embalarla':'En tus manos: llevala al correo')+'</button>';
     return '<div class="card"><h3><i class="pico" style="--f:'+o.col+';--a:'+o.col+'"></i>#'+o.id+' · '+nm+'</h3><p class="tg">Compra de '+o.nick+'</p><div class="st"><span>Paga</span><span>$'+o.price+'</span></div>'+
       '<div class="st"><span>Vence en</span><span data-left="'+o.id+'">'+Math.ceil(o.left)+' s</span></div><div class="wbar"><i style="width:'+(o.left/o.max*100)+'%"></i></div>'+btn+'</div>'; }).join(''):'<p class="tg">No hay pedidos por ahora. Llegan solos mientras la compu esté conectada.</p>'; }
 function drawShop(){ const web=shopMode==='web'; $('tabs').hidden=web; $('tests').hidden=true; if(web){ drawWeb(); return; } $('shopt').textContent='TIENDA';
@@ -6471,7 +6471,7 @@ function staffTick(dt){ if(!started) return;
   const hd=TYC.houseDo; TYC.houseDo=function(a){ if(a==='dclean'){ if(SNEAR>=0) dirtClean(SNEAR); sfx.p('limpia_cama',{r:.7}); return true; } return hd.call(TYC,a); };
   TYC.lab.dclean=()=>'Limpiar';
   const ap=TYC.apply; TYC.apply=function(s){ ap.call(TYC,s); for(const k in SJ) SJ[k]=null; if(TY.rau&&TY.rau.st==='back'){ TY.rau.st='out'; TY.rau.t=6; } TY.dirt=(TY.dirt||[]).filter(i=>i>=0&&i<DSPOT.length); dirtSync(); };
-  Object.assign(window.__ty,{SJ,DSPOT,DN,dirtAdd,dirtClean,dirtSync,dirtAim,rauList,kevPick,normaPick,staffTick}); }
+  Object.assign(window.__ty,{SJ,sjGo,sjClaimed,DSPOT,DN,dirtAdd,dirtClean,dirtSync,dirtAim,rauList,kevPick,normaPick,staffTick}); }
 
 /* ============ el taller: una nave en el Centro que reemplaza al galpón del fondo ============ */
 /* Por dentro vive en las mismas coordenadas de la casa, pero lejos (fuera de la vista del barrio).
@@ -11665,6 +11665,7 @@ setInterval(()=>{ if(phOpen&&phTab==='ven'&&!document.querySelector('#phbody :fo
    Estado: TY.cm = {a: {con, pro, neg} la fama, vm máquinas vendidas, dec impresoras secuestradas, cl clausura hasta el día,
    dd día del diario, dn próximo diario, sn próxima sociedad, fv próximo favor, rd última redada, gd día del último regalo, tl día de los talleres}. */
 {
+const JL=(k,v)=>window.__jfLoss&&window.__jfLoss(k,v);   // el tablero del jefe (jefe.js): dónde se pierde plata
 const CAM=window.__caminos={};
 const S=()=>{ const s=TY.cm||(TY.cm={}); s.a=Object.assign({con:0,pro:0,neg:0},s.a||{}); s.dec=s.dec||[]; s.vm=s.vm||0; return s; };
 CAM.S=S;
@@ -11767,7 +11768,7 @@ function redada(t){ const s=S(), a=af(), k=1-.35*rk('abogado'), L=[];
     if(n>0){ L.push('Del depósito se llevaron '+n+' piezas. «Pruebas».'); if(typeof invSync==='function') invSync(); }
     if(!L.length) L.push('<b>Allanamiento.</b> Revolvieron todo el taller y no encontraron nada. Te dejaron el desorden de regalo.'); }
   else if(tipo==='clausura'){ const d=Math.max(1,3-rk('abogado')); s.cl=CLK.day+d-1; L.push('<b>Clausura.</b> Te pusieron una faja en la puerta: '+d+(d>1?' días':' día')+' sin vidriera y con la mitad de la gente que entra.'); }
-  else { const f=Math.min(Math.max(0,money),Math.round((60+a.neg*2)*SKF.fine()*k)); money-=f; bump(); __DAY.spent+=f; L.push('<b>Redada.</b> No encontraron nada, pero igual te hicieron una multa de $'+f+'. «Por las dudas».'); }
+  else { const f=Math.min(Math.max(0,money),Math.round((60+a.neg*2)*SKF.fine()*k)); JL('Redadas',f); money-=f; bump(); __DAY.spent+=f; L.push('<b>Redada.</b> No encontraron nada, pero igual te hicieron una multa de $'+f+'. «Por las dudas».'); }
   s.rd=CLK.day; sus=Math.min(5,sus+1); setSus(); CAM.n.redadas++; return L; }
 CAM.redada=redada; CAM.n.redadas=0;
 /* la chance de una redada por mañana (negro.js la cambia según el calor) */
@@ -11790,7 +11791,7 @@ CAM.riesgo=()=>{ const a=af(); return a.neg>=35?(a.neg-30)/140*(TY.red>=CLK.day?
     if(a.con>=40&&!(TY.rv&&TY.rv.dead)&&Math.random()<.2){ TYC.rep(-.03); L.push('El Tano anda diciendo que tus piezas se rompen. Te tiene en la mira.'); }
     /* proveedor: competidores y garantías */
     if(a.pro>=50&&typeof rvOn==='function'&&rvOn()){ TY.rv.str=Math.min(100,TY.rv.str+4); if(CLK.day%3===0) L.push('PlastiMundo bajó los precios otra vez: te declaró la guerra.'); }
-    for(let i=0;i<Math.min(6,s.vm);i++) if(Math.random()<.05){ const c=Math.round(40*(rk('garant')?.5:1)); money-=c; bump(); __DAY.spent+=c; if(rk('garant')) fama('con',1); else fama('pro',-1); L.push('Reclamo de garantía: una de las impresoras que vendiste vino con el extrusor tapado. Arreglo: -$'+c+'.'); }
+    for(let i=0;i<Math.min(6,s.vm);i++) if(Math.random()<.05){ const c=Math.round(40*(rk('garant')?.5:1)); JL('Garantías',c); money-=c; bump(); __DAY.spent+=c; if(rk('garant')) fama('con',1); else fama('pro',-1); L.push('Reclamo de garantía: una de las impresoras que vendiste vino con el extrusor tapado. Arreglo: -$'+c+'.'); }
     if(L.length){ const el=$('dayl'); if(el) el.insertAdjacentHTML('beforeend',L.map(t=>'<p>'+t+'</p>').join('')); }
     return r; }; }
 function socio(){ let o=null; for(let i=0;i<8;i++){ o=TYC.gen(false); if(!o.shady) break; } if(!o||o.shady) return null; const q=6+Math.floor(Math.random()*5);
@@ -11879,6 +11880,7 @@ CAM.camHTML=camHTML;
    estante, r {color: rollos CAPA}, v {web, taller, contr} vendidos, k {m1, m2} kits armados, kv kits vendidos, ct contratos, of ofertas, od día de
    las ofertas, fl fallas vistas, hecho rollos hechos}. */
 {
+const JL=(k,v)=>window.__jfLoss&&window.__jfLoss(k,v);   // el tablero del jefe (jefe.js): dónde se pierde plata
 const PV=window.__proveedor={};
 const S=()=>{ const s=TY.pv||(TY.pv={}); s.up=s.up||0; s.pel=s.pel||0; s.scr=s.scr||0; s.t=s.t||0; if(s.own==null) s.own=1; s.r=s.r||{}; s.v=Object.assign({web:0,taller:0,contr:0},s.v||{});
   s.k=Object.assign({m1:0,m2:0},s.k||{}); s.kv=s.kv||0; s.ct=s.ct||[]; s.of=s.of||[]; s.hecho=s.hecho||0; return s; };
@@ -12016,7 +12018,7 @@ function entrega(c){ const s=S(), L=[];
   if(q>=c.q){ const v=c.p*c.q; cobra(v,'contr',c.q); s.v.contr+=c.kit?0:c.q; c.hechas++; fama('pro',1.5); c.dia=CLK.day+c.cada;
     if(c.hechas>=c.veces){ cobra(c.pr,'contr',0); fama('pro',3); fama('con',1); L.push('<b>'+c.n+'</b>: última entrega de '+que+' (+'+$$(v)+') y te pagaron el premio por cumplir: +'+$$(c.pr)+'.'); c.fin=1; }
     else L.push(c.n+' se llevó '+c.q+' '+que+': +'+$$(v)+'. Próxima entrega: día '+c.dia+'.'); }
-  else { const m=Math.round(c.p*c.q*.25); if(q){ cobra(c.p*q,'contr',q); } money-=m; bump(); __DAY.spent+=m; c.mal++; fama('pro',-2); c.dia=CLK.day+c.cada;
+  else { const m=Math.round(c.p*c.q*.25); JL('Contratos',m); if(q){ cobra(c.p*q,'contr',q); } money-=m; bump(); __DAY.spent+=m; c.mal++; fama('pro',-2); c.dia=CLK.day+c.cada;
     if(c.mal>=2){ TYC.rep(-.05); L.push('<b>'+c.n+'</b> rescindió el contrato: dos entregas incompletas. Multa: -'+$$(m)+'.'); c.fin=1; }
     else L.push('<b>'+c.n+'</b>: no llegaste ('+q+' de '+c.q+' '+que+'). Multa: -'+$$(m)+'. Una más y se cae el contrato.'); }
   return L; }
@@ -12157,6 +12159,7 @@ P.pvsell=m=>vender(m);
    mq {id: n} máquinas truchas, cx calor de lo que hiciste, auto lavado de Norma a la noche, v {puesto, mq, lav, com} acumulados,
    d {neg, lav, net, exc, ins} del día (se reinicia a la mañana), insp inspección pendiente}. */
 {
+const JL=(k,v)=>window.__jfLoss&&window.__jfLoss(k,v);   // el tablero del jefe (jefe.js): dónde se pierde plata
 const NX=window.__negro={};
 const S=()=>{ const s=TY.nx||(TY.nx={}); s.neg=s.neg||0; s.ct=Object.assign({turco:0,norma:0,flaco:0},s.ct||{}); s.pr=s.pr||''; s.mq=s.mq||{}; s.cx=s.cx||0;
   s.v=Object.assign({puesto:0,mq:0,lav:0,com:0},s.v||{}); s.d=Object.assign({neg:0,lav:0,net:0,exc:0},s.d||{}); return s; };
@@ -12200,7 +12203,7 @@ const cupo=()=>{ const s=S(); return Math.round(60+.5*Math.max(0,__DAY.earn-s.d.
 const resto=()=>Math.max(0,cupo()-S().d.lav);
 NX.cupo=cupo; NX.resto=resto; NX.com=COM;
 function lavar(n,quiet){ const s=S(); n=Math.min(Math.round(n),s.neg); if(n<=0) return 0; const r=resto(), exc=Math.max(0,n-r), com=Math.round(n*COM()), net=n-com;
-  s.neg-=n; s.d.lav+=n; s.d.net+=net; s.d.exc+=exc; s.v.lav+=n; s.v.com+=com; money+=net; bump(); __DAY.earn+=net; if(NG()&&NG().anota) NG().anota('lavado',net,0);
+  JL('Lavado',com); s.neg-=n; s.d.lav+=n; s.d.net+=net; s.d.exc+=exc; s.v.lav+=n; s.v.com+=com; money+=net; bump(); __DAY.earn+=net; if(NG()&&NG().anota) NG().anota('lavado',net,0);
   if(exc>0){ s.cx+=exc/40; }
   if(!quiet){ sfx.p('caja_reg'); toast('Pasaste '+$$(n)+' por la caja: entran '+$$(net)+' (comisión '+$$(com)+')'+(exc?'. Pasaste el cupo por '+$$(exc)+': se nota.':''),!!exc,3600); }
   dirty=1; return net; }
@@ -12238,7 +12241,7 @@ NX.venderMq=venderMq;
 function secuestraTruchas(){ const s=S(), T=TY.sto||{}, L=[]; let n=0;
   for(const id of Object.keys(s.mq)){ let q=s.mq[id]; while(q>0){ q--; if(T[id]>0){ T[id]--; if(!T[id]) delete T[id]; n++; continue; }
       const f=FURN.find(f=>f.def.unit&&f.def.unit.id===id&&f.u&&f.u.st==='idle'&&!(placing&&placing.obj===f)); if(f){ rmFurn(f); if(typeof setComf==='function') setComf(); n++; } } delete s.mq[id]; }
-  if(n){ const f=Math.round(40*n*SKF.fine()); money-=f; bump(); __DAY.spent+=f; L.push('Se llevaron '+n+(n>1?' impresoras':' impresora')+' sin factura (las del Flaco) y te multaron con '+$$(f)+'. Esas no vuelven.'); }
+  if(n){ const f=Math.round(40*n*SKF.fine()); JL('Redadas',f); money-=f; bump(); __DAY.spent+=f; L.push('Se llevaron '+n+(n>1?' impresoras':' impresora')+' sin factura (las del Flaco) y te multaron con '+$$(f)+'. Esas no vuelven.'); }
   return L; }
 
 /* ---------- la protección ---------- */
@@ -12254,7 +12257,7 @@ function dejar(){ const s=S(); if(!s.pr) return; const P=PRT[s.pr]; s.pr=''; s.p
 NX.dejar=dejar;
 function cuota(){ const s=S(); if(!s.pr||CLK.day<s.prD) return null; const P=PRT[s.pr];
   if(s.neg>=P.p){ s.neg-=P.p; s.prD=CLK.day+7; return P.n+' pasó a cobrar la cuota: -'+$$(P.p)+' de la negra.'; }
-  const b=Math.round(P.p*1.5); if(money>=b){ money-=b; bump(); __DAY.spent+=b; s.prD=CLK.day+7; return P.n+' pasó a cobrar y no tenías negra: se la llevaron en blanco, con recargo. -'+$$(b)+'.'; }
+  const b=Math.round(P.p*1.5); if(money>=b){ JL('Recargo de la protección',b-P.p); money-=b; bump(); __DAY.spent+=b; s.prD=CLK.day+7; return P.n+' pasó a cobrar y no tenías negra: se la llevaron en blanco, con recargo. -'+$$(b)+'.'; }
   const I=TY.inv||{}, n=Math.ceil(Object.values(I).reduce((a,b)=>a+b,0)/2); let q=n; for(const k of Object.keys(I)){ if(q<=0) break; const t=Math.min(I[k],q); I[k]-=t; q-=t; if(!I[k]) delete I[k]; }
   if(typeof invSync==='function') invSync(); s.pr=''; s.prD=0; s.cx+=8;
   return '<b>Represalia.</b> No tenías para la cuota de '+P.n+'. Entraron de noche y se llevaron '+n+' piezas del depósito. Ya no te cuidan.'; }
@@ -12279,9 +12282,9 @@ const CALN=c=>c<20?'tranqui':c<40?'se habla':c<60?'te miran':c<80?'te buscan':'t
     C.redada=function(t){ const s=S(), c=calor(), L=[];
       if(s.pr==='capo'&&Math.random()<.6){ L.push('<b>Te avisaron una hora antes.</b> El Capo cumple: escondiste la plata negra y lo trucho.'); L.push(...d0('multa')); return L; }
       if(c>=80&&!t){ L.push('<b>Operativo grande.</b> Vinieron dos patrulleros y un fiscal con chaleco. Se llevaron todo lo que olía raro.'); L.push(...d0('allana'),...d0('clausura'));
-        if(s.neg>0){ L.push('Encontraron la plata negra: -'+$$(s.neg)+'.'); s.neg=0; } L.push(...secuestraTruchas()); s.cx=Math.max(0,s.cx-25); return L; }
+        if(s.neg>0){ JL('Redadas',s.neg); L.push('Encontraron la plata negra: -'+$$(s.neg)+'.'); s.neg=0; } L.push(...secuestraTruchas()); s.cx=Math.max(0,s.cx-25); return L; }
       const R=d0(t); L.push(...R);
-      if(c>=55&&s.neg>0){ const q=Math.round(s.neg/2); s.neg-=q; L.push('Encontraron plata sin papeles en un cajón: se llevaron '+$$(q)+' de la negra.'); }
+      if(c>=55&&s.neg>0){ const q=Math.round(s.neg/2); JL('Redadas',q); s.neg-=q; L.push('Encontraron plata sin papeles en un cajón: se llevaron '+$$(q)+' de la negra.'); }
       if(R.length&&/Allanamiento/.test(R[0])) L.push(...secuestraTruchas());
       return L; };
     NX.redada0=d0; } }
@@ -12300,7 +12303,7 @@ function calma(){ const s=S(); s.cx=Math.max(0,s.cx*.85-1); }
     const exc=s.d.exc;
     const r=nd.apply(TYC,arguments); if(!TUT.done) return r; const L=[];
     if(nl) L.push('Norma pasó plata negra por la caja a la noche: entraron '+$$(nl)+'.');
-    if(exc>0&&Math.random()<Math.min(.85,exc/(cupo()+80))){ const m=Math.round(exc*.6); money-=m; bump(); __DAY.spent+=m; TYC.rep(-.1); s.cx+=10;
+    if(exc>0&&Math.random()<Math.min(.85,exc/(cupo()+80))){ const m=Math.round(exc*.6); JL('Rentas',m); money-=m; bump(); __DAY.spent+=m; TYC.rep(-.1); s.cx+=10;
       L.push('<b>Inspección de Rentas.</b> «Mucha venta para tan poco movimiento, ¿no?». Ayer pasaste '+$$(exc)+' de más por la caja. Multa: -'+$$(m)+'.'); }
     const q=cuota(); if(q) L.push(q);
     calma(); s.d={neg:0,lav:0,net:0,exc:0};
@@ -12395,6 +12398,236 @@ setInterval(()=>{ if(phOpen&&phTab==='tra'&&!document.querySelector('#phbody :fo
 #phbody .nx .nxmq{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;margin-top:6px}
 #phbody .nx .nxmq>div{display:flex;align-items:center;gap:8px;padding:5px 8px;border:2px solid var(--ink);border-radius:var(--r1);background:var(--paper);font-size:12.5px}
 #phbody .nx .nxmq span{flex:1}#phbody .nx .nxmq small{display:block;font-size:10.5px;font-weight:600;color:var(--gris)}#phbody .nx .nxmq button{font-size:12px;padding:4px 8px}`; document.head.appendChild(st); }
+}
+
+/* ============ El negocio, parte 5: de las manos a jefe (docs/el-negocio.md) ============
+   Pedido de Facu (diciembre 2026): «Tu rol: de las manos a jefe. Al principio imprimís, despegás y entregás vos; después lo hacen las máquinas y
+   la gente, y vos decidís, comprás, negociás y salís a las misiones. Siempre podés meter mano».
+   - Más gente por puesto: Yamila, segunda impresora (con Kevin y el fondo): trabaja a la par de él, sin pisarse (los trabajos se reservan).
+   - Kiara, empaque y tienda online (con la mesa de empaquetado): embala los envíos y los deja en el canasto del correo, y atiende la tienda
+     online: lo que hay en el depósito sale en el día; lo que no, lo pone en cola para imprimir y le avisa al cliente que tarda un poco más.
+   - Encargados por área (Patricia, producción, ya estaba): Ramiro, logística (con el taller de al lado: rollos 10% más baratos, compra los
+     pellets de la extrusora solo, Kiara embala más rápido) y Lorena, ventas (con la oficina: acepta sola los pedidos, la vidriera y la
+     web venden 20% más seguido y negocia 5% más por pedido).
+   - El tablero del jefe (pestaña «Jefe» de la compu): qué hacés vos y qué hace tu gente (las áreas del negocio y tu título, de «hacés todo
+     vos» a «dueño»), qué falta, dónde se traba (cuántas cosas esperan en cada paso y cuánto tardan en salir) y dónde se pierde la plata
+     (hoy y los últimos 7 días, con qué hacer).
+   Estado: TY.jf = {max el mejor título, h [{d día, c {categoría: $}}] los últimos 7 días, hoy {categoría: $}}. */
+{
+const JF=window.__jefe={};
+const S=()=>{ const s=TY.jf||(TY.jf={}); s.max=s.max||0; s.h=s.h||[]; s.hoy=s.hoy||{}; return s; };
+JF.S=S;
+const NG=()=>window.__negocio, NX=()=>window.__negro, PV=()=>window.__proveedor;
+const $$=v=>(v<0?'-$':'$')+Math.abs(Math.round(v)).toLocaleString('es-AR');
+const stage=()=>window.__empresa?window.__empresa.stage():0;
+const T_=()=>window.__ty;
+const hired=id=>!!TY.emp[id];
+
+/* ---------- la gente nueva ---------- */
+const NUEVOS=[
+ {id:'impre2',n:'Yamila, impresora',d:'Trabaja a la par de Kevin en las impresoras de la casa: cargan, imprimen y despegan los dos, sin pisarse. Escucha cumbia con un solo auricular, «para estar atenta».',w:18,at:[.9,-.35,-2.3],
+  why:()=>!hired('impre')?'Trabaja con Kevin: contratalo primero.':stage()<1?'Necesita el fondo (Empresa: la primera obra).':'',
+  sp:{name:'Yamila',role:'empleado',fem:1,S:.97,skin:'#c98a5e',top:'#ff8c42',pants:'#2b2d42',shoes:'#f4f0dc',hair:'#2a1a12',hat:'long',ex:'phones'}},
+ {id:'empaq',n:'Kiara, empaque y tienda online',d:'Embala los envíos, los deja en el canasto del correo y atiende la tienda online: lo que hay en el depósito sale en el día; lo que no, lo manda a imprimir.',w:16,at:[-.5,1.75,3],
+  why:()=>!FURN.some(f=>f.def.pack)?'Necesita la mesa de empaquetado (Tienda, muebles).':'',
+  sp:{name:'Kiara',role:'empleado',fem:1,S:.95,skin:'#f2c9a0',top:'#4cc9f0',pants:'#3a3d4d',shoes:'#15101f',hair:'#b5523b',hat:'bun',ex:'apron'}},
+ {id:'logis',n:'Ramiro, encargado de logística',d:'Negocia los rollos 10% más baratos, compra los pellets de la extrusora antes de que se acaben y organiza el empaque: Kiara embala el doble de rápido. Anda siempre con el celular en altavoz.',w:22,at:[-4.2,-4.2,1.57],
+  why:()=>stage()<2?'Necesita el taller de al lado.':'',
+  sp:{name:'Ramiro',role:'empleado',S:1.03,belly:.2,skin:'#e3a77c',top:'#5d8fc4',pants:'#2b2d42',shoes:'#3a2a1a',hair:'#5a3a22',hat:'sides',ex:'mustache'}},
+ {id:'ventas',n:'Lorena, encargada de ventas',d:'Contesta sola los pedidos que entran, la vidriera y la web venden 20% más seguido y negocia: cada pedido paga 5% más. Trabaja en la oficina de arriba.',w:24,at:[-392.0,-.9,-1.57],
+  why:()=>stage()<3?'Necesita la oficina de arriba.':'',
+  sp:{name:'Lorena',role:'empleado',fem:1,S:1.0,skin:'#d9a07a',top:'#ff4d6d',pants:'#15101f',shoes:'#15101f',hair:'#15101f',hat:'long',ex:'glasses'}}];
+for(const e of NUEVOS) if(!EMPS.some(x=>x.id===e.id)) EMPS.push(e);
+JF.NUEVOS=NUEVOS;
+Object.assign(ECHAT,{impre2:['Kevin dice que la impresora le habla. A mí no me dice nada.','Yo despego, él cuenta el anime. Equipo.','¿Esta pieza es de alguien o la adoptamos?'],
+  empaq:['Cinta, caja, cinta. Mi vida.','Este cliente pidió que se lo envuelva con amor. Le puse cinta de más.','Si el correo no viene, lo llevo yo. Mentira.'],
+  logis:['El rollo está 10% menos. No preguntes cómo.','Tengo un primo en Don Rollo. Tengo primos en todos lados.','Los pellets llegan mañana. O pasado. Llegan.'],
+  ventas:['Le subí el precio y me dio las gracias.','Contesté doce pedidos y un insulto.','Vender es escuchar. Y cobrar.']});
+/* en la Agencia: cada uno dice qué necesita */
+{ const ci=PANELS.changa.items; PANELS.changa.items=function(){ const L=ci.apply(this,arguments);
+    for(const e of NUEVOS){ const it=L.find(x=>x.n===e.n); if(!it||TY.emp[e.id]) continue; const w=e.why(); if(w){ it.d=e.d+' Cobra $'+wage(e)+' por día. '+w; it.ok=()=>false; } } return L; }; }
+
+/* ---------- Yamila: lo mismo que Kevin ---------- */
+function yamTick(){ const e=EMPS.find(x=>x.id==='impre2'), c=e&&e.c, SJ=T_().SJ; if(!hired('impre2')||!c||c.dead||!CH.includes(c)||e.away) return; const j=SJ[e.id]; if(j&&!j.home) return;
+  T_().kevPick(e); }
+
+/* ---------- Kiara: el empaque y la tienda online ---------- */
+const KTIME=()=>hired('logis')?1.4:2.8;
+function packSpot(){ const t=packT(); if(!t) return null; const th=t.g.r[1]; return {x:t.x+sin(th)*.72,z:t.z+cos(th)*.72,fx:t.x,fz:t.z}; }
+const enCanasto=o=>{ WEB.box.push(o); mailT=Math.min(mailT,10); };
+function kiaraTick(){ const e=EMPS.find(x=>x.id==='empaq'), c=e&&e.c, t=T_(), SJ=t.SJ; if(!hired('empaq')||!c||c.dead||!CH.includes(c)||e.away) return; const j=SJ[e.id]; if(j&&!j.home) return;
+  const sp=packSpot(); if(!sp) return;
+  /* 1) los envíos terminados (si no está el cadete, que los lleva él) */
+  if(!hired('cadete')){ const o=packNext(); if(o&&!t.sjClaimed('pk'+o.id))
+    return t.sjGo(e,'pk'+o.id,[Object.assign({},sp,{t:KTIME(),bend:1,fn:c=>{ if(o.boxed||o.sent||!PH.list.includes(o)) return; o.boxed=1; o.sent=1; enCanasto(o); sfx.at('embala',c.root.p,{v:.7}); phSig=''; if(typeof psSync==='function') psSync(); JF.n.env++; }})]); }
+  /* 2) la tienda online: lo que hay en el depósito sale; lo que no, a imprimir */
+  for(const o of WEB.list){ if((o.state!=='new'&&o.state!=='cola')||t.sjClaimed('wb'+o.id)) continue; const k=o.pr.id+'|'+o.col, I=TY.inv||{};
+    if((I[k]||0)>0) return t.sjGo(e,'wb'+o.id,[Object.assign({},sp,{t:KTIME(),bend:1,fn:c=>{ const I=TY.inv||{}; if((o.state!=='new'&&o.state!=='cola')||!WEB.list.includes(o)||!(I[k]>0)) return; I[k]--; if(!I[k]) delete I[k];
+        o.state='mailed'; const i=WEB.list.indexOf(o); if(i>=0) WEB.list.splice(i,1); enCanasto(o); sfx.at('embala',c.root.p,{v:.7}); if(typeof invSync==='function') invSync(); if(typeof psSync==='function') psSync(); phSig=''; JF.n.web++; }})]);
+    if(o.state==='new'){ o.state='cola'; o.left=Math.max(o.left,700); o.max=Math.max(o.max,700); encolaStk(k); JF.n.cola++; } }
+  return false; }
+/* sin Kiara, lo que estaba en cola vuelve a esperar al jugador */
+function colaSuelta(){ if(hired('empaq')) return; for(const o of WEB.list) if(o.state==='cola') o.state='new'; }
+/* un pedido de depósito de una pieza (como los del plan de producción) */
+function encolaStk(k){ const q=k.split('|'), pr=PRODUCTS.find(p=>p.id===q[0]); if(!pr) return;
+  let o=PH.list.find(x=>x.stk&&x.pr===pr&&x.col===q[1]); if(o){ o.qty+=1; } else { o={ph:1,id:PH.n++,nick:'Depósito',sp:CLIENTS[0],pr,col:q[1],col2:q[1],state:'acc',left:1e9,max:1e9,tut:false,shady:false,qty:1,done:0,inp:0,stk:1,val:0}; PH.list.push(o); } phSig=''; }
+JF.n={env:0,web:0,cola:0,acc:0,pel:0}; JF.kiara=()=>kiaraTick(); JF._confirm=()=>{ confirmPlace(); return !placing; }; JF.yam=()=>yamTick();
+
+/* ---------- los encargados ---------- */
+{ const m=SKF.mat; SKF.mat=function(){ return m.apply(SKF,arguments)*(hired('logis')?.9:1); };
+  const p=SKF.pay; SKF.pay=function(o){ return p.apply(SKF,arguments)*(hired('ventas')&&o&&!(o.pr&&o.pr.shady)?1.05:1); };
+  const ng=NG(); if(ng&&ng.CH){ for(const id of ['vid','web']){ const D=ng.CH[id], dt=D.dt; D.dt=function(){ return dt.apply(D,arguments)*(hired('ventas')?.8:1); }; } } }
+let lorT=0;
+function lorena(dt){ if(!hired('ventas')) return; lorT-=dt; if(lorT>0) return; lorT=3;
+  const n=PH.list.find(o=>o.state==='new'&&!o.shady&&!o.tut&&!(o.need&&typeof machN==='function'&&machN()<o.need));
+  if(n&&PH.list.filter(o=>o.state==='acc'&&!o.stk).length<10){ n.state='acc'; TYC.onAcc(n); phSig=''; JF.n.acc++; } }
+let ramT=0;
+function ramiro(dt){ if(!hired('logis')) return; ramT-=dt; if(ramT>0) return; ramT=5; const P=PV(); if(!P||!P.exF()) return; const s=P.S();
+  if(s.pel<1&&s.scr<3&&(window.__PCB||{}).pvpel){ const m0=money; window.__PCB.pvpel(); if(money<m0) JF.n.pel++; } }
+
+/* ---------- las áreas: quién hace qué ---------- */
+const lnLv=()=>(TY.ln&&TY.ln.lv)||0;
+const AR=[
+ ['Imprimir',()=>hired('impre')||lnLv()>=2,'Kevin, o el brazo de carga de la línea'],
+ ['Despegar y guardar',()=>hired('impre')||lnLv()>=1,'Kevin, o la cinta de la línea'],
+ ['Contestar pedidos',()=>hired('vende')||hired('impre')||hired('ventas'),'Susana, Kevin o Lorena'],
+ ['Entregar en la ventana',()=>hired('vende'),'Susana'],
+ ['Comprar filamento',()=>hired('compras')||!!(TY.up&&TY.up.repo),'Raúl, o la reposición de Don Rollo'],
+ ['Envíos',()=>hired('cadete')||hired('empaq'),'El Bocha o Kiara'],
+ ['Tienda online',()=>hired('empaq'),'Kiara'],
+ ['Llenar el depósito',()=>hired('impre')&&!!NG()&&Object.values(NG().S().plan).some(v=>v>0),'Kevin con un plan de producción (Ventas)'],
+ ['Limpieza y mantenimiento',()=>hired('limpia')||hired('tecnico'),'Norma o Rubén'],
+ ['Seguridad',()=>hired('sereno')||!!TY.prot,'Don Aníbal, o protección'],
+ ['Las cuentas',()=>hired('conta')||!!(TY.nx&&TY.nx.ct&&TY.nx.ct.norma),'Graciela (o Norma, la de la trastienda)']];
+JF.AR=AR;
+const TIT=[[0,'Hacés todo vos'],[2,'Tenés quien te dé una mano'],[5,'Encargado'],[8,'Jefe'],[10,'Dueño: el taller anda solo']];
+const cubiertas=()=>AR.filter(a=>a[1]()).length;
+const titulo=n=>{ let t=0; TIT.forEach((x,i)=>{ if(n>=x[0]) t=i; }); return t; };
+JF.cubiertas=cubiertas; JF.titulo=()=>TIT[titulo(cubiertas())][1];
+function ascenso(){ const s=S(), t=titulo(cubiertas()); if(t>s.max){ s.max=t; if(t>=1){ toast('Ahora sos: '+TIT[t][1]+'. Mirá el tablero en la compu (pestaña Jefe).',false,4200); sfx.n('marimba',[0,4,7],.12,{v:.8}); } } }
+
+/* ---------- qué falta ---------- */
+function falta(){ const L=[], A=PH.list.filter(o=>o.state==='acc'&&!o.made&&!o.tut&&pend(o)>0), add=(lv,t,f)=>L.push({lv,t,f});
+  const nf={}; for(const o of A) if((STOCK[o.col]||0)<needF(o)) nf[o.col]=(nf[o.col]||0)+1;
+  for(const c in nf) add(2,'Falta filamento '+COLN[c].toLowerCase()+' para '+nf[c]+(nf[c]>1?' pedidos':' pedido'),hired('compras')?'Raúl lo va a buscar si hay plata':'Comprá en la Tienda, o contratá a Raúl (Agencia)');
+  const late=PH.list.filter(o=>o.late&&o.state==='acc').length; if(late) add(2,late+(late>1?' pedidos atrasados: pagan menos':' pedido atrasado: paga menos'),'Más impresoras, o alguien que imprima mientras no estás');
+  const nw=PH.list.filter(o=>o.state==='new'&&!o.tut).length+WEB.list.filter(o=>o.state==='new').length; if(nw) add(1,nw+(nw>1?' pedidos esperan respuesta':' pedido espera respuesta'),'Contestalos en la compu, o que lo haga Susana, Kevin o Lorena');
+  const U=FURN.filter(f=>f.u&&f.u.m), fl=U.filter(f=>f.u.st==='fail').length+((P.state==='failed'||P.state==='waste')&&PR.vis?1:0), dn=U.filter(f=>f.u.st==='done').length+(P.state==='done'?1:0);
+  if(fl) add(2,fl+(fl>1?' impresoras con espagueti':' impresora con espagueti'),'Limpiala, o que la limpie Kevin o Norma');
+  if(dn) add(1,dn+(dn>1?' piezas terminadas sin despegar':' pieza terminada sin despegar'),'Despegala, o contratá a Kevin');
+  const idle=U.filter(f=>f.u.st==='idle').length; if(idle&&A.length&&!hired('impre')) add(1,idle+(idle>1?' impresoras paradas':' impresora parada')+' con trabajo pendiente','Kevin las hace andar solo');
+  const iv=T_().invN?T_().invN():0, ic=T_().invCap?T_().invCap():0; if(ic&&iv>=ic) add(1,'El depósito está lleno ('+iv+')','Más canales de venta (Ventas) o más estanterías de depósito');
+  const env=PH.list.filter(o=>o.dlv!=null&&!o.story&&o.made&&o.state==='acc'&&!o.boxed&&!o.sent&&!o.cad).length; if(env&&!hired('cadete')&&!hired('empaq')) add(1,env+(env>1?' envíos para embalar':' envío para embalar'),'Embalalos en la mesa, o contratá a Kiara o al Bocha');
+  const p=PV(); if(p&&p.exF&&p.exF()&&p.estado()==='sin pellets') add(1,'La extrusora está parada: sin pellets','Comprá pellets en Ventas, o que los compre Ramiro');
+  const x=NX(); if(x){ const s=x.S(), c=x.calor(); if(c>=60) add(2,'Calor '+c+': te están buscando','Lavá la negra, bajá lo trucho o arreglá con El Capo (Trastienda)'); else if(s.neg>=300) add(1,'Tenés '+$$(s.neg)+' en negro sin lavar','Lavala de a poco en la Trastienda'); }
+  if(money<TYC.costs()) add(2,'No llegás a los gastos de mañana ('+$$(TYC.costs())+')','Cobrá pedidos, vendé lo del depósito o achicá el equipo');
+  if(sus>=3) add(1,'Sospecha '+sus+'/5','Menos encargos turbios, o un abogado');
+  return L.sort((a,b)=>b.lv-a.lv); }
+JF.falta=falta;
+
+/* ---------- dónde se traba: lo que espera en cada paso ---------- */
+function traba(){ const dentro=PH.list.filter(o=>!o.tut), mach=[]; if(PR.vis&&PM) mach.push(PM); for(const f of FURN) if(f.u&&f.u.m) mach.push(f.u.m); for(const u of (typeof FARM!=='undefined'?FARM:[])) if(u.m) mach.push(u.m);
+  const at=hired('impre')||lnLv()>=2, ppm=mach.reduce((a,m)=>a+60/(PRINT_TIME*(m.time||1)),0)*(at?1:.5)*(hired('impre2')?1.15:1);
+  const st=[
+   ['Pedidos sin contestar',dentro.filter(o=>o.state==='new').length+WEB.list.filter(o=>o.state==='new').length,(hired('vende')||hired('impre')||hired('ventas'))?4:1.5,'Que conteste alguien: Susana, Kevin o Lorena'],
+   ['Piezas por imprimir',dentro.filter(o=>o.state==='acc'&&!o.made).reduce((a,o)=>a+Math.max(0,pend(o)),0),Math.max(.1,ppm),'Más impresoras, o que estén siempre atendidas'],
+   ['Para despegar o limpiar',FURN.filter(f=>f.u&&f.u.m&&(f.u.st==='done'||f.u.st==='fail')).length+(P.state==='done'||P.state==='failed'||P.state==='waste'?1:0),hired('impre')?6*(hired('impre2')?2:1):2,'Kevin (y Yamila) despegan solos'],
+   ['Para entregar o enviar',dentro.filter(o=>o.state==='acc'&&o.made&&!o.stk&&!o.sent&&!o.cad).length,(hired('vende')?3:1.2)+((hired('cadete')||hired('empaq'))?3:0),'Susana en la ventana; Kiara o el Bocha con los envíos'],
+   ['En el depósito para vender',T_().invN?T_().invN():0,(()=>{ const n=NG(); if(!n) return .5; let r=0; for(const id of ['vid','web']) if(n.CH[id].ok()) r+=60/n.CH[id].dt(); return Math.max(.2,r); })(),'Mejorá los canales o la publicidad (Ventas)']];
+  const R=st.map(([n,q,r,f])=>({n,q,r:+r.toFixed(2),min:q/r,f})); let mx=null; for(const x of R) if(x.q>0&&(!mx||x.min>mx.min)) mx=x;
+  return {R,mx}; }
+JF.traba=traba;
+
+/* ---------- dónde se pierde plata ---------- */
+const TIPS={'Sueldos':'¿Hace falta todo el equipo? Cada uno tiene que pagar su sueldo con lo que hace.','Alquiler':'Comprar la casa (Inmobiliaria) lo saca para siempre.','Fallas':'Rubén (mantenimiento), Patricia o impresoras mejores fallan menos.',
+  'Pedidos sin contestar':'Lorena o Susana los contestan antes de que se vayan.','Atrasos':'Más impresoras, o alguien que imprima cuando no estás.','Color equivocado':'Tené rollos de todos los colores: Raúl.',
+  'Clientes que se fueron':'Que alguien atienda la ventana: Susana.','Multas':'Menos turbio; Graciela (contadora) y un abogado bajan las multas.','Redadas':'Menos calor, o El Capo.','Lavado':'Norma cobra la mitad de comisión.',
+  'Pedidos web vencidos':'Kiara los manda a imprimir y les avisa a los clientes.','Luz':'Las industriales gastan más: que no estén paradas.','Contratos':'Tené rollos CAPA de sobra antes del día de entrega.','Garantías':'«Garantía en regla» (Proveedor).','Rentas':'No lavar más que el cupo del día.','Recargo de la protección':'Tené negra guardada para la cuota.'};
+const catOf=l=>{ const s=String(l).replace(/\s*\(.*$/,'').trim(); if(/^Luz/.test(s)) return 'Luz'; if(/^Sueldo/.test(s)) return 'Sueldos'; if(/^Alquiler/.test(s)) return 'Alquiler'; return s; };
+function pierde(cat,v){ v=Math.round(v); if(!(v>0)) return; const h=S().hoy; h[cat]=(h[cat]||0)+v; }
+window.__jfLoss=pierde; JF.pierde=pierde;
+/* fallas, atrasos, color equivocado, pedidos que se van, clientes que se van, multas */
+let fl0=null;
+const fallaC=()=>Math.round(rollP(10)/ROLL)+3;
+function fallas(){ const n=(TY.stats&&TY.stats.fails)||0; if(fl0==null){ fl0=n; return; } if(n>fl0) pierde('Fallas',(n-fl0)*fallaC()); fl0=n; }
+{ const op=TYC.onPaid; TYC.onPaid=function(o,amt){ const r=op.apply(TYC,arguments); if(o&&!o.stk&&!o.gear){ const v=TYC.val?TYC.val(o)*(o.qty||1):0; if(o.late) pierde('Atrasos',v*.5); else if(o.wrong) pierde('Color equivocado',v*.5); } return r; }; }
+{ const lo=TYC.lost; TYC.lost=function(o){ if(o&&!o.shady&&!o.tut) pierde('Pedidos sin contestar',TYC.val(o)*(o.qty||1)); return lo.apply(TYC,arguments); }; }
+{ const cw=cancelWeb; cancelWeb=function(o,why){ if(why&&o) pierde('Pedidos web vencidos',o.price||0); return cw.apply(this,arguments); }; }
+{ const lc=loseCustomer; loseCustomer=function(c,line){ if(c&&c.order&&!c.order.shady) pierde('Clientes que se fueron',TYC.val?TYC.val(c.order):15); return lc.apply(this,arguments); }; }
+{ const fm=fineMoney; fineMoney=function(n){ pierde('Multas',Math.round(n*SKF.fine())); return fm.apply(this,arguments); }; }
+/* los gastos del día (sueldos, alquiler, luz…): se anotan al cerrar */
+let lastRows=null;
+{ const dc=TYC.dayCosts; TYC.dayCosts=function(){ const r=dc.apply(TYC,arguments); lastRows=r.rows.slice(); if(r.rent>0) lastRows.push(['Alquiler','-$'+r.rent,true]); if(r.luz>0) lastRows.push(['Luz','-$'+r.luz,true]); return r; }; }
+{ const nd=TYC.newDay; TYC.newDay=function(){ const s=S(), c=Object.assign({},s.hoy);
+    if(lastRows) for(const w of lastRows){ if(!w[2]) continue; const v=+String(w[1]).replace(/[^\d]/g,''); if(v>0){ const k=catOf(w[0]); c[k]=(c[k]||0)+v; } }
+    lastRows=null; s.h.push({d:CLK.day,c}); while(s.h.length>7) s.h.shift(); s.hoy={};
+    const r=nd.apply(TYC,arguments);
+    if(TUT.done){ const n=cubiertas(); const el=$('dayl'); if(el&&n) el.insertAdjacentHTML('beforeend','<p>Tu gente cubre '+n+' de '+AR.length+' áreas del negocio: <b>'+TIT[titulo(n)][1]+'</b>.</p>'); }
+    return r; }; }
+function perdidas(){ const s=S(), sem={}; for(const e of s.h) for(const k in e.c) sem[k]=(sem[k]||0)+e.c[k]; for(const k in s.hoy) sem[k]=(sem[k]||0)+s.hoy[k];
+  return Object.keys(sem).map(k=>({k,hoy:s.hoy[k]||0,sem:sem[k],tip:TIPS[k]||''})).sort((a,b)=>b.sem-a.sem); }
+JF.perdidas=perdidas;
+
+/* ---------- el tic ---------- */
+let jT=0, pT=0;
+{ const tk=TYC.tick; TYC.tick=function(dt){ tk.apply(TYC,arguments); if(!started||!TUT.done) return;
+    lorena(dt); ramiro(dt);
+    jT-=dt; if(jT<=0){ jT=.7; if(!FIGHT&&!G.on){ yamTick(); kiaraTick(); } }
+    pT-=dt; if(pT<=0){ pT=1; fallas(); colaSuelta(); ascenso(); } }; }
+
+/* ---------- la pestaña Jefe de la compu ---------- */
+const LVC=['#2ec4b6','#ffb703','#ff4d6d'];
+function html(){ const n=cubiertas(), t=titulo(n), F=falta(), TR=traba(), PD=perdidas(); let h='';
+  /* quién hace qué */
+  h+='<div class="po emp-wide jf"><div class="poh"><span>De las manos a jefe</span><span>'+n+' de '+AR.length+' áreas a cargo de tu gente</span></div>';
+  h+='<div class="jftit">'+TIT.map((x,i)=>'<i class="'+(i<=t?'on':'')+(i===t?' cur':'')+'">'+x[1]+'</i>').join('')+'</div>';
+  h+='<div class="jfar">'+AR.map(a=>{ const on=a[1](); return '<div class="'+(on?'on':'')+'"><b>'+a[0]+'</b><small>'+(on?'Lo hace tu gente':'Lo hacés vos · '+a[2])+'</small></div>'; }).join('')+'</div>';
+  h+='<p class="eqtip">Siempre podés meter mano: lo que hagas vos se suma a lo que hace tu gente.</p></div>';
+  /* qué falta */
+  h+='<div class="po emp-wide jf"><div class="poh"><span>Qué falta</span><span>'+(F.length?F.length+(F.length>1?' cosas':' cosa'):'nada urgente')+'</span></div>';
+  h+=F.length?'<ul class="jfal">'+F.map(a=>'<li style="--c:'+LVC[a.lv]+'"><b>'+a.t+'</b><small>'+a.f+'</small></li>').join('')+'</ul>':'<p class="eqtip">Todo en orden. Aprovechá para salir a hacer una misión.</p>';
+  h+='</div>';
+  /* dónde se traba */
+  const mxm=Math.max(1,...TR.R.map(x=>x.min));
+  h+='<div class="po emp-wide jf"><div class="poh"><span>Dónde se traba</span><span>'+(TR.mx?'el cuello de botella: '+TR.mx.n.toLowerCase():'no se traba nada')+'</span></div><div class="jftr">';
+  for(const x of TR.R) h+='<div class="'+(TR.mx===x?'mx':'')+'"><span>'+x.n+'</span><b>'+x.q+'</b><i style="width:'+Math.max(x.q?4:0,Math.min(100,x.min/mxm*100)).toFixed(0)+'%"></i><small>'+(x.q?'sale en ~'+(x.min<1?'menos de 1':Math.round(x.min))+' min':'vacío')+'</small></div>';
+  h+='</div>'+(TR.mx?'<p class="eqtip"><b>'+TR.mx.n+':</b> '+TR.mx.f+'.</p>':'')+'</div>';
+  /* dónde se pierde plata */
+  const tot=PD.reduce((a,x)=>a+x.sem,0);
+  h+='<div class="po emp-wide jf"><div class="poh"><span>Dónde se pierde plata</span><span>últimos 7 días: '+$$(tot)+'</span></div>';
+  if(PD.length){ const mx=Math.max(1,...PD.map(x=>x.sem)); h+='<div class="jfpl">'+PD.slice(0,8).map(x=>'<div><span>'+x.k+'<small>'+x.tip+'</small></span><i style="width:'+Math.max(3,x.sem/mx*100).toFixed(0)+'%"></i><b>'+$$(x.sem)+'</b><em>hoy '+$$(x.hoy)+'</em></div>').join('')+'</div>'; }
+  else h+='<p class="eqtip">Todavía no hay números: se anotan día a día.</p>';
+  h+='</div>';
+  return h; }
+JF.html=html;
+{ const TB=document.querySelector('#phone .phtabs'), tab=document.createElement('button'); tab.type='button'; tab.id='ptJefe'; tab.dataset.pt='jefe'; tab.textContent='Jefe'; tab.hidden=true;
+  const emp=$('ptEmp'); if(emp) TB.insertBefore(tab,emp); else TB.appendChild(tab);
+  const pc=()=>!!(window.__pcx&&window.__pcx.on);
+  const dp=drawPhone; drawPhone=function(){ const on=pc()&&TUT.done, want=phTab==='jefe'&&on; if(phTab==='jefe'&&!on) phTab='ped'; if(want) phTab='neg'; dp(); if(want) phTab='jefe';
+    tab.hidden=!on; tab.classList.toggle('al',on&&!want&&falta().some(a=>a.lv===2));
+    if(want){ for(const b of TB.querySelectorAll('button')) b.classList.toggle('on',b===tab); $('phbody').innerHTML=html(); } else tab.classList.remove('on'); };
+  JF.tab=tab; }
+setInterval(()=>{ if(phOpen&&phTab==='jefe'&&!document.querySelector('#phbody :focus')) drawPhone(); },3000);
+
+{ const st=document.createElement('style'); st.textContent=`
+#phone .phtabs #ptJefe.al{position:relative}#phone .phtabs #ptJefe.al::after{content:'!';position:absolute;right:-6px;top:-8px;width:18px;height:18px;border-radius:50%;background:var(--hot);color:#fff;border:2px solid var(--ink);font:400 13px/16px var(--display)}
+#phbody .jf .jftit{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+#phbody .jf .jftit i{font-style:normal;font-size:11.5px;font-weight:700;padding:3px 9px;border:2px solid var(--ink);border-radius:var(--r1);background:var(--paper2);opacity:.55}
+#phbody .jf .jftit i.on{opacity:1;background:#e2f7d2}#phbody .jf .jftit i.cur{background:var(--sun);box-shadow:3px 3px 0 var(--ink);font:400 16px/1.1 var(--display);letter-spacing:.8px;transform:rotate(-1.5deg)}
+#phbody .jf .jfar{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}
+#phbody .jf .jfar>div{padding:5px 8px;border:2px solid var(--ink);border-radius:var(--r1);background:var(--paper2)}#phbody .jf .jfar>div.on{background:#e2f7d2}
+#phbody .jf .jfar b{display:block;font-size:12.5px}#phbody .jf .jfar small{display:block;font-size:10.5px;font-weight:600;color:var(--gris)}
+#phbody .jf .jfal{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
+#phbody .jf .jfal li{border:2px solid var(--ink);border-left:9px solid var(--c);border-radius:var(--r1);background:var(--paper);padding:5px 9px}
+#phbody .jf .jfal b{display:block;font-size:13px}#phbody .jf .jfal small{font-size:11px;font-weight:600;color:var(--gris)}
+#phbody .jf .jftr{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+#phbody .jf .jftr>div{display:grid;grid-template-columns:170px 34px 1fr 110px;align-items:center;gap:8px;font-size:12px;font-weight:600;padding:2px 4px;border-radius:4px}
+#phbody .jf .jftr>div.mx{background:#ffd9de;outline:2px solid var(--ink)}#phbody .jf .jftr b{text-align:right;font:400 17px/1 var(--display)}
+#phbody .jf .jftr i{height:12px;border:2px solid var(--ink);border-radius:3px;background:var(--teal)}#phbody .jf .jftr .mx i{background:var(--hot)}#phbody .jf .jftr small{color:var(--gris)}
+#phbody .jf .jfpl{display:flex;flex-direction:column;gap:5px;margin-top:6px}
+#phbody .jf .jfpl>div{display:grid;grid-template-columns:minmax(180px,1.4fr) 1fr 70px 70px;align-items:center;gap:8px;font-size:12.5px;font-weight:700}
+#phbody .jf .jfpl small{display:block;font-size:10.5px;font-weight:600;color:var(--gris)}#phbody .jf .jfpl i{height:12px;border:2px solid var(--ink);border-radius:3px;background:var(--hot)}
+#phbody .jf .jfpl b{text-align:right}#phbody .jf .jfpl em{font-style:normal;font-size:11px;color:var(--gris);text-align:right}`; document.head.appendChild(st); }
 }
 
 requestAnimationFrame(frame);

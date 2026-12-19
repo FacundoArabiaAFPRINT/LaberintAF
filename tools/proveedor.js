@@ -12,6 +12,7 @@
    estante, r {color: rollos CAPA}, v {web, taller, contr} vendidos, k {m1, m2} kits armados, kv kits vendidos, ct contratos, of ofertas, od día de
    las ofertas, fl fallas vistas, hecho rollos hechos}. */
 {
+const JL=(k,v)=>window.__jfLoss&&window.__jfLoss(k,v);   // el tablero del jefe (jefe.js): dónde se pierde plata
 const PV=window.__proveedor={};
 const S=()=>{ const s=TY.pv||(TY.pv={}); s.up=s.up||0; s.pel=s.pel||0; s.scr=s.scr||0; s.t=s.t||0; if(s.own==null) s.own=1; s.r=s.r||{}; s.v=Object.assign({web:0,taller:0,contr:0},s.v||{});
   s.k=Object.assign({m1:0,m2:0},s.k||{}); s.kv=s.kv||0; s.ct=s.ct||[]; s.of=s.of||[]; s.hecho=s.hecho||0; return s; };
@@ -149,7 +150,7 @@ function entrega(c){ const s=S(), L=[];
   if(q>=c.q){ const v=c.p*c.q; cobra(v,'contr',c.q); s.v.contr+=c.kit?0:c.q; c.hechas++; fama('pro',1.5); c.dia=CLK.day+c.cada;
     if(c.hechas>=c.veces){ cobra(c.pr,'contr',0); fama('pro',3); fama('con',1); L.push('<b>'+c.n+'</b>: última entrega de '+que+' (+'+$$(v)+') y te pagaron el premio por cumplir: +'+$$(c.pr)+'.'); c.fin=1; }
     else L.push(c.n+' se llevó '+c.q+' '+que+': +'+$$(v)+'. Próxima entrega: día '+c.dia+'.'); }
-  else { const m=Math.round(c.p*c.q*.25); if(q){ cobra(c.p*q,'contr',q); } money-=m; bump(); __DAY.spent+=m; c.mal++; fama('pro',-2); c.dia=CLK.day+c.cada;
+  else { const m=Math.round(c.p*c.q*.25); JL('Contratos',m); if(q){ cobra(c.p*q,'contr',q); } money-=m; bump(); __DAY.spent+=m; c.mal++; fama('pro',-2); c.dia=CLK.day+c.cada;
     if(c.mal>=2){ TYC.rep(-.05); L.push('<b>'+c.n+'</b> rescindió el contrato: dos entregas incompletas. Multa: -'+$$(m)+'.'); c.fin=1; }
     else L.push('<b>'+c.n+'</b>: no llegaste ('+q+' de '+c.q+' '+que+'). Multa: -'+$$(m)+'. Una más y se cae el contrato.'); }
   return L; }
