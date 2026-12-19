@@ -560,20 +560,11 @@ float iline(vec2 q,float w){ float u=q.x, id=floor(u), f=abs(fract(u)-0.5), aa=f
   return (1.0-smoothstep(ww-aa,ww+aa,f))*step(0.004,ww)*(1.0-smoothstep(0.28,0.6,aa)); }
 vec2 iplane(vec3 p,vec3 n){ vec3 a=abs(n); return a.y>0.7?p.xz:(a.x>a.z?vec2(p.z,p.y):vec2(p.x,p.y)); }
 float ioct(float dist,out float fr){ float lg=log2(max(dist,0.5)*1.5), oc=floor(lg); fr=lg-oc; return exp2(oc); }
-float hatch(vec3 p,vec3 n,float dist,float dens){ vec2 s=iplane(p,n); float fr, sp=ioct(dist,fr)*0.019;
-  vec2 d1=vec2(s.x+s.y,s.x-s.y)*0.7071;
-  float pat=smoothstep(0.36,0.58,ivn(s*0.9+3.7)*0.65+ivn(s*2.7+1.3)*0.35);   // se raya por manchas, no todo parejo
-  float a=mix(iline(d1/sp,0.13*dens),iline(d1/(sp*2.0)+7.3,0.13*dens),fr);
-  return a*pat*(1.0-smoothstep(45.0,80.0,dist)); }
-float hatch2(vec3 p,vec3 n,float dist,float dens){ vec2 s=iplane(p,n); float fr, sp=ioct(dist,fr)*0.024;   // rayado cruzado: para la sombra más honda
-  vec2 d2=vec2(s.x-s.y*0.5,s.x*0.5+s.y)*0.894;
-  return mix(iline(d2.yx/sp+2.1,0.12*dens),iline(d2.yx/(sp*2.0)+5.9,0.12*dens),fr)*(1.0-smoothstep(45.0,80.0,dist)); }
-float iscr1(vec2 q){ vec2 id=floor(q), f=fract(q)-0.5; float r=ih2(id+0.37); if(r>0.3) return 0.0;
-  float a=(ih2(id+7.1)-0.5)*1.1+0.785; vec2 d=vec2(cos(a),sin(a)), c0=(vec2(ih2(id+1.3),ih2(id+2.9))-0.5)*0.36, pq=f-c0;
-  float L=0.12+0.2*ih2(id+4.4), t=clamp(dot(pq,d),-L,L), ds=length(pq-d*t), aa=max(fwidth(q.x),fwidth(q.y))+0.0002, w=0.016*(1.0-abs(t)/L*0.7);
-  return (1.0-smoothstep(w-aa,w+aa,ds))*(1.0-smoothstep(0.1,0.3,aa)); }
-float scratch(vec3 p,vec3 n,float dist){ vec2 s=iplane(p,n); float fr, sp=ioct(dist,fr)*0.16;                 // rasguños sueltos de pluma: le dan mano a las superficies lisas
-  return mix(iscr1(s/sp),iscr1(s/(sp*2.0)+3.3),fr)*(1.0-smoothstep(30.0,60.0,dist)); }
+// sin rayado ni rasguños (Facu, diciembre 2026: «las líneas dejan de ser rayones, deben ser líneas limpias»): la sombra queda en tonos planos.
+// Las funciones siguen (las llaman todos los sombreadores) pero no dibujan nada.
+float hatch(vec3 p,vec3 n,float dist,float dens){ return 0.0; }
+float hatch2(vec3 p,vec3 n,float dist,float dens){ return 0.0; }
+float scratch(vec3 p,vec3 n,float dist){ return 0.0; }
 `;
 /* ---- la casa y los objetos ----
    Cada cosa lleva un material (MAT): cambia cómo toma la luz y qué dibujo tiene encima (vetas, trama, capas de cartón…).
@@ -656,11 +647,11 @@ void main(){ if(vLY>uClip) discard; vec3 c=vCol; if(uBands>0.0) c=mix(c,uCol2,st
   float nh=max(dot(n,normalize(uL+V)),0.0), rim=1.0-abs(dot(n,V));
   float sp=(smoothstep(0.955,0.965,nh)+0.45*smoothstep(0.85,0.86,nh)*(1.0-smoothstep(0.9,0.91,nh)))*mM+smoothstep(0.976,0.984,nh)*(0.45*mP+0.75*mC+0.85*mG+0.16*mW+0.6*mZ);
   c+=(c*0.5+0.22)*sp*sh2; c*=1.0-0.22*smoothstep(0.72,0.9,rim)*(mM+mC*0.6+mP*0.5);
-  // la tinta del canto: una línea al medio, que se corta y cambia de grosor, y el filo gastado alrededor
+  // la tinta del canto: una línea limpia al medio, del mismo grosor en pantalla, y el filo gastado alrededor
   if(vEd>1.5&&uEdK>0.0){ float t=vEd-2.0, aw=fwidth(vEd)+0.00001, pr=ivn(vec2(dot(vK,vec3(9.1,13.7,11.3))+sd*40.0,sd*31.0));
-    float hw=clamp(max(0.85*aw,0.15)*(0.6+0.9*pr),0.0,0.5), on=smoothstep(0.16,0.3,pr), far=1.0-smoothstep(0.8,1.7,aw);
+    float hw=clamp(0.9*aw,0.0,0.5), on=1.0, far=step(aw,0.6);   // si la franja del canto mide menos de un píxel y medio no se dibuja acá (la placa la pierde en unas filas sí y en otras no): la marca el pase final
     float ink=(1.0-smoothstep(hw-0.5*aw,hw+0.5*aw,abs(t-0.5)))*on*far*uEdK;
-    c=mix(c,c*1.16+0.045,(1.0-ink)*far*uEdK*(0.35+0.65*lit)*(1.0-mT)); c=mix(c,c*vec3(0.2,0.17,0.3),ink*0.92); }
+    c=mix(c,c*1.16+0.045,(1.0-ink)*far*uEdK*(0.35+0.65*lit)*(1.0-mT)); c=mix(c,vec3(0.045,0.03,0.07),ink); }
   c*=mix(1.0,uAmb,0.82)*uTint*(0.94+0.06*clamp(n.y*0.5+0.5,0.0,1.0));
   if(uFogD>0.0){ float fd=length(vW-uEye); c=mix(c,uFogC,1.0-exp(-pow(max(fd-480.0,0.0)*uFogD,1.5))); }
   if(uLines>0.0){ c*=1.0-0.1*step(0.5,fract(vLY*uLines)); if(fract(uLines)>0.25&&abs(vLY-0.021)<0.0032) c*=0.3; if(uClip<100.0&&uClip-vLY<0.007) c=mix(c,vec3(1.0,0.96,0.75),0.6); }
@@ -2021,29 +2012,47 @@ float iz(vec2 uv){ float d=texture(tD,uv).x, fp=step(d,0.0799); float nd=mix(d,d
 vec3 nr(vec2 uv){ return texture(tN,uv).xyz*2.0-1.0; }
 float ph2(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float pvn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(ph2(i),ph2(i+vec2(1.0,0.0)),f.x),mix(ph2(i+vec2(0.0,1.0)),ph2(i+vec2(1.0,1.0)),f.x),f.y); }
+// ¿pasa un borde por el píxel q? Se mira a los dos lados, en x y en y, así cada borde marca los dos píxeles que lo tocan (2 píxeles parejos).
+// Profundidad: el salto entre dos vecinos (cada lado dice que el otro no sigue su plano: 1/z cambia parejo en un plano, así el piso de lejos no da nada falso)
+// y además a través de dos píxeles, para que un canto más chico que un píxel dé siempre el salto entero y no la mitad según dónde cae el centro (salían puntos).
+// El salto se mide en centímetros de verdad (1,4 cm de cerca, 0,35 % de la distancia de lejos): las ranuras y los cantos más chicos los dibuja cada objeto con su propia línea.
+// Normales: un píxel «finito» (sus dos vecinos de un lado, o los de arriba y abajo, miran igual entre sí y distinto que él) es una cara más chica que un píxel
+// —una moldura, una junta o un canto vistos casi de costado— que sale en un renglón sí y en otro no: no arma aristas (si sobresale, la marca la profundidad).
+float thin(vec3 c,vec3 a,vec3 b,vec3 u,vec3 d){ return max(step(0.95,dot(a,b))*step(dot(c,a),0.95),step(0.95,dot(u,d))*step(dot(c,u),0.95)); }
+float dstep(float m,float a,float b,float c){ return min(abs(b-2.0*a+m),abs(a-2.0*b+c)); }
+float dside(float l2,float l,float c,float r,float r2){ return max(max(dstep(l2,l,c,r),dstep(l,c,r,r2)),min(abs(r-3.0*l+2.0*l2),abs(l-3.0*r+2.0*r2))); }
+float ink1(vec2 q,vec2 px,vec2 py){
+  float w0=iz(q), wl=iz(q-px), wr=iz(q+px), wd=iz(q-py), wu=iz(q+py);
+  float d=max(dside(iz(q-2.0*px),wl,w0,wr,iz(q+2.0*px)),dside(iz(q-2.0*py),wd,w0,wu,iz(q+2.0*py)));
+  float th=max(0.014*w0,0.0035), ed=step(th,d/max(w0,min(min(wl,wr),min(wd,wu))));
+  vec3 n0=nr(q), nl=nr(q-px), nr_=nr(q+px), nd=nr(q-py), nu=nr(q+py), l2=nr(q-2.0*px), r2=nr(q+2.0*px), d2=nr(q-2.0*py), u2=nr(q+2.0*py),
+       lu=nr(q-px+py), ld=nr(q-px-py), ru=nr(q+px+py), rd=nr(q+px-py);
+  float t0=thin(n0,nl,nr_,nu,nd), tl=thin(nl,l2,n0,lu,ld), tr=thin(nr_,n0,r2,ru,rd), td=thin(nd,ld,rd,n0,d2), tu=thin(nu,lu,ru,u2,n0);
+  float ne=max(max((1.0-dot(nl,n0))*(1.0-max(tl,t0)),(1.0-dot(n0,nr_))*(1.0-max(t0,tr))),max((1.0-dot(nd,n0))*(1.0-max(td,t0)),(1.0-dot(n0,nu))*(1.0-max(t0,tu))));
+  ne=max(ne,max((1.0-dot(nl,nr_))*(1.0-max(tl,tr)),(1.0-dot(nd,nu))*(1.0-max(td,tu))));   // y a través de q: un canto de un píxel entre dos caras (la normal del medio, a 45°, no llega al umbral con ninguna)
+  return max(ed,step(0.42,ne));
+}
 void main(){
   vec2 UV=vUV; if(uHeat.x>0.002){ float zh=1.0/iz(vUV); UV.x+=(sin(vUV.y*240.0+uHeat.y*8.0)+0.6*sin(vUV.y*91.0-uHeat.y*5.3))*uPx.x*1.7*uHeat.x*smoothstep(9.0,40.0,zh)*step(0.0799,texture(tD,vUV).x); }
   vec2 h=uPx*0.5;
   vec3 c=(texture(tC,UV+vec2(-h.x,-h.y)).rgb+texture(tC,UV+vec2(h.x,-h.y)).rgb+texture(tC,UV+vec2(-h.x,h.y)).rgb+texture(tC,UV+h).rgb)*0.25;
   float w0=iz(UV), z=1.0/w0;
-  // tinta a pluma: el contorno (saltos de profundidad) va con trazo grueso y las aristas con uno más fino.
-  // El trazo tiembla apenas, cambia de grosor a lo largo como si variara la presión, y de cerca es más gordo que de lejos
-  vec2 pp=UV/uPx;
-  vec2 jit=(vec2(pvn(pp/41.0),pvn(pp/41.0+17.3))-0.5)*uPx*uW*1.1;
-  float press=0.7+0.6*pvn(pp/110.0+4.1), wd=uW*press*clamp(4.5/z,0.6,1.75);
-  vec2 uv=UV+jit, dx=vec2(uPx.x*wd*1.45,0.0), dy=vec2(0.0,uPx.y*wd*1.45), dg=uPx*wd*1.03;
-  // la profundidad se lee de a píxeles enteros y pareja a los dos lados del centro. Antes se leía a 0,7–1,4 píxeles: de un lado caía en el vecino y del otro
-  // en el mismo píxel, y en el piso visto de lejos (a menos de 50 píxeles del horizonte) esa diferencia ya pasaba por un borde: franjas y líneas de puntos sinuosas al fondo de la calle.
-  // El grosor sigue variando parejo: se mezclan los dos anchos enteros entre los que cae.
-  vec2 uc=(floor(uv/uPx)+0.5)*uPx; float wc=iz(uc), ka=max(wd*1.45,1.0), k0=floor(ka), kf=ka-k0, kd=max(floor(wd*1.03+0.5),1.0);
-  vec2 ax=vec2(uPx.x*k0,0.0), ay=vec2(0.0,uPx.y*k0), bx=ax+vec2(uPx.x,0.0), by=ay+vec2(0.0,uPx.y), dq=uPx*kd;
-  float lap=iz(uc+ax)+iz(uc-ax)+iz(uc+ay)+iz(uc-ay)-4.0*wc, lapb=iz(uc+bx)+iz(uc-bx)+iz(uc+by)+iz(uc-by)-4.0*wc, lap2=iz(uc+dq)+iz(uc-dq)+iz(uc+vec2(dq.x,-dq.y))+iz(uc-vec2(dq.x,-dq.y))-4.0*wc;
-  float ed=smoothstep(0.02,0.055,max(mix(max(-lap,lap*0.3),max(-lapb,lapb*0.3),kf),max(-lap2,lap2*0.3))/wc);
-  vec2 ex=dx*0.52, ey=dy*0.52; vec3 n0=nr(uv);
-  float en=max(max(1.0-dot(n0,nr(uv+ex)),1.0-dot(n0,nr(uv-ex))),max(1.0-dot(n0,nr(uv+ey)),1.0-dot(n0,nr(uv-ey))));
-  en=smoothstep(0.3,0.7,en);
-  float e=max(ed,en*0.9)*(1.0-smoothstep(90.0,300.0,z));
-  e*=step(0.1,min(texture(tN,UV).a,min(min(texture(tN,uv+dx).a,texture(tN,uv-dx).a),min(texture(tN,uv+dy).a,texture(tN,uv-dy).a))));   // los efectos traen su propia tinta
+  // tinta limpia (Facu, diciembre 2026: «las líneas dejan de ser rayones, deben ser líneas limpias, de espesor constante»): el contorno (saltos de
+  // profundidad) y las aristas (saltos de normal) van con el mismo trazo, del mismo grosor en pantalla a cualquier distancia, sin temblor ni presión
+  // (cómo se busca cada borde: ink1, arriba). Cada píxel de la imagen interna dice tinta sí o no (nunca un gris) y se engorda con un bloque al
+  // ancho de la línea. La imagen interna puede ser más chica que la pantalla: en vez de agrandar esos cuadraditos (líneas pixeladas), se toman
+  // los cuatro píxeles internos que rodean al punto, se interpola entre ellos y se corta a la mitad con un borde de un píxel de pantalla
+  // (Facu, diciembre 2026: «líneas no pixeladas, a cualquier distancia, no hay degradés de líneas»): el contorno sale suave y la línea, entera.
+  vec2 P=UV/uPx-0.5, i0=floor(P), f=P-i0, ax=vec2(uPx.x,0.0), ay=vec2(0.0,uPx.y);
+  int nB=int(clamp(floor(uW*1.7+0.5),2.0,5.0))-1, a0=(nB-1)/2; float m00=0.0,m10=0.0,m01=0.0,m11=0.0;
+  for(int j=0;j<5;j++){ if(j>nB) break; for(int i=0;i<5;i++){ if(i>nB) break;
+    float k=ink1((i0+vec2(float(i-a0),float(j-a0))+0.5)*uPx,ax,ay);
+    if(i<nB&&j<nB) m00=max(m00,k); if(i>0&&j<nB) m10=max(m10,k); if(i<nB&&j>0) m01=max(m01,k); if(i>0&&j>0) m11=max(m11,k); } }
+  float mi=mix(mix(m00,m10,f.x),mix(m01,m11,f.x),f.y), aa=clamp(fwidth(P.x)*0.55,0.04,0.5);
+  vec2 uc=(i0+0.5)*uPx; if(f.x>0.5) uc.x+=uPx.x; if(f.y>0.5) uc.y+=uPx.y;
+  float e=smoothstep(0.5-aa,0.5+aa,mi);
+  e*=step(0.1,min(texture(tN,uc).a,min(min(texture(tN,uc+ax).a,texture(tN,uc-ax).a),min(texture(tN,uc+ay).a,texture(tN,uc-ay).a))));   // los efectos traen su propia tinta
+  vec3 n0;
   n0=nr(UV);
   float ao=0.0; float rad=clamp(uFocal*uAOR/z,3.0,70.0); vec3 P0=vp(UV,z), nv=normalize(uV3*n0);
   for(int i=0;i<8;i++){ float an=float(i)*0.7854+0.35; vec2 dir=vec2(cos(an),sin(an))*uPx*rad;
@@ -2056,7 +2065,7 @@ void main(){
   float l=dot(c,vec3(0.299,0.587,0.114)), mx=max(c.r,max(c.g,c.b)), mn=min(c.r,min(c.g,c.b));
   c=max(mix(vec3(l),c,uSat*(1.0+0.3*(1.0-(mx-mn)/(mx+0.001)))),0.0)*uGrade;
   c=mix(c,c*c*(3.0-2.0*c),0.2); c=pow(c,vec3(0.93));
-  c=mix(c,vec3(0.045,0.03,0.07),e*uInk);
+  c=mix(c,vec3(0.045,0.03,0.07),e*step(0.01,uInk));   // la línea es tinta entera, no una sombra a medias
   vec2 v=UV-0.5; c*=1.0-dot(v,v)*0.08;
   o=vec4(c,1.0);
 }
@@ -9874,6 +9883,7 @@ body.cin>*:not(#gl):not(#cin){opacity:0!important;pointer-events:none!important;
 #cin.in .b1,#cin.in .b2{transform:none}
 #cin .fd{position:absolute;inset:0;background:var(--ink);opacity:0;transition:opacity .9s}
 #cin.dark .fd{opacity:1}
+#cin.hit .fd{background:#b3122e;opacity:.62;transition:opacity .04s} #cin.hit.dark .fd{background:var(--ink);opacity:1;transition:opacity .9s,background .9s}
 #cin .sb{position:absolute;left:50%;bottom:calc(11vh + 18px);transform:translateX(-50%) rotate(-.6deg);width:max-content;max-width:min(860px,calc(100% - 40px));text-align:center;opacity:0;transition:opacity .18s;
   background:var(--paper);border:3px solid var(--ink);border-radius:var(--r2);box-shadow:5px 6px 0 var(--ink);padding:7px 18px 9px}
 #cin .sb.on{opacity:1}
@@ -10014,9 +10024,10 @@ function step(){ for(;;){ const r=INS.gen.next(); if(r.done){ end(); return; } c
 function end(){ const st=INS.stage; INS.on=0; INS.gen=null; INS.wait=null; INS.tw=null; subHide(); FREE=INS.free0; INS.el.classList.remove('in'); document.body.classList.remove('cin');
   setTimeout(()=>{ if(!INS.on) INS.el.hidden=true; },520); cam.p[1]=1.55; cam.pitch=clamp(cam.pitch,-.6,.4);
   if(st==='llegada'){ INS.stage='mantas'; toast('Acercate a la mesa y sacá las mantas (E)',false,3600); }
-  else { INS.stage=''; INS.ran=1; } lastT=performance.now(); }
+  else { INS.stage=''; INS.ran=1; } INS.skipF=null; if(INS.endF){ const f=INS.endF; INS.endF=null; f(); } lastT=performance.now(); }
 /* Esc: salta todo lo que falta de la llegada y deja el juego listo para el primer pedido */
 function skip(){ if(!INS.on) return; const st=INS.stage; INS.tw=null;
+  if(INS.skipF){ const f=INS.skipF; INS.skipF=null; f(); end(); return; }   // otras escenas (la del Comisario) traen su propio salto
   if(st==='llegada'){ camSet([.4,1.55,-.4,yawTo(DESK[0],DESK[1],.4,-.4),-.3]); }
   installMarta(); moraSeVa(); pedidoMora(); INS.stage='impresora'; end(); }
 /* la cinemática va con el reloj de verdad (en una compu lenta no se hace lenta); INS.k la apura en las pruebas */
@@ -10049,6 +10060,9 @@ INS.subHasta=0;
   for(const t of ['keydown','keyup','pointerdown','mousedown','mouseup','mousemove','click','dblclick','touchstart','wheel','contextmenu']) window.addEventListener(t,hk,{capture:true,passive:false});
   INS.el.querySelector('.sk').style.pointerEvents='auto'; }
 INS.subtitle=(who,t,sec)=>{ if(!INS.on) moraSub(t,sec,/^mora$/i.test(who)?'mora':who); };
+QUIEN.radio=['Radio','#ff5d73'];
+/* para armar otras escenas con lo mismo (la del Comisario, en armas.js): run(generador, nombre), con skipF y endF propios */
+INS.S={wait,line,until,move,camSet,pose,yawTo,subDur};   // ojo: INS.wait es la espera en curso
 Object.assign(INS,{run,skip,step,llegada,impresora,heapMk,nearDesk,DESK,MORA,get TUT(){ return TUT; }});
 }
 
@@ -10108,8 +10122,8 @@ Object.assign(PD,{card:o=>TYC.card(o,c=>''),phDone:o=>phDone(o),newDay:()=>TYC.n
      —el tiempo real es 1,5 × cool, menos con tuercas y con la habilidad—, puntería `cone`). El machete va primero: es el de arranque.
    - El machete es cuerpo a cuerpo: solo pega hasta MELEE metros (los golpes de más lejos no hacen nada) y no tira fogonazo.
    - AK-47 y minigun son automáticas: con E o el clic apretados siguen tirando (`HOLD`); la minigun primero tiene que girar.
-   - Dónde se consiguen: la Glock se gana con la historia de las tres misiones de Los Bichos (`glock.js`); el plano del AK-47 lo suelta
-     El Comisario al caer (queda en el piso) y con el plano se imprime en la impresora; la minigun está en un cajón tapado con una
+   - Dónde se consiguen: la Glock se gana con la historia de las tres misiones de Los Bichos (`glock.js`); el AK-47 es de El Comisario:
+     al bajarlo te lo llevás en una escena y un francotirador te baja a vos (aparecés en tu casa; las partidas viejas con el plano siguen igual); la minigun está en un cajón tapado con una
      lona en el taller de Marta (detrás de la pared, cuando ya se abrió). Z cambia de arma. */
 {
 const AR=window.__armas={};
@@ -10119,7 +10133,7 @@ const MELEE=1.9;
 const NEW=[
   {id:'machete',n:'machete',t:'Machete',art:'el',d:'Con el que arrancás. Cuerpo a cuerpo: pega fuerte, pero hay que estar al lado.',p:0,cool:.42,cone:.5,dmg:2,melee:1,how:'Lo tenés desde el principio.'},
   {id:'glock',n:'Glock',t:'Glock pintada',art:'la',d:'Semiautomática, liviana y rápida: un tiro por cada vez que apretás.',p:0,cool:.2,cone:.9,dmg:1,how:'No se vende: la tiene El Pintor, de Los Bichos. Preguntá en la parada del colectivo (desde el día 2).'},
-  {id:'ak47',n:'AK-47',t:'AK-47 impreso',art:'el',d:'Automático: dejá apretado y tira en ráfaga. Daño medio, cadencia alta.',p:0,cool:.075,cone:.86,dmg:1.3,auto:1,how:'No se vende: el plano lo tiene El Comisario. Con el plano, se imprime.'},
+  {id:'ak47',n:'AK-47',t:'AK-47 del Comisario',art:'el',d:'Automático: dejá apretado y tira en ráfaga. Daño medio, cadencia alta.',p:0,cool:.075,cone:.86,dmg:1.3,auto:1,how:'No se vende: es el de El Comisario. Bajalo y es tuyo.'},
   {id:'minigun',n:'minigun',t:'Minigun de Marta',art:'la',d:'Seis caños que giran: tarda en arrancar y después no para. Mucho plomo, poca puntería.',p:0,cool:.03,cone:.8,dmg:.6,auto:1,spin:.65,how:'No se vende: Marta la escondió en su taller.'}];
 GUNS.unshift(NEW[0]); GUNS.push(...NEW.slice(1));
 const W=()=>gunW(), isN=id=>NEW.some(g=>g.id===id);
@@ -10279,13 +10293,50 @@ Object.assign(TYC.lab,{arm_glock:()=>'Agarrar la Glock',arm_plano:()=>'Agarrar e
     if(a==='arm_mini'){ S.mini=1; give('minigun',true); sfx.p('maquina_deja'); sfx.p('rl_cinta',{d:.4}); toast('La minigun de Marta. Tarda en arrancar: dejá apretado. ('+stat(NEW[3])+')',false,5600); return true; }
     if(a==='arm_ak'){ if(money<120){ sfx.no(); toast('Te faltan $'+(120-money)+' para el filamento y los resortes',true,3000); return true; } money-=120; bump(); __DAY.spent+=120; S.akT=40; sfx.imprime(); toast('Imprimiendo el AK-47… tarda un rato.',false,3600); return true; }
     return pa(a); }; }
-/* El Comisario suelta el plano */
-{ const cd=cmsDown; cmsDown=function(c){ const p=c&&c.root&&c.root.p, S=A(); if(p&&!S.plano&&!S.pp){ S.pp=[p[0]+.6,p[2]+.3]; } cd(c); if(S.pp&&!S.plano) setTimeout(()=>toast('Al Comisario se le cayó un papel doblado. Andá a buscarlo.',false,5200),1500); }; }
+/* El Comisario cae: te llevás su arma y un francotirador te baja (Facu, diciembre 2026: «al matar al comisario te dan su arma en una animación,
+   te dan un tiro desde un francotirador y aparecés en tu casa»). Escena con el motor de la llegada (intro.js): te agachás junto a él, levantás su
+   AK-47, un brillo en una terraza, el tiro, caés y todo se pone negro; despertás en tu casa con el AK-47 (ya no hay plano que imprimir).
+   Esc la salta y deja todo igual que al terminarla. Las partidas viejas que ya tenían el plano tirado o guardado siguen como antes. */
+const CMSC={};
+function cmsFin(){ const S=A(); if(!own('ak47')){ give('ak47',true); S.plano=1; S.pp=null; S.akT=0; }
+  if(!CMSC.casa){ CMSC.casa=1; wakeHome(); TY.hp=70; TY.en=Math.max(TY.en,30); CLK.min+=120; }
+  const e=window.__intro&&window.__intro.el; if(e) e.classList.remove('hit','dark'); }
+function* cmsEscena(c){ const I=window.__intro, {wait,line,move,pose,yawTo}=I.S, p=c.root.p, fr=c.root.fr?1:0;
+  const dx=p[0]-cam.p[0], dz=p[2]-cam.p[2], d=Math.hypot(dx,dz)||1, ux=dx/d, uz=dz/d, ax=p[0]-ux*.95, az=p[2]-uz*.95;
+  GUN.on=false; gunLook();
+  move([ax,1.02,az,yawTo(p[0],p[2],ax,az),-.62],1.5);
+  yield line('vos','(Se terminó, Comisario.)',2.2);
+  yield line('vos','(Su fierro. Un AK-47 con el número limado y el sello de la comisaría en la culata.)');
+  give('ak47',true); const S=A(); S.plano=1; S.pp=null; S.akT=0; GUN.on=true; gunLook(); sfx.p('saca_arma'); sfx.p('rl_mete',{d:.35,v:.7});
+  const q=pose(); move([q[0],1.55,q[2],q[3]+.5,-.02],1.4);
+  yield line('vos','(Pesa más de lo que parece. Y está caliente todavía.)',2.4);
+  /* el francotirador: en una terraza, a unos 70 m, de costado */
+  const yaw=cam.yaw+.5, fx=-Math.sin(yaw), fz=-Math.cos(yaw), sn=[cam.p[0]+fx*70,13,cam.p[2]+fz*70];
+  if(window.__fx){ window.__fx.add({k:8,ps:2,p:sn,fr,T:1.6,s0:.5,s1:1.1,c:[1,.95,.75],al:.9,tag:'mira'}); window.__fx.add({k:1,p:sn,fr,T:.25,s0:.4,s1:.7,c:[1,1,.9],c2:[1,.85,.4],al:.6,dl:.9,tag:'mira'}); }
+  yield line('vos','(¿Qué es ese brillo en la terraza?)',1.6);
+  const eye=[cam.p[0],1.4,cam.p[2]];
+  sfx.at('tiro_ak',sn,{r:.62,v:1.6}); if(window.__fx){ window.__fx.add({k:1,p:sn,fr,T:.09,s0:.8,s1:1.4,c:[1,.9,.5],c2:[1,.55,.2],al:.85,tag:'fogonazo'}); }
+  { const d=[eye[0]-sn[0],eye[1]-sn[1],eye[2]-sn[2]], L=Math.hypot(d[0],d[1],d[2]), T=.11; CMSC.bala=[sn,eye];   // la bala, una raya de luz que viene de la terraza
+    if(window.__fx) window.__fx.add({k:2,md:1,p:sn.slice(),fr,v:[d[0]/T,d[1]/T,d[2]/T],ax:[d[0]/L,d[1]/L,d[2]/L],len:2.2,T,ln:1,s0:.03,s1:.03,c:[1,.95,.7],c2:[1,.6,.2],al:0,tag:'bala'}); }
+  yield wait(.12);
+  I.el.classList.add('hit'); sfx.p('golpe_carne',{v:1.4}); sfx.dolor&&sfx.dolor(); GUN.on=false; gunLook();
+  const q2=pose(); move([q2[0]-fx*.4,.32,q2[2]-fz*.4,q2[3]+.9,.75],1.0);
+  yield wait(.35); I.el.classList.add('dark');
+  yield line('radio','«Le di. El fierro dejalo, que está marcado. Que lo levante la ambulancia del barrio.»',3.4);
+  CMSC.caida={y:+cam.p[1].toFixed(2),dark:I.el.classList.contains('dark'),zona:ZONE};   // cómo estaba al caer (para la prueba)
+  cmsFin(); yield wait(.4);
+  I.el.classList.remove('hit','dark'); yield wait(.9);
+  yield line('vos','(...Estoy en mi casa. ¿Quién me trajo? El AK-47 sigue acá.)');
+}
+{ const cd=cmsDown; cmsDown=function(c){ cd(c); const I=window.__intro;
+    if(!c||!c.root||!I||!I.run||own('ak47')||I.on){ if(!own('ak47')){ give('ak47',true); const S=A(); S.plano=1; S.pp=null; } return; }
+    CMSC.casa=0; CMSC.caida=null; CMSC.n=(CMSC.n||0)+1; I.skipF=cmsFin; I.endF=()=>{ cmsFin(); CMSC.aviso=(CMSC.aviso||0)+1; toast('El AK-47 del Comisario es tuyo. Automático: dejá apretado para tirar en ráfaga. ('+stat(NEW[2])+')',false,6000); };
+    setTimeout(()=>{ if(!I.on) I.run(cmsEscena(c),'comisario'); },700); }; }
 { const tk=TYC.tick; TYC.tick=function(dt){ tk.call(TYC,dt); pkTick(dt); }; }
 /* partidas: el machete siempre es tuyo; las nuevas arrancan con él en la mano */
 { const ap=TYC.apply; TYC.apply=function(s){ ap.call(TYC,s); if(!TY.gun) TY.gun='machete'; gunLook(); }; }
 if(!TY.gun) TY.gun='machete'; gunLook();
-Object.assign(AR,{look:()=>gunLook(),NEW,FP,PG,PL,PM,MP,BUS,MELEE,pkTick});
+Object.assign(AR,{look:()=>gunLook(),NEW,FP,PG,PL,PM,MP,BUS,MELEE,pkTick,CMSC,cmsFin,cmsDown:c=>cmsDown(c)});
 }
 
 /* ============ inventario: Tab · el personaje en el medio y lo que tiene puesto ============ */
@@ -12628,6 +12679,156 @@ setInterval(()=>{ if(phOpen&&phTab==='jefe'&&!document.querySelector('#phbody :f
 #phbody .jf .jfpl>div{display:grid;grid-template-columns:minmax(180px,1.4fr) 1fr 70px 70px;align-items:center;gap:8px;font-size:12.5px;font-weight:700}
 #phbody .jf .jfpl small{display:block;font-size:10.5px;font-weight:600;color:var(--gris)}#phbody .jf .jfpl i{height:12px;border:2px solid var(--ink);border-radius:3px;background:var(--hot)}
 #phbody .jf .jfpl b{text-align:right}#phbody .jf .jfpl em{font-style:normal;font-size:11px;color:var(--gris);text-align:right}`; document.head.appendChild(st); }
+}
+
+/* ============ El negocio, parte 6: el final y volver a empezar (docs/el-negocio.md) ============
+   Pedido de Facu (diciembre 2026): final con frase según el camino, y después seguir creciendo o empezar de nuevo con un legado.
+   - La cima: la fábrica de la manzana lista, la línea entera (cinta, brazo y control), las cuatro metas de la última etapa y un ritmo
+     grande ($1.500 por hora de juego). Con las cuatro, sale el final (una vez): la frase de tu camino (confianza, proveedor, negro o el
+     tuyo propio), lo que hiciste y dos salidas:
+     · Seguir creciendo: metas sin techo, de a rondas (pedidos, facturación y ritmo), cada una con premio y más difícil que la anterior.
+     · Empezar de nuevo: se borra la partida y la próxima arranca con un legado permanente: imprime más rápido, arranca con una
+       máquina mejor y con el camino del final ya iniciado. Los legados se suman (hasta tres finales).
+   - Los objetivos viejos se unifican con la empresa: la fábrica de $8000 del parque industrial ya no está en la Inmobiliaria, la última
+     meta de la lista es llegar a la cima y TYC.win es este final.
+   Estado: TY.fin = {d día del final, cam el camino, r ronda sin techo, b {sales, earn} al empezar la ronda, seguir}; legado en
+   localStorage capa_legado_v1 = {n finales, cams [caminos], r rondas sin techo} y, aplicado a una partida, en TY.leg. */
+{
+const FIN=window.__final={};
+const LKEY='capa_legado_v1', NKEY='capa_legado_nuevo';
+const S=()=>TY.fin||null;
+const $$=v=>'$'+Math.round(v).toLocaleString('es-AR');
+const EMP=()=>window.__empresa, NG=()=>window.__negocio, CAM=()=>window.__caminos, JF=()=>window.__jefe;
+const lsR=k=>{ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ return null; } };
+const lsW=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
+const legado=()=>lsR(LKEY)||{n:0,cams:[],r:0};
+FIN.legado=legado;
+
+/* ---------- la cima ---------- */
+const RIT=1500;   // pesos por hora de juego
+const ritmo=()=>{ const n=NG(); return n?Math.round(n.ritmo().h):0; };
+const metas5=()=>{ const E=EMP(); if(!E) return 0; const g=(TY.biz&&TY.biz.g)||{}; return E.ST[4].g.filter(x=>g[x[0]]).length; };
+const COND=[
+ ['La fábrica de la manzana',()=>EMP()&&EMP().stage()>=4?1:0,1,'Las obras de la empresa (pestaña Empresa)'],
+ ['La línea entera de la fábrica',()=>(TY.ln&&TY.ln.lv)||0,3,'Cinta, brazo de carga y control de calidad'],
+ ['Las cuatro metas de la última etapa',metas5,4,'Pedidos, impresoras, el mejor día y la reputación'],
+ ['Un ritmo grande',ritmo,RIT,'$'+RIT.toLocaleString('es-AR')+' por hora: el taller tiene que vender solo']];
+FIN.COND=COND;
+const cumple=()=>COND.every(c=>c[1]()>=c[2]);
+FIN.cumple=cumple;
+
+/* ---------- el camino y la frase ---------- */
+const FR={
+ con:{n:'Confianza',f:'Capa a Capa, el taller que el pueblo quiere',p:'La escuela te encarga los trofeos, el club las medallas y la Municipalidad las placas. En la vereda te saludan por el nombre y, cuando algo sale mal, te dan otra oportunidad. Hiciste un taller grande sin dejar de ser el del barrio.',c:'#4cc9f0'},
+ pro:{n:'Proveedor',f:'Capa a Capa, el que abastece a todo el país',p:'Tus rollos están en talleres de Jujuy a Ushuaia, tus kits se arman en garajes que nunca vas a conocer y las impresoras que vendiste imprimen las piezas de otros. Ya no vendés macetas: vendés lo que hace falta para hacerlas.',c:'#2ec46b'},
+ neg:{n:'Negro',f:'Capa a Capa, el que maneja todo desde las sombras',p:'De día, una fábrica prolija con cartel en la puerta. De noche, el puesto del Turco, las cuentas de Norma y las cuotas que se pagan sin recibo. Nadie dice tu nombre en voz alta, pero en el barrio no se mueve una pieza sin que te enteres.',c:'#9b5de5'},
+ pro0:{n:'Tu camino',f:'Capa a Capa, de un colchón en el piso a la manzana entera',p:'Sin padrinos, sin socios raros y sin hacerte famoso: capa por capa, pedido por pedido. La cuadra es tuya y todavía te acordás de la primera maceta.',c:'#ffd23f'}};
+function camino(){ const C=CAM(); if(!C) return 'pro0'; const a=C.af(); let k='pro0', m=19; for(const x of ['con','pro','neg']) if(a[x]>m){ m=a[x]; k=x; } return k; }
+FIN.camino=camino; FIN.FR=FR;
+
+/* ---------- el legado ---------- */
+const BRK={con:'cf',pro:'pv',neg:'ng'};
+const MAQ=['cacharro','fender','neptuno','bambula'];
+const legK=L=>1+Math.min(.3,.1*(L.n||0))+Math.min(.1,.02*(L.r||0));
+FIN.legK=legK;
+function legTxt(L){ const out=[]; if(!L||!L.n) return out; out.push('Imprimís '+Math.round((legK(L)-1)*100)+'% más rápido');
+  const m=PRINTERS.find(x=>x.id===MAQ[Math.min(3,L.n)]); if(m) out.push('Arrancás con una '+m.name);
+  const c=L.cams[L.cams.length-1]; if(c&&FR[c]&&c!=='pro0') out.push('El camino '+FR[c].n.toLowerCase()+' ya empezado (un punto y fama)');
+  return out; }
+FIN.legTxt=legTxt;
+/* la velocidad del legado vale toda la partida (queda en TY.leg) */
+{ const sk=TYC.spdK; TYC.spdK=function(o){ return sk.apply(TYC,arguments)*(TY.leg?legK(TY.leg):1); }; }
+function aplicarLegado(){ const L=legado(); if(!L.n||TY.leg) return false; TY.leg={n:L.n,cams:L.cams.slice(),r:L.r||0};
+  const m=PRINTERS.find(x=>x.id===MAQ[Math.min(3,L.n)]); if(m&&PM&&PM.id==='cacharro'){ m.owned=true; setPrinter(m); }
+  const c=L.cams[L.cams.length-1], C=CAM(); if(c&&BRK[c]&&C){ const b=C.BR.find(x=>x.id===BRK[c]); if(b){ const id=b.s[0].id; SK.r[id]=Math.max(SK.r[id]||0,1); } C.fama(c,15); }
+  try{ localStorage.removeItem(NKEY); }catch(e){}
+  TYC.banner('TU LEGADO',legTxt(L).join(' · ')); sfx.n&&sfx.n('campana',[0,7,12],.16,{v:.8}); phSig=''; TYC.save&&TYC.save(1); return true; }
+FIN.aplicarLegado=aplicarLegado; FIN.pm=()=>PM&&PM.id;
+
+/* ---------- el final ---------- */
+const row=(a,b)=>'<div><span>'+a+'</span><span>'+b+'</span></div>';
+function finHTML(){ const s=S(), k=s.cam, F=FR[k], St=TY.stats, L=legado(), nx={n:L.n+1,cams:L.cams.concat([k]),r:Math.max(L.r||0,s.r||0)};
+  const imp=typeof machN==='function'?machN():0, af=CAM()?CAM().af():{con:0,pro:0,neg:0};
+  return '<div class="fin" style="--fc:'+F.c+'"><div class="finr">El camino: '+F.n+'</div><h2>'+F.f+'</h2><p>'+F.p+'</p>'+
+    '<div class="fins">'+row('Días',s.d)+row('Pedidos entregados',St.sales)+row('Facturado',$$(St.earn))+row('Impresoras',imp)+row('Empleados',empN())+row('Tu título',JF()?JF().titulo():'—')+
+    row('Confianza · Proveedor · Negro',Math.round(af.con)+' · '+Math.round(af.pro)+' · '+Math.round(af.neg))+'</div>'+
+    '<div class="finl"><b>Si empezás de nuevo, te llevás:</b><ul>'+legTxt(nx).map(t=>'<li>'+t+'</li>').join('')+'</ul></div>'+
+    '<div class="finb"><button type="button" data-fin="nuevo" class="alt">Empezar de nuevo</button><small>Seguir creciendo: metas sin techo, con premio.</small></div></div>'; }
+function show(){ const s=S(); if(!s) return; TYC.modal('CAPA A CAPA',finHTML(),'Seguir creciendo'); $('dayp').classList.add('pfin'); sfx.gran&&sfx.gran(); }
+FIN.show=show;
+function llegar(){ if(S()) return false; TY.fin={d:CLK.day,cam:camino(),r:1,b:{sales:TY.stats.sales,earn:TY.stats.earn},seguir:1}; TY.fab=1; TY.won=1; TYC.save&&TYC.save(1); show(); return true; }
+FIN.llegar=llegar;
+TYC.win=function(){ if(!llegar()) show(); };
+$('dayx').addEventListener('click',()=>{ const p=$('dayp'); if(p.classList.contains('pfin')){ p.classList.remove('pfin'); toast('Seguís creciendo: las metas sin techo están en la pestaña Empresa de la compu.',false,4200); } });
+$('dayl').addEventListener('click',e=>{ const b=e.target.closest('button[data-fin]'); if(!b) return;
+  if(b.dataset.fin==='nuevo'){ b.dataset.fin='seguro'; b.textContent='¿Seguro? Se borra esta partida'; b.classList.remove('alt'); sfx.no&&sfx.no(); return; }
+  if(b.dataset.fin==='seguro') nuevo(); });
+/* empezar de nuevo: guarda el legado, borra la partida (también la de la nube) y vuelve al menú */
+function nuevo(reload){ const s=S(); if(!s) return false; const L=legado(); L.n=(L.n||0)+1; L.cams=(L.cams||[]).concat([s.cam]); L.r=Math.max(L.r||0,s.r||0); lsW(LKEY,L); lsW(NKEY,1);
+  TYC.save=()=>{}; try{ localStorage.removeItem(SKEY); }catch(e){}
+  try{ if(cloud&&cloudId) cloud.collection('data/users/'+cloudId).doc('save').set({json:'null',t:Date.now(),day:0,money:0}); }catch(e){}
+  if(reload!==false) setTimeout(()=>location.reload(),cloud?900:150); return true; }
+FIN.nuevo=nuevo;
+
+/* ---------- seguir creciendo: metas sin techo ---------- */
+const META=r=>[['Entregá '+(40+20*r)+' pedidos más',()=>TY.stats.sales-S().b.sales,40+20*r],['Facturá '+$$(2000+1500*r)+' más',()=>TY.stats.earn-S().b.earn,2000+1500*r],['Llegá a un ritmo de '+$$(RIT+500*r)+' por hora',ritmo,RIT+500*r]];
+const premio=r=>250*r;
+FIN.META=META;
+function ronda(){ const s=S(); if(!s||!s.seguir) return false; const M=META(s.r); if(!M.every(m=>m[1]()>=m[2])) return false;
+  money+=premio(s.r); bump(); TYC.banner('¡RONDA '+s.r+' CUMPLIDA!','Sin techo · +'+$$(premio(s.r))); sfx.done&&sfx.done();
+  s.r++; s.b={sales:TY.stats.sales,earn:TY.stats.earn}; phSig=''; TYC.save&&TYC.save(1); return true; }
+FIN.ronda=ronda;
+
+/* ---------- la pestaña Empresa ---------- */
+const bar=(v,m)=>'<div class="bars"><i style="width:'+(Math.min(1,Math.max(0,v)/m)*100).toFixed(0)+'%"></i></div>';
+const fmt=(v,m)=>m>=1000?$$(Math.max(0,v))+' / '+$$(m):Math.max(0,Math.floor(v))+' / '+m;
+EMP()&&EMP().extra.push(()=>{ const s=S(), i=EMP().stage();
+  if(!s){ if(i<2) return ''; const n=COND.filter(c=>c[1]()>=c[2]).length;
+    return '<div class="po emp-wide fincima"><div class="poh"><span>La cima</span><span>'+n+'/4</span></div><p>Con las cuatro, el taller llega a lo más alto y se termina la historia del negocio (después se puede seguir o empezar de nuevo).</p>'+
+      COND.map(c=>{ const v=c[1](), d=v>=c[2]; return '<div class="emg'+(d?' ok':'')+'"><div><span>'+c[0]+'</span><span>'+(d?'listo':c[3])+'</span></div>'+bar(v,c[2])+'<small>'+(c[2]===1?(d?'sí':'todavía no'):c[2]>=1000?$$(v)+' / '+$$(c[2])+' por hora':v+' / '+c[2])+'</small></div>'; }).join('')+'</div>'; }
+  const F=FR[s.cam], M=META(s.r);
+  return '<div class="po emp-wide fincima"><div class="poh"><span>Sin techo · ronda '+s.r+'</span><span>premio '+$$(premio(s.r))+'</span></div>'+
+    M.map(m=>{ const v=m[1](), d=v>=m[2]; return '<div class="emg'+(d?' ok':'')+'"><div><span>'+m[0]+'</span><span>'+(d?'listo':'')+'</span></div>'+bar(v,m[2])+'<small>'+fmt(v,m[2])+'</small></div>'; }).join('')+
+    '<p class="finmini" style="--fc:'+F.c+'">«'+F.f+'» · día '+s.d+'</p><div class="pob"><button type="button" data-x="finver">Ver el final</button><button type="button" class="alt" data-x="finnuevo">Empezar de nuevo</button></div></div>'; });
+(window.__PCB=window.__PCB||{}).finver=()=>show();
+window.__PCB.finnuevo=()=>{ show(); };
+
+/* ---------- los objetivos viejos, unificados con la empresa ---------- */
+{ const it=PANELS.inmo.items; PANELS.inmo.items=()=>it().filter(x=>!/Fábrica en el parque industrial/.test(x.n)); }
+{ const g=GOALS[GOALS.length-1]; g[0]='Llegá a la cima: la fábrica de la manzana con todo andando'; g[1]=()=>!!TY.fin; }
+{ const A=ACHS.find(a=>a[0]==='fab'); if(A) A[2]=()=>!!TY.fin; }
+
+/* ---------- el tic ---------- */
+let fT=2;
+{ const tk=TYC.tick; TYC.tick=function(dt){ tk.apply(TYC,arguments); if(!started||!TUT.done) return; fT-=dt; if(fT>0) return; fT=1.5;
+    if(!TY.leg&&lsR(NKEY)) aplicarLegado();
+    if(!S()){ if(!dayOpen&&!phOpen&&!G.on&&!FIGHT&&cumple()) llegar(); } else ronda(); }; }
+
+/* ---------- el legado en el menú de inicio ---------- */
+{ const mn=$('mnu'); if(mn){ const put=()=>{ const L=legado(), l=mn.querySelector('.mlist'); if(!l||!L.n||mn.querySelector('.mleg')) return; const d=document.createElement('div'); d.className='mleg';
+      d.innerHTML='<b>Legado · '+L.n+(L.n>1?' finales':' final')+'</b><span>'+L.cams.map(c=>FR[c]?FR[c].n:c).join(' · ')+'</span><small>'+(lsR(NKEY)?'La próxima partida arranca con: ':'')+legTxt(L).join(' · ')+'</small>'; l.after(d); };
+    new MutationObserver(put).observe(mn,{childList:true,subtree:true}); put(); } }
+
+{ const st=document.createElement('style'); st.textContent=`
+#dayp.pfin .dayb{width:min(780px,100%);overflow:auto}
+#dayl .fin,#dayl .fin .finr,#dayl .fin .finl{display:block;border-bottom:0;padding:0}
+#dayl .fin{text-align:center}
+#dayl .fin .fins{display:grid}#dayl .fin .finb{display:flex;border:0}#dayl .fin .finr{display:inline-block}
+#dayl .fin .finr{display:inline-block;font:400 15px/1 var(--display);letter-spacing:1.2px;padding:6px 14px;border:3px solid var(--ink);border-radius:var(--r1);background:var(--fc);box-shadow:3px 3px 0 var(--ink);transform:rotate(-2deg);margin:2px 0 10px}
+#dayl .fin h2{font:400 clamp(28px,4.4vw,46px)/1.02 var(--display);letter-spacing:1.4px;margin:4px 6px 10px;color:var(--sun);text-shadow:var(--tk2),5px 5px 0 var(--ink);transform:rotate(-1deg)}
+#dayl .fin>p{font-weight:600;font-size:14.5px;line-height:1.45;margin:0 8px 12px}
+#dayl .fin .fins{display:grid;grid-template-columns:1fr 1fr;gap:3px 18px;text-align:left;margin:0 6px 12px}
+#dayl .fin .fins>div{display:flex;justify-content:space-between;border-bottom:2px dotted rgba(21,16,31,.25);padding:3px 0;font-size:13px;font-weight:600}
+#dayl .fin .fins span+span{font-weight:800}
+#dayl .fin .finl{text-align:left;border:3px solid var(--ink);border-radius:var(--r2);background:var(--paper2);padding:8px 12px;margin:0 6px 10px;box-shadow:4px 4px 0 var(--ink)}
+#dayl .fin .finl ul{margin:4px 0 0;padding-left:20px;font-size:13px;font-weight:600}
+#dayl .fin .finb{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+#dayl .fin .finb small{font-size:12px;font-weight:600;color:var(--gris)}
+#dayl .fin .finb button{font:400 18px/1 var(--display);letter-spacing:1px;padding:9px 18px;border:3px solid var(--ink);border-radius:var(--r1);background:var(--hot);color:#fff;box-shadow:3px 3px 0 var(--ink);cursor:pointer}
+#dayl .fin .finb button.alt{background:var(--paper);color:var(--ink)}
+#phbody .fincima .finmini{margin:8px 0 6px;font:400 17px/1.1 var(--display);letter-spacing:.8px;border-left:8px solid var(--fc);padding-left:8px}
+#mnu .mleg{margin-top:12px;padding:8px 12px;border:3px solid var(--ink);border-radius:var(--r2);background:var(--sun);box-shadow:3px 3px 0 var(--ink);display:flex;flex-direction:column;gap:2px;max-width:340px}
+#mnu .mleg b{font:400 17px/1 var(--display);letter-spacing:1px}#mnu .mleg span{font-size:12.5px;font-weight:700}#mnu .mleg small{font-size:11.5px;font-weight:600}`; document.head.appendChild(st); }
 }
 
 requestAnimationFrame(frame);

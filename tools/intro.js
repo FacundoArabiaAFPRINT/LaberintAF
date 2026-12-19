@@ -20,6 +20,7 @@ body.cin>*:not(#gl):not(#cin){opacity:0!important;pointer-events:none!important;
 #cin.in .b1,#cin.in .b2{transform:none}
 #cin .fd{position:absolute;inset:0;background:var(--ink);opacity:0;transition:opacity .9s}
 #cin.dark .fd{opacity:1}
+#cin.hit .fd{background:#b3122e;opacity:.62;transition:opacity .04s} #cin.hit.dark .fd{background:var(--ink);opacity:1;transition:opacity .9s,background .9s}
 #cin .sb{position:absolute;left:50%;bottom:calc(11vh + 18px);transform:translateX(-50%) rotate(-.6deg);width:max-content;max-width:min(860px,calc(100% - 40px));text-align:center;opacity:0;transition:opacity .18s;
   background:var(--paper);border:3px solid var(--ink);border-radius:var(--r2);box-shadow:5px 6px 0 var(--ink);padding:7px 18px 9px}
 #cin .sb.on{opacity:1}
@@ -160,9 +161,10 @@ function step(){ for(;;){ const r=INS.gen.next(); if(r.done){ end(); return; } c
 function end(){ const st=INS.stage; INS.on=0; INS.gen=null; INS.wait=null; INS.tw=null; subHide(); FREE=INS.free0; INS.el.classList.remove('in'); document.body.classList.remove('cin');
   setTimeout(()=>{ if(!INS.on) INS.el.hidden=true; },520); cam.p[1]=1.55; cam.pitch=clamp(cam.pitch,-.6,.4);
   if(st==='llegada'){ INS.stage='mantas'; toast('Acercate a la mesa y sacá las mantas (E)',false,3600); }
-  else { INS.stage=''; INS.ran=1; } lastT=performance.now(); }
+  else { INS.stage=''; INS.ran=1; } INS.skipF=null; if(INS.endF){ const f=INS.endF; INS.endF=null; f(); } lastT=performance.now(); }
 /* Esc: salta todo lo que falta de la llegada y deja el juego listo para el primer pedido */
 function skip(){ if(!INS.on) return; const st=INS.stage; INS.tw=null;
+  if(INS.skipF){ const f=INS.skipF; INS.skipF=null; f(); end(); return; }   // otras escenas (la del Comisario) traen su propio salto
   if(st==='llegada'){ camSet([.4,1.55,-.4,yawTo(DESK[0],DESK[1],.4,-.4),-.3]); }
   installMarta(); moraSeVa(); pedidoMora(); INS.stage='impresora'; end(); }
 /* la cinemática va con el reloj de verdad (en una compu lenta no se hace lenta); INS.k la apura en las pruebas */
@@ -195,5 +197,8 @@ INS.subHasta=0;
   for(const t of ['keydown','keyup','pointerdown','mousedown','mouseup','mousemove','click','dblclick','touchstart','wheel','contextmenu']) window.addEventListener(t,hk,{capture:true,passive:false});
   INS.el.querySelector('.sk').style.pointerEvents='auto'; }
 INS.subtitle=(who,t,sec)=>{ if(!INS.on) moraSub(t,sec,/^mora$/i.test(who)?'mora':who); };
+QUIEN.radio=['Radio','#ff5d73'];
+/* para armar otras escenas con lo mismo (la del Comisario, en armas.js): run(generador, nombre), con skipF y endF propios */
+INS.S={wait,line,until,move,camSet,pose,yawTo,subDur};   // ojo: INS.wait es la espera en curso
 Object.assign(INS,{run,skip,step,llegada,impresora,heapMk,nearDesk,DESK,MORA,get TUT(){ return TUT; }});
 }

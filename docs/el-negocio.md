@@ -126,13 +126,22 @@ Al principio hacés todo vos; de a poco cada área del negocio pasa a tu gente y
   - **Dónde se pierde plata**: hoy y los últimos 7 días, de mayor a menor, con un consejo: sueldos, alquiler, luz y lo demás del fin del día, fallas (lo que vale el plástico), pedidos sin contestar, la mitad de lo que se pierde por atraso o color equivocado, clientes que se fueron, pedidos web vencidos, multas (y las otras partes anotan Rentas, redadas, comisión del lavado y contratos con `window.__jfLoss(categoría, $)`).
 - Prueba: `node tests/t-jefe.mjs` (31 comprobaciones, capturas en `.salidas/jefe/`).
 
-## Parte 6: el final y volver a empezar
+## Parte 6: el final y volver a empezar (hecha: `tools/final.js`)
 
-- Al llegar arriba (la fábrica con la línea entera y un ritmo grande), aparece la frase del final según el camino:
+Estado en `TY.fin` (`{d, cam, r, b, seguir}`) y el legado en `TY.leg`; gancho `window.__final`.
+
+- **La cima** (las cuatro juntas, se mira cada 1,5 s fuera de ventanas, minijuegos y peleas): la fábrica de la manzana (etapa 5), la línea entera (cinta, brazo y control de calidad), las cuatro metas de la última etapa y un ritmo de $1.500 por hora. Desde la etapa 3 la pestaña Empresa muestra «La cima» con lo que falta.
+- **La frase** según el camino más fuerte (afinidad mayor a 19):
   - Confianza: «Capa a Capa, el taller que el pueblo quiere».
-  - Proveedor: «el que abastece a todo el país».
-  - Negro: «el que maneja todo desde las sombras».
-- Opciones:
-  - **Seguir creciendo**: metas sin techo.
-  - **Empezar de nuevo**: una partida nueva con un legado permanente (más ritmo, una máquina de arranque mejor, el camino ya iniciado).
-- Los objetivos viejos (`GOALS`, la fábrica de $8000 y `TYC.win`) se unifican con las etapas de la empresa.
+  - Proveedor: «Capa a Capa, el que abastece a todo el país».
+  - Negro: «Capa a Capa, el que maneja todo desde las sombras».
+  - Sin camino: «Capa a Capa, de un colchón en el piso a la manzana entera».
+  Cada una con su texto, los números de la partida (días, pedidos, facturado, impresoras, empleados, afinidades, título) y lo que te llevás si empezás de nuevo.
+- **Seguir creciendo**: metas sin techo por rondas (entregar 40 + 20 × ronda pedidos más, facturar $2.000 + 1.500 × ronda más, llegar a un ritmo 500 × ronda más alto); cada ronda paga $250 × ronda. Se ven en Empresa («Sin techo · ronda N», con «Ver el final» y «Empezar de nuevo»).
+- **Empezar de nuevo** (pide confirmación): borra la partida (también la de la nube) y suma al **legado** (`localStorage` `capa_legado_v1` = `{n finales, cams caminos, r rondas}`, no se borra nunca):
+  - imprimís 10 % más rápido por final (tope 30 %) y 2 % por ronda sin techo (tope 10 %);
+  - arrancás con una impresora mejor que la cacharra (Fender 3, Neptuno, Bambula según los finales);
+  - el camino del último final ya empezado (su primera habilidad y fama 15).
+  El menú de inicio lo muestra debajo de las opciones («Legado · N finales»).
+- Los objetivos viejos se unificaron: el último objetivo es «Llegá a la cima», la fábrica del parque industrial de la Inmobiliaria ya no está y `TYC.win` lleva al final nuevo.
+- Prueba: `node tests/t-final.mjs` (17 comprobaciones, capturas en `.salidas/final/`).
