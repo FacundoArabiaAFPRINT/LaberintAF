@@ -29,6 +29,7 @@ const drive=(a,n,k)=>ev(([a,n,k])=>{ const M=window.__manejo, C=M.C; M.auto=a; l
   M.auto={}; return {x:C.x,z:C.z,yaw:C.yaw,spd:C.spd,kmh:C.spd*3.6,vF:C.vF,gear:C.caja.gear,rpm:C.caja.rpm,mx:mx*3.6,slip:ms,gmax:sm,o,hit:M.n.hit,dent:M.n.dent}; },[a,n,k||0]);
 /* el segmento más largo del plano que no sea salida al campo */
 const SEG=await ev(()=>{ const S=window.__capa.BARRIO.plan.SEGS; let bi=0, bl=0; S.forEach((g,i)=>{ if(!g.s0&&!g.s1&&g.len>bl){ bl=g.len; bi=i; } }); return [bi,bl]; });
+const FZ=await ev(()=>window.__capa.BARRIO.FZ); /* de la línea de fachadas al eje */
 const O=Math.max(12,SEG[1]/2-38); console.log('  (calle '+SEG[0]+', '+Math.round(SEG[1])+' m)');
 await ev(()=>{ const C=window.__capa; window.__keepT=C.CARS.map(k=>k.off); for(const k of C.CARS) k.off=1; for(const p of C.PEDS) if(p.root.vis){ p.__v=1; p.root.vis=false; } });
 
@@ -68,7 +69,7 @@ await ev(()=>{ const C=window.__manejo.C, fx=-Math.sin(C.yaw), fz=-Math.cos(C.ya
 r=await drive({},90);
 const e=await ev(()=>{ const M=window.__manejo, C=M.C; let mx=0; for(const [a,b] of [[1,1],[1,-1],[-1,1],[-1,-1]]){ const fx=-Math.sin(C.yaw), fz=-Math.cos(C.yaw), rx=Math.cos(C.yaw), rz=-Math.sin(C.yaw); mx=Math.max(mx,M.enCalle(C.x+fx*a*C.L/2+rx*b*C.W/2,C.z+fz*a*C.L/2+rz*b*C.W/2).d); } const W=window.__veh.VPK.v[3].W;
   let n=0, dp=0; for(let i=0;i<8;i++) if(W.dn&&W.dn[i*4+3]>0){ n++; dp=Math.max(dp,W.dn[i*4+3]); } return {mx:+mx.toFixed(2),n,dp:+dp.toFixed(3),log:M.log.slice(-3)}; });
-T('4.1 contra la pared rebota y frena: no atraviesa la fachada', r.kmh<12&&e.mx<7.2, {kmh:+r.kmh.toFixed(1),borde:e.mx});
+T('4.1 contra la pared rebota y frena: no atraviesa la fachada', r.kmh<12&&e.mx<FZ+.2, {kmh:+r.kmh.toFixed(1),borde:e.mx});
 T('4.2 queda un bollo en la trompa (se hunde, no se desprende nada)', e.n>=1&&e.dp>.03, e);
 await ev(()=>{ const M=window.__manejo, c=M.C.cam; c.oy=Math.PI*.6; c.op=.3; c.mt=99; c.e=null; c.d=5.4; }); await fr(4); await shot('2-bollo-pared');
 /* contra un auto estacionado: el más cercano a la calle elegida */
@@ -130,7 +131,7 @@ r=await jin(); T('6.5 arriba va el personaje del menú, sentado, que no es un pe
 /* la moto contra la pared */
 await pon(SEG[0],O+20,0,-Math.PI/2); await ev(()=>{ const C=window.__manejo.C, fx=-Math.sin(C.yaw), fz=-Math.cos(C.yaw); C.vx=fx*9; C.vz=fz*9; for(const w of C.Wh) w.om=9/w.R; });
 r=await drive({},90); { const e=await ev(()=>{ const M=window.__manejo, C=M.C, W=window.__veh.VPK.v[2].W; let n=0; if(W.dn) for(let i=0;i<8;i++) if(W.dn[i*4+3]>0) n++; return {n,borde:+M.enCalle(C.x,C.z).d.toFixed(2)}; });
-  T('6.6 la moto contra la pared rebota, no atraviesa y queda con un bollo', r.kmh<10&&e.borde<7&&e.n>=1, Object.assign(e,{kmh:+r.kmh.toFixed(1)})); }
+  T('6.6 la moto contra la pared rebota, no atraviesa y queda con un bollo', r.kmh<10&&e.borde<FZ&&e.n>=1, Object.assign(e,{kmh:+r.kmh.toFixed(1)})); }
 await ev(()=>{ const c=window.__manejo.C.cam; c.oy=Math.PI*.55; c.op=.25; c.mt=99; c.e=null; }); await fr(4); await shot('6-moto-pared');
 /* la bici */
 r=await monta(1);
@@ -144,7 +145,7 @@ await ev(()=>{ const c=window.__manejo.C.cam; c.oy=-.5; c.op=.05; c.mt=99; c.e=n
 r=await jin(); T('6.11 en la bici va el personaje', r&&r.vis&&r.d<.6, r);
 await pon(SEG[0],O+20,0,-Math.PI/2); await ev(()=>{ const C=window.__manejo.C, fx=-Math.sin(C.yaw), fz=-Math.cos(C.yaw); C.vx=fx*7; C.vz=fz*7; for(const w of C.Wh) w.om=7/w.R; });
 await drive({},80); r=await ev(()=>{ const W=window.__veh.VPK.v[1].W; return {n:W.dn?[0,1,2,3,4,5,6,7].filter(i=>W.dn[i*4+3]>0).length:0,borde:+window.__manejo.enCalle(window.__manejo.C.x,window.__manejo.C.z).d.toFixed(2)}; });
-T('6.12 la bici choca la pared sin atravesarla y sin bollos', r.n===0&&r.borde<7, r);
+T('6.12 la bici choca la pared sin atravesarla y sin bollos', r.n===0&&r.borde<FZ, r);
 await pon(SEG[0],O+8,0); await pg.keyboard.press('KeyV'); await drive({th:.5},30); await fr(4); await shot('8-bici-adentro');
 r=await ev(()=>({v:window.__manejo.vista,fp:window.__capa.FPV.n,fuera:window.__veh.VPK.g[1].vis,jin:window.__manejoRID().root.vis})); await pg.keyboard.press('KeyV');
 T('6.13 V en la bici: el manubrio con las manos, sin la bici ni el personaje de afuera', r.v==='adentro'&&r.fp>0&&!r.fuera&&!r.jin, r);

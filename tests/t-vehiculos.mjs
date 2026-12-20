@@ -75,7 +75,7 @@ const trae=t=>ev(t=>{ const C=window.__capa, B=C.BARRIO, k=B.cars.find(q=>q.tipo
   return k.off||k.x<-9000?null:{t:k.tipo,x:k.x,z:k.z,yaw:k.yaw,L:k.L}; },t);
 const gente=()=>ev(()=>{ for(const p of window.__capa.PEDS) p.root.vis=false; });
 const k0=(await trae('remis'))||K[0]; await gente(); await mira('1-remis',k0);
-r=await ev(([x,z])=>{ const C=window.__capa, V=window.__vehs, c=C.cam; let see=0, sh=0, cerca=0, lejos=0, fuera=0, det=0; for(const v of V.L){ const g=v.W; if(g.see){ see++; if(g.d<=g.D.lod) cerca++; else { lejos++; if(g.mesh.n0<g.mesh.n) det++; } } if(g.sh) sh++; if(g.d>g.D.far&&g.see) fuera++; }
+r=await ev(([x,z])=>{ const C=window.__capa, V=window.__vehs, c=C.cam; let see=0, sh=0, cerca=0, lejos=0, fuera=0, det=0; for(const v of V.L){ const g=v.W; if(/^(bici|moto|motoc)$/.test(v.id||g.id)) continue; /* las de dos ruedas no tienen versión de lejos (son livianas) */ if(g.see){ see++; if(g.d<=g.D.lod) cerca++; else { lejos++; if(g.mesh.n0<g.mesh.n) det++; } } if(g.sh) sh++; if(g.d>g.D.far&&g.see) fuera++; }
   return {see,sh,cerca,lejos,det,fuera}; },[k0.x,k0.z]);
 T('3.1 se dibujan los que se ven, los cercanos con todo el detalle y los lejanos con menos', r.see>=3&&r.cerca>=1&&r.fuera===0&&(r.lejos===0||r.det===r.lejos), r);
 T('3.2 los cercanos hacen sombra en la calle', r.sh>=1, r.sh);

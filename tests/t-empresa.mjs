@@ -81,7 +81,7 @@ r=await ev(()=>({st:window.__obras.st('ofi'),stage:window.__empresa.stage()})); 
 await cam(-4.95,-7.9,Math.PI,-.05); await pg.waitForTimeout(400);
 r=await ev(()=>window.__ty.lab?window.__ty.lab(window.__ty.TYC.houseAct()):window.__ty.TYC.houseAct());
 T('3.3 al pie de la escalera: «Subir a la oficina»', /Subir a la oficina|obsubir/.test(String(r)), r);
-await ev(()=>window.__ph.doAction()); await pg.waitForTimeout(900);
+await ev(()=>window.__ph.doAction()); await pg.waitForFunction(()=>window.__obras.inOfi(),null,{timeout:10000}).catch(()=>{}); await pg.waitForTimeout(300);   /* el fundido tarda lo que tarde el cuadro */
 r=await ev(()=>({x:window.__capa.cam.p[0],in:window.__obras.inOfi(),zone:window.__capa.ZONE}));
 T('3.4 subís: estás en la oficina', r.in&&r.zone===0, r);
 await cam(-395,-1.2,Math.PI/2,-.05); await pg.waitForTimeout(300); await cam(-397.5,-1.2,Math.PI/2,-.02); await pg.waitForTimeout(1600); await shot('5-oficina-pizarra');

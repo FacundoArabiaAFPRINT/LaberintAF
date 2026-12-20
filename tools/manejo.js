@@ -135,7 +135,7 @@ function marco(){ const sy=Math.sin(C.yaw), cy=Math.cos(C.yaw), fx=-sy, fz=-cy, 
 let GR=null, GRn=-1; const GC=4;
 function grilla(){ const L=window.__COLL; if(GR&&GRn===L.length) return GR; GR=new Map(); GRn=L.length;
   for(let i=0;i<L.length;i++){ const c=L[i]; if(!(c[2]>0)) continue; const r=c[2]; for(let a=Math.floor((c[0]-r)/GC);a<=Math.floor((c[0]+r)/GC);a++) for(let b=Math.floor((c[1]-r)/GC);b<=Math.floor((c[1]+r)/GC);b++){ const k=a*65536+b; let q=GR.get(k); if(!q) GR.set(k,q=[]); q.push(c); } } return GR; }
-const FZ=7, MG=.06;
+const FZ=BARRIO.FZ, MG=.06;
 function enCalle(x,z){ const S=BARRIO.plan.SEGS, E=BARRIO.EXT; let m=1e9, bx=0, bz=0;
   for(const g of S){ const px=x-g.P[0], pz=z-g.P[1], tt=px*g.u[0]+pz*g.u[1]; if((g.s0&&tt<-E)||(g.s1&&tt>g.len+E)) continue; const t=cl(tt,g.s0?-E:0,g.s1?g.len+E:g.len), qx=g.P[0]+g.u[0]*t, qz=g.P[1]+g.u[1]*t, d=Math.hypot(x-qx,z-qz); if(d<m){ m=d; bx=qx; bz=qz; } }
   return {d:m,bx,bz}; }
@@ -205,12 +205,12 @@ function golpe(px,pz,nx,nz,imp,tipo,otro){ C.hitT=.25; MJ.n.hit++; const py=tipo
 /* ---- encima de todo: cuándo vale el manejo nuevo ---- */
 const activo=()=>!!(ZONE&&TY.veh>=1&&TY.veh<=3&&TY.ride&&MJ.k);
 function subir(){ armar(); C.lean=C.leanV=0; const v=vAt(); C.x=cam.p[0]-CX; C.z=cam.p[2]; C.yaw=v.yaw; C.vx=C.vz=C.w=0; C.aL=C.aT=0; C.stS=0; C.pedT=C.pedB=0; for(const w of C.Wh){ w.om=0; w.Fx=w.Fy=0; }
-  C.caja.gear=1; C.caja.wE=C.S.mot?toRad(C.S.mot.idle):0; C.caja.shiftT=0; C.caja.locked=false; C.caja.clutch=0; C.cam.h=C.yaw; C.cam.oy=0; C.cam.op=0; C.cam.e=null; C.y=BARRIO.groundY(C.x,C.z); C.lastP=null; MJ.on=1; }
+  C.caja.gear=1; C.caja.wE=C.S.mot?toRad(C.S.mot.idle):0; C.caja.shiftT=0; C.caja.locked=false; C.caja.clutch=0; C.cam.h=C.yaw; C.cam.oy=0; C.cam.op=0; C.cam.e=null; C.cam.k=null; C.y=BARRIO.groundY(C.x,C.z); C.lastP=null; MJ.on=1; }
 /* que el jugador quede donde está el auto: si otra cosa lo movió (un fundido, la vuelta del campo), el auto lo sigue y queda quieto */
 function sincro(){ if(C.lastP&&(Math.hypot(cam.p[0]-CX-C.lastP[0],cam.p[2]-C.lastP[1])>.5)){ C.x=cam.p[0]-CX; C.z=cam.p[2]; C.yaw=cam.yaw; C.vx=C.vz=C.w=0; } }
 function manejar(dt){ if(!MJ.on||C.vi!==TY.veh) subir(); sincro();
-  /* el mouse mira alrededor: lo que movió cam.yaw y cam.pitch va a la cámara de persecución y vuelve solo */
-  if(C.lastYaw!=null){ let dy=cam.yaw-C.lastYaw; dy=Math.atan2(Math.sin(dy),Math.cos(dy)); C.cam.oy+=dy; if(MJ.vista!=='adentro') C.cam.op=cl(C.cam.op+(cam.pitch-(C.lastPit||0)),-.25,.9); if(Math.abs(dy)>1e-5) C.cam.mt=1.2; }
+  /* adentro el mouse mira alrededor y vuelve solo; atrás la cámara va fija (como en los juegos de autos de ciudad): el mouse no la mueve */
+  if(C.lastYaw!=null&&MJ.vista==='adentro'){ let dy=cam.yaw-C.lastYaw; dy=Math.atan2(Math.sin(dy),Math.cos(dy)); C.cam.oy+=dy; if(Math.abs(dy)>1e-5) C.cam.mt=1.2; }
   mandos(dt); let n=Math.ceil(dt/.001); if(n>150) n=150; const h=dt/n;
   for(let i=0;i<n;i++){ paso(h); if((i&3)===3||i===n-1) choques(); }
   marco();
@@ -244,16 +244,18 @@ function jinete(dt,on){ if(!on){ if(RID) RID.root.vis=false; return; }
   c.root.vis=true; c.path=[]; c.state='idle'; c.yaw=c.faceYaw=C.yaw+Math.PI; c.baseY=C.y+h*cs;
   c.root.p[0]=CX+C.x+fx*s[1]-rx*h*sn; c.root.p[2]=C.z+fz*s[1]-rz*h*sn; animChar(c,dt||.016); c.root.r[2]=-C.lean; c.shadow.vis=false; }
 
-/* ---- la cámara de persecución (DRIFT, main.js: «chase») ---- */
+/* ---- la cámara de atrás: fija detrás del vehículo, mirando para donde mira la trompa (no para donde patina) ----
+   Sigue el giro con un retraso cortito (para que no tiemble) y no se queda atrás en la distancia: va pegada. */
 window.__VIEWX=(VW,eye)=>{ if(!activo()||!MJ.on||MJ.vista==='adentro') return; const c=C.cam, cx=CX+C.x, cz=C.z, cy=C.y+.7;
-  let tg=C.yaw; if(C.spd>4&&C.vF>0){ const vh=Math.atan2(-C.vx,-C.vz); let d=vh-tg; d=Math.atan2(Math.sin(d),Math.cos(d)); tg+=d*.45; }
-  const now=performance.now(), dt=c.t?Math.min(.1,(now-c.t)/1000):0; c.t=now; let dh=tg-c.h; dh=Math.atan2(Math.sin(dh),Math.cos(dh)); c.h+=dh*(1-Math.exp(-dt*4));
+  const tg=C.yaw, now=performance.now(), dt=c.t?Math.min(.1,(now-c.t)/1000):0; c.t=now; let dh=tg-c.h; dh=Math.atan2(Math.sin(dh),Math.cos(dh)); c.h+=dt?dh*(1-Math.exp(-dt*9)):dh;
   const yw=c.h+c.oy, pt=C.S.camP+c.op, D=c.d; let ex=cx+Math.sin(yw)*Math.cos(pt)*D, ez=cz+Math.cos(yw)*Math.cos(pt)*D, ey=cy+Math.sin(pt)*D+C.S.camY;
   /* que la cámara no se meta adentro de una casa: se acerca por la calle */
-  let lo=0, hi=1; const out=t=>{ const x=cx-CX+(ex-cx)*t, z=cz+(ez-cz)*t; return !BARRIO.plazaEn(x,z)&&enCalle(x,z).d>FZ-.25; }; if(out(1)){ for(let i=0;i<8;i++){ const m=(lo+hi)/2; if(out(m)) hi=m; else lo=m; } ex=cx+(ex-cx)*lo; ez=cz+(ez-cz)*lo; }
+  let lo=0, hi=1; const out=t=>{ const x=cx-CX+(ex-cx)*t, z=cz+(ez-cz)*t; return !BARRIO.plazaEn(x,z)&&enCalle(x,z).d>FZ-.25; }; if(out(1)){ for(let i=0;i<8;i++){ const m=(lo+hi)/2; if(out(m)) hi=m; else lo=m; } } else lo=1;
+  /* acercarse es en el acto; volver a la distancia, de a poco */
+  c.k=c.k==null||!dt||lo<c.k?lo:c.k+(lo-c.k)*(1-Math.exp(-dt*3)); ex=cx+(ex-cx)*c.k; ez=cz+(ez-cz)*c.k;
   /* ni adentro de la copa de un árbol: pasa por debajo */
   const A=window.__ARB; if(A) for(const t of A){ const dx=ex-CX-t[0], dz=ez-t[1]; if(dx*dx+dz*dz>(2.6*t[3])**2) continue; const bot=t[2]-.75*t[3]; if(ey>bot-.3) ey=Math.max(cy+.55,bot-.3); }
-  if(!c.e||dt===0) c.e=[ex,ey,ez]; else { const k=1-Math.exp(-dt*10); c.e[0]+=(ex-c.e[0])*k; c.e[1]+=(ey-c.e[1])*k; c.e[2]+=(ez-c.e[2])*k; }
+  if(!c.e||dt===0) c.e=[ex,ey,ez]; else { const k=1-Math.exp(-dt*12); c.e[0]=ex; c.e[2]=ez; c.e[1]+=(ey-c.e[1])*k; }
   eye[0]=c.e[0]; eye[1]=Math.max(.4,c.e[1]); eye[2]=c.e[2]; const dx=cx-eye[0], dy=cy+.45-eye[1], dz=cz-eye[2];
   M4.view(VW,eye,Math.atan2(-dx,-dz),Math.atan2(dy,Math.hypot(dx,dz))); MOV.roll=0; };
 
@@ -261,7 +263,7 @@ window.__VIEWX=(VW,eye)=>{ if(!activo()||!MJ.on||MJ.vista==='adentro') return; c
 { const mp=movePlayer; movePlayer=function(dt){ if(activo()){ manejar(dt); return; } if(MJ.on){ MJ.on=0; MOV.rpm=0; sinJinete(); } return mp(dt); }; }
 /* sin manos ni tablero en tercera persona (con un get, por si alguien cambia FPV.hide después) */
 { let h0=FPV.hide; const hz=()=>(activo()&&MJ.vista!=='adentro')||h0(); Object.defineProperty(FPV,'hide',{get:()=>hz,set:f=>{ h0=f; },configurable:true}); }
-addEventListener('keydown',e=>{ if(e.code!=='KeyV'||e.repeat||!activo()||placing) return; MJ.vista=MJ.vista==='adentro'?'atras':'adentro'; C.cam.oy=0; C.cam.op=0; C.cam.e=null; if(MJ.vista==='atras') cam.pitch=0; toast(MJ.vista==='adentro'?'Cámara: adentro (V)':'Cámara: atrás (V)',false,1400); });
+addEventListener('keydown',e=>{ if(e.code!=='KeyV'||e.repeat||!activo()||placing) return; MJ.vista=MJ.vista==='adentro'?'atras':'adentro'; C.cam.oy=0; C.cam.op=0; C.cam.e=null; C.cam.k=null; if(MJ.vista==='atras') cam.pitch=0; toast(MJ.vista==='adentro'?'Cámara: adentro (V)':'Cámara: atrás (V)',false,1400); });
 { const vs=vehSync; vehSync=function(){ vs(); if(activo()&&MJ.on) pose(0); }; }
 /* al bajarse queda estacionado donde está, mirando para donde miraba, y uno se baja del lado de la vereda */
 { const vp=vehPark; vehPark=function(home){ const era=activo()&&MJ.on; if(era&&!home){ const L={x:C.x,z:C.z,yaw:C.yaw}; vp(home);
