@@ -184,7 +184,7 @@ function choques(){ const P=contorno(), G=grilla(), hit=[];
 function local(V,px,py,pz,nx,ny,nz){ const w=V.W.g.w, a=[w[0],w[1],w[2]], b=[w[4],w[5],w[6]], c=[w[8],w[9],w[10]], la=Math.hypot(...a), lb=Math.hypot(...b), lc=Math.hypot(...c);
   const X=CX+px-w[12], Y=py-w[13], Z=pz-w[14]; /* el modelo cuelga además de un giro propio (V.W.X): para los nuestros es la identidad */
   return {p:[(X*a[0]+Y*a[1]+Z*a[2])/la/la,(X*b[0]+Y*b[1]+Z*b[2])/lb/lb,(X*c[0]+Y*c[1]+Z*c[2])/lc/lc],d:[(nx*a[0]+ny*a[1]+nz*a[2])/la,(nx*b[0]+ny*b[1]+nz*b[2])/lb,(nx*c[0]+ny*c[1]+nz*c[2])/lc]}; }
-function bollo(V,px,py,pz,nx,nz,imp){ if(!V||!V.W||!V.W.g.w) return; const W=V.W; if(!W.dn){ W.dn=new Float32Array(32); W.dd=new Float32Array(24); }
+function bollo(V,px,py,pz,nx,nz,imp){ if(!V||!V.W||!V.W.g.w||!V.W.g.w[15]) return;   /* sin la matriz del mundo todavía (recién creado, antes de dibujarse) no hay dónde ponerlo */ const W=V.W; if(!W.dn){ W.dn=new Float32Array(32); W.dd=new Float32Array(24); }
   const q=local(V,px,py,pz,nx,0,nz); let dl=Math.hypot(...q.d)||1; const dir=q.d.map(v=>v/dl), dep=cl((imp-1.6)*.016,.012,.11);
   /* el punto: sobre la chapa (lo llevamos hasta el borde de la caja del modelo, del lado del golpe) */
   const bx=V.D.veh, hx=bx.W/2, hz=bx.L/2, p=q.p; if(Math.abs(p[0])>hx) p[0]=Math.sign(p[0])*hx; if(Math.abs(p[2])>hz) p[2]=Math.sign(p[2])*hz; p[1]=cl(p[1],bx.two?.45:.35,1.05);

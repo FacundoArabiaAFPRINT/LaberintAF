@@ -5446,6 +5446,7 @@ function animChar(c,dt){
   if(c.held&&c.state!=='happy'){ o.sh=[-1.15,-1.15]; o.el=[-.75,-.75]; o.shz=-.1; }
   if(c.fierro&&(c.aim||c.flash>0)){ o.sh=[-1.46,-1.46]; o.el=[-.1,-.1]; o.shz=-.3; }
   if(c.mach&&c.state!=='shot') machPose(c,o);
+  if(c.poseF){ const r=c.poseF(c,o,dt,walk); if(r){ hop+=r.hop||0; if(r.mouth) mouth=Math.max(mouth,r.mouth); } } // poses propias (la calle: charlas, baile, mate…)
   o.sq=1+((o.sq||1)-1)*.3; c.root.p[1]=(c.baseY||0)+hop*d.S; c.root.r[1]=c.yaw; poseChar(c,o,dt);
   // mirada
   let tx=cam.p[0],ty=cam.p[1],tz=cam.p[2]; const camD=Math.hypot(cam.p[0]-c.root.p[0],cam.p[2]-c.root.p[2]), side=a=>{tx=c.root.p[0]+sin(c.yaw+a)*3;tz=c.root.p[2]+cos(c.yaw+a)*3;ty=1.2;};
