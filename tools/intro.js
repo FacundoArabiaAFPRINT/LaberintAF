@@ -199,6 +199,7 @@ INS.subHasta=0;
   INS.el.querySelector('.sk').style.pointerEvents='auto'; }
 INS.subtitle=(who,t,sec)=>{ if(!INS.on) moraSub(t,sec,/^mora$/i.test(who)?'mora':who); };
 QUIEN.radio=['Radio','#ff5d73'];
+INS.QUIEN=QUIEN;   // las escenas de misiones (escenas.js) suman a los suyos
 /* para armar otras escenas con lo mismo (la del Comisario, en armas.js): run(generador, nombre), con skipF y endF propios */
 INS.S={wait,line,until,move,camSet,pose,yawTo,subDur};   // ojo: INS.wait es la espera en curso
 Object.assign(INS,{run,skip,step,llegada,impresora,heapMk,nearDesk,DESK,MORA,get TUT(){ return TUT; }});
