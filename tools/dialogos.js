@@ -7,7 +7,7 @@ const CV=[
  {id:'vieja1', de:'Mamá', dia:1, m:[
    {t:'¿Llegaste bien a la casa nueva? Tu tía dice que ese barrio es peligroso. Tu tía piensa que todo es peligroso, hasta el yogur vencido un día.'},
    {o:[{r:'Llegué bien, ma. La casa es chica pero tiene un taller.',a:['¿Un taller? ¿Y vos qué sabés de talleres?','No me contestes, ya sé: lo viste en un video.']},
-       {r:'Bien, ma. Tiene goteras, pero es mía.',a:['Lo que es tuyo se arregla. Lo que es de otro, se aguanta.','Eso me lo decía tu abuelo. Él tampoco arreglaba nada, pero lo decía lindo.']}]},
+       {r:'Bien, ma. Tiene goteras, pero por lo que pago, ni me quejo.',a:['Lo que es tuyo se arregla. Lo que es alquilado, se aguanta y se reclama.','Eso me lo decía tu abuelo. Él tampoco arreglaba nada, pero lo decía lindo.']}]},
    {t:'Te dejé plata para el primer mes. No la gastes toda en plástico.'},
    {o:[{r:'Te prometo que el plástico va a dar plata.',a:['Eso me dijo tu padre del bitcoin. Te quiero igual.']},
        {r:'Gracias, ma. En serio.',a:['De nada. Comé algo que no venga en sobre, por favor.']}]}]},

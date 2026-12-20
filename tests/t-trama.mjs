@@ -78,6 +78,22 @@ const ver = async (id, j, nombre, hora) => { const q = await p.evaluate(([id, j,
 const v1 = await ver('capa144', 1, 'ruben-pasacalle', 22), v2 = await ver('manana', 5, 'ruben-comisaria', 11);
 const pz = await p.evaluate(() => { const C = window.__capa, s = C.BARRIO.spot.pasa; return [s.x + C.CX, s.z]; });
 T('Rubén se ve en sus dos pasos, y en la misión 5 espera debajo del pasacalle', !!v1 && !!v2 && Math.abs(v1[0] - pz[0]) < 2 && Math.abs(v1[1] - pz[1]) < 7, [v1, v2, pz]);
+// lo que se pulió de la trama (diciembre 2026): ajedrez en la plaza, ritmo por actos, pista de la 23, trato, cajón de la minigun, protección
+const Q = await p.evaluate(() => { const T = window.__ty, C = window.__capa, B = C.BARRIO, s = T.ST(), o = {};
+  const g = C.TRP.plazaG, pc = B.plaza.c; o.mesa = +Math.hypot(g.x - pc[0], g.z - pc[1]).toFixed(1); o.mesaPiso = !!B.walkable(g.x, g.z); const pq = C.TRP.plazaQ; o.profe = !!B.walkable(pq.x, pq.z);
+  o.dias = [0, 5, 6, 15, 16, 22].map(i => T.STM[i].day);
+  const F = s.f, d0 = T.CLK.day; F.actD6 = d0 + 9; o.act2 = T.STM[6].day; delete F.actD6;
+  const i23 = T.STM.findIndex(m => m.id === 'final'), S23 = T.STM[i23].steps[T.STM[i23].steps.length - 1]; o.pista = String(S23.obj);
+  const ls = JSON.parse(localStorage.getItem('capa_run_v1') || '{}'), bk = JSON.stringify(ls); ls.pj = ls.pj || {}; const tr = ls.pj.trato;
+  o.trato = ['o', 'a', 'e'].map(t => { ls.pj.trato = t; localStorage.setItem('capa_run_v1', JSON.stringify(ls)); return window.__gxT('Capa a capa, [[nene/nena/nene]].'); });
+  localStorage.setItem('capa_run_v1', bk);
+  const N = window.__negro; o.prot = N ? Object.keys(N.PRT) : []; const gk = T.TY.gk; const m0 = gk && gk.m; if (gk) gk.m = 3; o.bichosVivo = N && N.PRT.bichos.vivo(); if (gk) gk.m = m0;
+  return o; });
+T('la mesa de ajedrez está en la plaza (en el anillo del mástil) y se llega caminando a ella y a El Profe', Q.mesa > 3 && Q.mesa < 4.6 && Q.mesaPiso && Q.profe, Q);
+T('cada acto abre su día: acto 1 el 2, acto 2 el 3, acto 3 el 5, y el siguiente acto espera al día de después', Q.dias.join() === '2,2,3,3,5,5' && Q.act2 >= 11, [Q.dias, Q.act2]);
+T('la misión 23 dice dónde y cuándo esperarlo', /23:47/.test(Q.pista) && /casa/.test(Q.pista), Q.pista);
+T('las frases usan el trato elegido (él, ella, elle)', Q.trato.join('|') === 'Capa a capa, nene.|Capa a capa, nena.|Capa a capa, nene.', Q.trato);
+T('Los Bichos dejan de ofrecer protección después de El Pintor', Q.bichosVivo === false, Q.bichosVivo);
 await p.evaluate(() => { const T = window.__ty, s = T.ST(); s.i = 0; s.s = 0; s.on = 0; T.SR.key = 'x'; try { T.trSync(); T.stSync(); } catch (_) { } window.__capa.free = false; });
 T('sin errores hasta el final', errs.length === 0, errs.slice(0, 3));
 console.log(ok + ' bien, ' + bad + ' mal  ·  capturas en ' + DIR); await b.close(); process.exit(bad ? 1 : 0);

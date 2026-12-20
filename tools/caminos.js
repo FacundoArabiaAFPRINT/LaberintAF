@@ -54,7 +54,7 @@ window.__camVip=c=>vip(c)&&(rk('estado')>0||af().con>=60);
     return r; }; }
 { const P0=PANELS.negro, it=P0.items; P0.items=function(){ const L=it.apply(this,arguments), a=af();
     return L.map(x=>{ if(x.n!=='Aceptar un encargo') return x;
-      if(a.con>=40) return {n:'Acá no te conocemos',d:'«Vos sos el del taller de confianza, ¿no? Andá, que acá no hay nada para vos.»',p:0,done:true,dn:'Cerrado para vos'};
+      if(a.con>=40) return {n:'Acá no te conocemos',d:gxT('«Vos sos [[el/la/le]] del taller de confianza, ¿no? Andá, que acá no hay nada para vos.»'),p:0,done:true,dn:'Cerrado para vos'};
       const run=x.run; return Object.assign({},x,{d:x.d+(rk('contactos')?' Con tus contactos, paga '+(15*rk('contactos'))+'% más.':''),run:function(){ fama('neg',1); return run.apply(this,arguments); }}); }); }; }
 
 /* ---------- lo que cambia cada camino en las cuentas ---------- */
@@ -84,7 +84,7 @@ window.__camVip=c=>vip(c)&&(rk('estado')>0||af().con>=60);
 /* ---------- la calle: te saludan, te regalan cosas o cruzan de vereda ---------- */
 const nombre=()=>{ try{ const r=JSON.parse(localStorage.getItem('capa_run_v1')||'null'); return ((r&&r.pj&&r.pj.nombre)||'').trim(); }catch(e){ return ''; } };
 const HOLA=n=>[(n?'¡Buenas, '+n+'!':'¡Buenas, vecino!'),'¡Hola'+(n?', '+n:'')+'! ¿Cómo va el taller?',(n?n+', ':'')+'mi sobrina está chocha con lo que le imprimiste.','Ahí va la del taller... perdón, el... bueno, vos. ¡Saludos!',(n?'¡'+n+'!':'¡Eh!')+' Mi vieja te recomendó en el grupo del barrio.','Gracias por lo de la escuela. Los chicos no hablan de otra cosa.','Si algún día cerrás, me muero. ¿Me hacés precio igual?'];
-const CRUZA=['Mejor cruzo...','No vi nada. No sé nada.','Buenas... digo, nada.','(se hace el que no te vio)','Mi vieja dice que no te hable.','¿Vos sos el del taller ese? No, nada, era una pregunta.','Ni me mires que no debo nada.'];
+const CRUZA=['Mejor cruzo...','No vi nada. No sé nada.','Buenas... digo, nada.','(se hace el que no te vio)','Mi vieja dice que no te hable.','¿Vos sos [[el/la/le]] del taller ese? No, nada, era una pregunta.','Ni me mires que no debo nada.'];
 const REGALO=[
  [n=>'¡'+(n||'Eh')+'! Tomá, facturas de la panadería. Para el taller.','Te regalaron facturas: +20 de energía',()=>{ TY.en=Math.min(100,(TY.en||0)+20); }],
  [n=>'Me sobró un rollo de filamento de mi hijo. Es tuyo, yo no sé qué es.','Te regalaron un rollo de filamento',()=>{ const L=SHELFA(); addRoll(L[Math.floor(Math.random()*L.length)]); }],

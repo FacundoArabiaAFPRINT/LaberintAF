@@ -102,17 +102,18 @@ function secuestraTruchas(){ const s=S(), T=TY.sto||{}, L=[]; let n=0;
   return L; }
 
 /* ---------- la protección ---------- */
-const PRT={bichos:{n:'Los Bichos',p:35,af:20,d:'Los de las pintadas. Por una cuota, ningún chorro se acerca al taller.'},
-  capo:{n:'El Capo',p:110,af:45,d:'Ningún chorro, las redadas llegan bastante menos y casi siempre te avisan antes. El Capo no regala nada: cobra puntual.',ok:()=>TY.capo>=3}};
+const PRT={bichos:{n:'Los Bichos',p:35,af:20,d:'Los de las pintadas. Por una cuota, ningún chorro se acerca al taller.',vivo:()=>!(TY.gk&&TY.gk.m>=3)},
+  capo:{n:'El Capo',p:110,af:45,d:'Ningún chorro, las redadas llegan bastante menos y casi siempre te avisan antes. El Capo no regala nada: cobra puntual.',ok:()=>TY.capo>=3,vivo:()=>!(TY.st&&TY.st.dead&&TY.st.dead.capo)}};
+const prVivo=id=>{ const P=PRT[id]; return !!P&&(!P.vivo||P.vivo()); };   /* a una banda que ya no existe no se le paga */
 NX.PRT=PRT;
 const prOk=id=>{ const P=PRT[id]; return af().neg>=P.af||(P.ok&&P.ok()); };
-function proteger(id){ const s=S(), P=PRT[id]; if(!P) return false; if(!prOk(id)){ sfx.no(); toast(P.n+' no te conoce todavía',true,2400); return false; }
+function proteger(id){ const s=S(), P=PRT[id]; if(!P||!prVivo(id)) return false; if(!prOk(id)){ sfx.no(); toast(P.n+' no te conoce todavía',true,2400); return false; }
   if(s.neg<P.p){ sfx.no(); toast('La primera semana se paga por adelantado, en negro: '+$$(P.p),true,2600); return false; }
   s.neg-=P.p; s.pr=id; s.prD=CLK.day+7; fama('neg',2); sfx.p('billetes'); toast(P.n+' te cuida desde hoy. La próxima cuota, el día '+s.prD+'.',false,3200); TYC.save&&TYC.save(1); return true; }
 NX.proteger=proteger;
 function dejar(){ const s=S(); if(!s.pr) return; const P=PRT[s.pr]; s.pr=''; s.prD=0; sfx.p('toque'); toast('Le avisaste a '+P.n+' que no necesitás más nada. Te miraron largo.',true,3000); }
 NX.dejar=dejar;
-function cuota(){ const s=S(); if(!s.pr||CLK.day<s.prD) return null; const P=PRT[s.pr];
+function cuota(){ const s=S(); if(s.pr&&!prVivo(s.pr)){ const n=PRT[s.pr].n; s.pr=''; s.prD=0; return n+' ya no cobra: no queda nadie para cuidarte.'; } if(!s.pr||CLK.day<s.prD) return null; const P=PRT[s.pr];
   if(s.neg>=P.p){ s.neg-=P.p; s.prD=CLK.day+7; return P.n+' pasó a cobrar la cuota: -'+$$(P.p)+' de la negra.'; }
   const b=Math.round(P.p*1.5); if(money>=b){ JL('Recargo de la protección',b-P.p); money-=b; bump(); __DAY.spent+=b; s.prD=CLK.day+7; return P.n+' pasó a cobrar y no tenías negra: se la llevaron en blanco, con recargo. -'+$$(b)+'.'; }
   const I=TY.inv||{}, n=Math.ceil(Object.values(I).reduce((a,b)=>a+b,0)/2); let q=n; for(const k of Object.keys(I)){ if(q<=0) break; const t=Math.min(I[k],q); I[k]-=t; q-=t; if(!I[k]) delete I[k]; }
@@ -214,7 +215,7 @@ function html(){ const s=S(), a=af(), c=calor(), r=resto(); let h='';
     h+='<small class="nxk">Compradas: '+s.v.mq+' · truchas que tenés: '+truchas()+'</small></div>'; }
   /* protección */
   h+='<div class="po emp-wide nx"><div class="poh"><span>Protección</span><span>'+(s.pr?PRT[s.pr].n+' · cuota el día '+s.prD:'nadie te cuida')+'</span></div><div class="ngc">';
-  for(const id in PRT){ const P=PRT[id], ok=prOk(id), on=s.pr===id;
+  for(const id in PRT){ if(!prVivo(id)&&s.pr!==id) continue; const P=PRT[id], ok=prOk(id), on=s.pr===id;
     h+='<div class="'+(on?'nxya':ok?'':'off')+'"><b>'+P.n+' · '+$$(P.p)+' por semana</b><small>'+P.d+'</small><small class="ngk">'+(on?'Te cuida. Si no hay negra para la cuota, te la cobran en blanco con recargo; si tampoco hay, represalia.':ok?'Te atienden.':'Con negro '+P.af+(P.ok?' o con tres trabajos para El Capo':'')+'.')+'</small>'+
       (on?'<button type="button" class="alt" data-x="nxdej">Dejar de pagar</button>':'<button type="button" data-x="nxpr" data-v="'+id+'"'+(ok&&s.neg>=P.p&&!s.pr?'':' disabled')+'>Arreglar · '+$$(P.p)+'</button>')+'</div>'; }
   h+='</div></div>';

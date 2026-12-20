@@ -152,6 +152,8 @@ const PG=pickNode(cscene,'glock',1.6);
 const PL=(()=>{ const g=node(cscene,{vis:false}); node(g,{g:'box',p:[0,.02,0],s:[.42,.012,.3],c:hex('#2f6fae'),r:[0,.3,0]}); for(let k=0;k<4;k++) node(g,{g:'box',p:[-.1+k*.07,.03,0],s:[.006,.004,.24],c:hex('#cfe8ff'),r:[0,.3,0],ol:0});
   node(g,{g:'box',p:[0,.03,.02],s:[.34,.004,.006],c:hex('#cfe8ff'),r:[0,.3,0],ol:0}); const ring=node(g,{g:'cyl',p:[0,.005,0],s:[.7,.01,.7],c:glowT,ol:0}); return {g,ring}; })();
 const MP=[-4.35,6.45];
+/* el cajón aparece en el acto 3, después de «Nadie me preguntó» (misión 19): «Por si vuelven» se entiende cuando ya volvieron */
+const miniOk=()=>{ const s=TY.st; return !!(s&&s.dn&&(s.dn[18]||s.i>18))||!!(A().lona); };
 const PM=(()=>{ const g=node(scene,{p:[MP[0],0,MP[1]],vis:false}); node(g,{g:'box',p:[0,.26,0],s:[1.1,.5,.55],c:hex('#4a4b35')}); node(g,{g:'box',p:[0,.52,0],s:[1.14,.04,.59],c:hex('#3a3b28')});
   const lona=node(g,{p:[0,0,0]}); node(lona,{g:'box',p:[0,.56,0],s:[1.2,.05,.64],c:hex('#6b7a4f'),r:[0,0,.03]}); node(lona,{g:'box',p:[.61,.36,0],s:[.03,.42,.64],c:hex('#6b7a4f'),r:[0,0,-.05]}); node(lona,{g:'box',p:[0,.36,-.33],s:[1.2,.4,.03],c:hex('#6b7a4f')});
   node(g,{g:'box',p:[0,.3,.28],s:[.5,.08,.01],c:hex('#d8d3b8'),ol:0}); const m=gearNode(g,'minigun',{p:[.36,.615,.03],r:[0,PI/2,0],vis:false}).g; return {g,lona,m}; })();
@@ -159,14 +161,14 @@ const near=(x,z,r)=>Math.hypot(cam.p[0]-x,cam.p[2]-z)<r;
 function pkTick(dt){ const S=A();
   const b=S.gp; PG.g.vis=!!b&&!S.glock&&!!ZONE; if(PG.g.vis){ PG.g.p=[b[0],YO,b[1]]; PG.m.r[1]+=dt*1.4; PG.m.p[1]=.5+.05*Math.sin(time*2.4); const k=.6+.15*Math.sin(time*4); PG.ring.s=[k,.01,k]; }
   PL.g.vis=!!S.pp&&!S.plano&&!!ZONE; if(PL.g.vis){ PL.g.p=[S.pp[0],YO,S.pp[1]]; const k=.6+.15*Math.sin(time*4); PL.ring.s=[k,.01,k]; }
-  PM.g.vis=!!window.__AMPL&&!S.mini; PM.lona.vis=!S.lona; PM.m.vis=!!S.lona&&!S.mini;
+  PM.g.vis=!!window.__AMPL&&miniOk()&&!S.mini; PM.lona.vis=!S.lona; PM.m.vis=!!S.lona&&!S.mini;
   if(S.akT>0){ S.akT-=dt; if(S.akT<=0){ S.akT=0; give('ak47',true); toast('Salió el AK-47 de la impresora. Dejá apretado para tirar en ráfaga.',false,5200); sfx.done&&sfx.done(); } } }
 /* la ciudad: agarrar la Glock o el plano */
 { const za=TYC.zoneAct; TYC.zoneAct=function(){ const a=za.call(TYC); if(a) return a; const S=A(), b=S.gp;
     if(b&&!S.glock&&near(b[0],b[1],1.6)) return 'arm_glock'; if(S.pp&&!S.plano&&near(S.pp[0],S.pp[1],1.6)) return 'arm_plano'; return null; }; }
 /* la casa: la minigun en el taller de Marta, y el AK-47 en la impresora */
 { const ha=TYC.houseAct; TYC.houseAct=function(){ const S=A();
-    if(window.__AMPL&&!S.mini&&near(MP[0],MP[1],1.5)) return S.lona?'arm_mini':'arm_lona';
+    if(window.__AMPL&&miniOk()&&!S.mini&&near(MP[0],MP[1],1.5)) return S.lona?'arm_mini':'arm_lona';
     if(S.plano&&!own('ak47')&&!S.akT&&nearPrinter()&&P.state==='idle') return 'arm_ak';
     return ha.call(TYC); }; }
 Object.assign(TYC.lab,{arm_glock:()=>'Agarrar la Glock',arm_plano:()=>'Agarrar el plano que soltó El Comisario',arm_lona:()=>'Levantar la lona del cajón',arm_mini:()=>'Llevarte la minigun de Marta',arm_ak:()=>'Imprimir el AK-47 del plano · $120'});
@@ -208,6 +210,7 @@ function* cmsEscena(c){ const I=window.__intro, {wait,line,move,pose,yawTo}=I.S,
   yield wait(.35); I.el.classList.add('dark');
   yield line('radio','«Le di. El fierro dejalo, que está marcado. Que lo levante la ambulancia del barrio.»',3.4);
   CMSC.caida={y:+cam.p[1].toFixed(2),dark:I.el.classList.contains('dark'),zona:ZONE};   // cómo estaba al caer (para la prueba)
+  yield line('radio','«Avisale al Tano: el Comisario ya no habla.»',2.6);
   cmsFin(); yield wait(.4);
   I.el.classList.remove('hit','dark'); yield wait(.9);
   yield line('vos','(...Estoy en mi casa. ¿Quién me trajo? El AK-47 sigue acá.)');

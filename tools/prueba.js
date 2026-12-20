@@ -24,7 +24,7 @@ function unlock(){ const I=window.__intro;
   window.__pruebaEmp=1;
   /* jugada por una persona: la camioneta ya está, estacionada en la vereda de casa (arriba a la izquierda se cambia por la bici o la moto) */
   if(!navigator.webdriver&&!TY.veh){ TY.veh=3; TY.vp=null; vehSync(); window.__ty.dynSync&&window.__ty.dynSync(); }
-  done=true; toast('Versión de prueba: todo desbloqueado. Empresa (pestaña de la compu): las obras se pueden comprar sin las metas y terminan al día siguiente. La historia de la Glock está para jugar: Doña Chela, en la parada del colectivo. Tab: inventario y Banco de armas. X saca el arma, clic tira, clic derecho levanta el escudo, R recarga.',false,8000); }
+  done=true; toast('Versión de prueba: todo desbloqueado. Empresa (pestaña de la compu): las obras se pueden comprar sin las metas y terminan al día siguiente. La historia de la Glock está para jugar: La Tota, en la parada del colectivo. Tab: inventario y Banco de armas. X saca el arma, clic tira, clic derecho levanta el escudo, R recarga.',false,8000); }
 /* cambiar de vehículo (queda estacionado en la vereda de tu casa) */
 const vb=document.createElement('div'); vb.id='prvh'; vb.hidden=true; vb.style.cssText='position:fixed;left:212px;top:40px;z-index:31;display:flex;gap:5px;align-items:center;font:600 12px var(--body);color:#fff;background:rgba(20,16,32,.55);padding:4px 8px;border-radius:10px';
 vb.innerHTML='<span>Vehículo:</span>'; document.body.appendChild(vb);
