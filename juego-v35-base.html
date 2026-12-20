@@ -3996,7 +3996,7 @@ function vtop(B,x0,x1,z0,z1,pal,off){ const n=Math.max(2,Math.ceil((z1-z0)/.1)),
 /* la caja de una pickup por dentro: piso y paredes */
 function vbed(B,S,t0,t1,yf,pal){ const hl=S.L/2, z0=-hl+S.L*t0, z1=-hl+S.L*t1, a=B.sec((z0+z1)/2), w=a[7][0]+.002, yt=a[7][1]+.004; B_(BBn,pal==null?VC.dk:pal);
   vfan([0,yf,(z0+z1)/2],[[-w,yf,z0],[-w,yf,z1],[w,yf,z1],[w,yf,z0],[-w,yf,z0]],[0,1,0]);
-  for(const [p,q,nr] of [[[-w,z0],[-w,z1],[1,0,0]],[[w,z1],[w,z0],[-1,0,0]],[[-w,z1],[w,z1],[0,0,-1]],[[w,z0],[-w,z0],[0,0,1]]]){ const c=[[p[0],yf,p[1]],[q[0],yf,q[1]],[q[0],yt,q[1]],[p[0],yt,p[1]]]; for(const i of [0,1,2,0,2,3]) bvert(c[i],nr); } return {z0,z1,w,yt}; }
+  for(const [p,q,nr] of [[[-w,z0],[-w,z1],[1,0,0]],[[w,z1],[w,z0],[-1,0,0]],[[-w,z1],[w,z1],[0,0,-1]],[[w,z0],[-w,z0],[0,0,1]]]){ const c=[[p[0],yf,p[1]],[q[0],yf,q[1]],[q[0],yt,q[1]],[p[0],yt,p[1]]]; for(const i of [0,2,1,0,3,2]) bvert(c[i],nr); } return {z0,z1,w,yt}; }   /* las paredes de adentro miran hacia adentro (antes al revés: de afuera se veía la cara oscura y de adentro no se veían) */
 const vrn=(s,k)=>{ const x=sin((s||0)*127.1+k*311.7)*43758.5453; return x-Math.floor(x); }, vpk=(A,s,k)=>A[Math.floor(vrn(s,k)*A.length)%A.length];
 
 /* una línea de puerta o de capó: un hilo oscuro pegado a la chapa, de abajo hasta la cintura */
@@ -4237,7 +4237,13 @@ BDEF.w_v_fpauto=()=>{ const T=(P,r,n)=>btube(P,r,{n:n||7}), c=[0,-.02,0], ax=[0,
     B_(sx>0?2:0,VC.piloto); bbox([0,.003,-.018],[.005,.004,.04]); });
   B_(0,VC.dk); for(const x of [-.6,.45,.62]) bbox([x,-.16,-.119],[.13,.05,.006]); bbox([-.36,-.18,-.119],[.16,.07,.006]);                       // rejillas y la radio
   B_(0,VC.body); { const P=[], w=.84; for(let j=0;j<=10;j++){ const t=j/10, z=-.46-1.5*t, r=[], wz=w*(1-.1*t*t); for(let i=0;i<=8;i++){ const u=i/4-1, x=u*wz; r.push([x,-.3-.05*t-.09*t*t*t*t-.07*Math.pow(Math.abs(u),3),z]); } P.push(r); } vmesh(P); }   // el capó
-  B_(0,VC.dk); bbox([0,-.3,-.47],[1.7,.03,.05]); T([[-.6,-.275,-.5],[-.12,-.262,-.53]],.006,4); T([[.02,-.275,-.5],[.5,-.262,-.53]],.006,4); };          // los limpiaparabrisas
+  B_(0,VC.dk); bbox([0,-.3,-.47],[1.7,.03,.05]); T([[-.6,-.275,-.5],[-.12,-.262,-.53]],.006,4); T([[.02,-.275,-.5],[.5,-.262,-.53]],.006,4);          // los limpiaparabrisas
+  /* la cabina vista desde el asiento (el ojo queda en 0, .37, .74): parantes, techo, marco del parabrisas, bordes de las puertas y el espejo; antes no estaba y desde adentro se veía el cielo */
+  B_(0,VC.body); for(const sx of [1,-1]){ T([[sx*.8,-.25,-.46],[sx*.75,.2,-.08],[sx*.69,.6,.27]],.045,8);                                   // parante delantero
+    vrb([sx*.83,-.03,.42],[.09,.07,1.6],{e:4,r:.03}); B_(0,VC.int); vrb([sx*.86,-.3,.42],[.05,.5,1.6],{e:4,r:.02}); B_(0,VC.body);          // borde y panel de la puerta
+    T([[sx*.69,.63,1.25],[sx*.8,.05,1.3]],.07,8); }                                                                                       // parante del medio
+  T([[-.72,.63,.28],[.72,.63,.28]],.04,8); B_(0,VC.x1); vrb([0,.69,.78],[1.52,.05,1.02],{e:4,r:.02});                                       // el marco de arriba y el techo
+  B_(0,VC.dk); bbox([0,.62,.26],[.01,.05,.01]); vrb([0,.585,.27],[.17,.05,.02],{e:4,r:.012}); };                                          // el espejo
 WMD.v_fpbici={nb:1,pal:vpal({body:['#e4572e'],x1:['#ff5fa2',GMAT.goma],x2:['#c99a5b',GMAT.madera]})};
 WMD.v_fpmoto={nb:2,pal:vpal({body:['#2f4aa8'],x1:['#f3ecd8',GMAT.mate],glass:['#6f8fae']})};
 WMD.v_fpauto={nb:3,pal:vpal({body:['#c4562c'],x1:['#f3ecd8',GMAT.mate],int:['#2c2d38',GMAT.goma]})};
@@ -4261,7 +4267,7 @@ function vehPose(V){ const W=V.W, w=V.D.veh.wh; if(!W.still) gbone(W,0,[0,V.bob|
 /* una matriz que gira r alrededor del punto c */
 const VT1=new Float32Array(16), VT2=new Float32Array(16);
 function vpiv(m,r,c){ M4.trs(m,[0,0,0],r,G111); m[12]=c[0]-(m[0]*c[0]+m[4]*c[1]+m[8]*c[2]); m[13]=c[1]-(m[1]*c[0]+m[5]*c[1]+m[9]*c[2]); m[14]=c[2]-(m[2]*c[0]+m[6]*c[1]+m[10]*c[2]); }
-window.__vehs=VHS; VHS.nuevo=vehNew; VHS.pinta=vehPaint; VHS.saca=vehDrop; VHS.VN0=VN0;
+window.__vehs=VHS; VHS.raw=id=>braw('w_'+id); VHS.nuevo=vehNew; VHS.pinta=vehPaint; VHS.saca=vehDrop; VHS.VN0=VN0;
 VHS.spawn=(id,x,z,yaw,o)=>vehNew(id,null,Object.assign({p:[CX+x,BARRIO.groundY(x,z),z],r:[0,yaw||0,0]},o));
 /* cómo se movió desde el cuadro anterior: de ahí salen el giro de las ruedas, la dirección, el cabeceo al frenar y la luz de freno */
 function vehMove(V,x,z,yaw,dt,on,fl,park){ const dx=x-V.px, dz=z-V.pz; let ds=dx*sin(yaw)+dz*cos(yaw), dy=yaw-V.py; dy=Math.atan2(sin(dy),cos(dy)); V.px=x; V.pz=z; V.py=yaw; if(Math.abs(ds)>4||!(dt>0)){ ds=0; dy=0; }
