@@ -71,7 +71,7 @@ let chk=0; { const tk=TYC.tick; TYC.tick=function(dt){ tk.apply(TYC,arguments); 
 
 /* la sección de la pestaña Empresa: la cadena de clientes */
 CLI.html=function(){ const s=S(), i=stg(); if(i<1&&!Object.keys(s.m).length) return '';
-  const known=CL.filter(c=>s.m[c.id]), lock=CL.filter(c=>!s.m[c.id]);
+  const known=CL.filter(c=>s.m[c.id]);
   let h='<div class="po emp-wide"><div class="poh"><span>Clientes grandes</span><span>'+known.length+' de '+CL.length+'</span></div><div class="clg">';
   h+=CL.map(c=>{ const m=s.m[c.id]; if(m){ const by=m.by&&byId(m.by); return '<div class="clc ok"><b>'+c.n+'</b><small>'+c.w+'</small><small>'+m.d+' pedido'+(m.d!==1?'s':'')+' entregado'+(m.d!==1?'s':'')+(by?' · te recomendó '+by.n:'')+'</small></div>'; }
       const pend=s.r[c.id]; const why=c.s>i?'Llega en la etapa '+(c.s+1)+(c.via!=='etapa'&&pend?' (ya te recomendaron)':''):c.via==='etapa'?'Está por escribirte':pend?'Te recomendaron: está por escribirte':'Alguien te tiene que recomendar ('+byId(c.via).n+(c.alt?' o '+byId(c.alt).n:'')+')';

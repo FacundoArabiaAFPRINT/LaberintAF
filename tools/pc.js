@@ -29,7 +29,7 @@ pcPlace();
 const TB=document.querySelector('#phone .phtabs');
 const mkTab=(id,pt,txt)=>{ const b=document.createElement('button'); b.type='button'; b.id=id; b.dataset.pt=pt; b.textContent=txt; b.hidden=true; TB.appendChild(b); return b; };
 const T={ped:$('ptPed'),tie:$('ptTie'),neg:$('ptNeg'),web:mkTab('ptWeb','web','Web'),inv:mkTab('ptInv','inv','Inventario'),mis:mkTab('ptMis','mis','Misiones'),msg:mkTab('ptMsg','msg','Mensajes')};
-const PCT=['ped','web','tie','neg','inv'], PHT=['mis','msg'];
+const PCT=['ped','web','tie','neg','inv'];
 const isMis=t=>/^(Misiones|Encargos|AF PRINT|Historia|Marta)/i.test(t);
 function negCards(){ const d=document.createElement('div'); d.innerHTML=TYC.negHTML(); const all=[...d.children], mis=[], rest=[];
   for(const e of all){ const h=e.querySelector('.poh span'); (h&&isMis(h.textContent.trim())?mis:rest).push(e.outerHTML); } return {mis:mis.join(''),rest:rest.join('')}; }

@@ -149,7 +149,6 @@ const fil=()=>FILA.reduce((s,c)=>s+(STOCK[c]||0),0);
 function useFil(n){ let left=n; while(left>0){ let best=null; for(const c of FILA) if((STOCK[c]||0)>0&&(!best||STOCK[c]>STOCK[best])) best=c; if(!best) return false; const k=Math.min(left,STOCK[best]); STOCK[best]-=k; left-=k; } return true; }
 CB.fil=fil; CB.useFil=useFil;
 const ownG=id=>id==='trabuco'||!!(TY.guns&&TY.guns[id])||!!(window.__armas&&window.__armas.own(id));
-const fTag=f=>' Gasta '+f+' de filamento (tenés '+fil()+').';
 /* se imprime en la impresora, sin pagar (Facu, diciembre 2026: «al imprimir balas, esto se hace directo desde la impresora, y se
    imprimen las partes de armadura también desde la impresora, no se paga y listo, se hace»): cada cosa del Banco es un trabajo
    «Para vos» de tantas piezas como filamento gasta (`CB.job`); va primero en la impresora y, si estás al lado y está libre, arranca

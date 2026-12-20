@@ -161,7 +161,7 @@ function edificio(z0,zv,lado,ofi,nave){ const H=BARRIO.home; window.__barrioUndr
     const puerta=z=>{ P('doorM',.96,2.14,z,HY0+1.07+.02,XF-.12,{c:lin('#3f5f7a')}); for(const s of [-.57,.57]) B('plain',XF-.07,XF+.03,HY0,HY0+2.12,z+s-.07,z+s+.07,{c:tr,skip:'b'});
       B('plain',XF-.07,XF+.03,HY0+2.05,HY0+2.19,z-.64,z+.64,{c:tr,skip:'b'}); B('concrete',XF-.2,XF+.2,HY0,HY0+.03,z-.7,z+.7,{c:CURBC}); B('plain',XF,XF+.14,2.56,2.68,z-.1,z+.1,{c:IRON}); B('lamp',XF+.02,XF+.14,2.52,2.55,z-.08,z+.08); };
     const cartel=(z,w,big,small)=>{ const h=.66, y=2.92, k=big+small; B('plain',XF,XF+.1,y-h/2-.03,y+h/2+.03,z-w/2-.05,z+w/2+.05,{c:dark,skip:'b'}); P(SMAT[k]||(SMAT[k]=signMat(big,small,'#24477a','#fff4d8',w/h,true)),w,h,z,y,XF+.105); };
-    const holes=[], ve=[], up=[];
+    const holes=[];
     // planta baja: el taller de al lado (y la fábrica si ya está)
     const PL={z0:-9.37,z1:-6.37}, VL=OPS[1]-PITCH;                        // portón del taller y su ventana, en la grilla de la casa
     holes.push({z0:PL.z0,z1:PL.z1,y0:HY0,y1:HY0+2.12}); holes.push({z0:VL-.625,z1:VL+.625,y0:HY0+.95,y1:HY0+2.0});
@@ -215,7 +215,7 @@ OBR.openAll=openAll; OBR.nudge=nudge; OBR.blk=blk;
 /* el recorrido de los que trabajan (Kevin, Norma…) también tiene que llegar al taller de al lado y a la fábrica */
 NAV.z0=-20.2; NAV.NZ=Math.round((7.3+20.2)/NAV.r); NAV.G={}; NAV.S={};
 
-{ const rs=restatic; restatic=function(){ SB=[]; buildRoom(); buildBack(); if(window.__GALP) buildGalpon(); if(window.__AMPL) buildAmpl();
+{ restatic=function(){ SB=[]; buildRoom(); buildBack(); if(window.__GALP) buildGalpon(); if(window.__AMPL) buildAmpl();
     if(OPEN.lado) buildLado(); if(OPEN.nave) buildNave(); if(OPEN.ofi) buildOfi(); for(const f of OBR.extraStatic) f();
     gl.bindBuffer(gl.ARRAY_BUFFER,sbuf); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(SB),gl.STATIC_DRAW); SBN=SB.length/12; }; }
 

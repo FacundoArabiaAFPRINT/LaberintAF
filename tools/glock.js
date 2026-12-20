@@ -14,7 +14,7 @@
    en `TY.gk.m` (0 a 3). Las partidas viejas que ya tenían la Glock (estaba tirada en la parada) quedan con la historia hecha. */
 {
 const GK=window.__glock={};
-const CB=()=>window.__combate, AR=()=>window.__armas;
+const CB=()=>window.__combate;
 const S=()=>TY.gk||(TY.gk={m:0});
 const W=(x,z)=>[CX+x,z];
 const dist=(p)=>Math.hypot(cam.p[0]-p[0],cam.p[2]-p[1]);
@@ -132,7 +132,7 @@ function m2(){ const zb=ZB, xc=X2(zb); M={i:1,st:'sigilo',sus:0,obj:'Robá la ca
   for(let x=xc-5.6;x<=xc+3.4;x+=.85){ const h=[.25,.5,.75][Math.floor(Math.abs(Math.sin(x*7))*3)]; for(let y=0;y<h;y+=.25) cyl(x-xc+xc,zb,.4,.24,'#1d1d22',y); solid(x-0,zb,.45); }
   OBS=[]; for(let x=xc-5;x<=xc+5;x+=1.2){ OBS.push([x,zb+2]); OBS.push([x,zb-20]); }
   box(xc-3.2,(ZB-3.5),1.1,.08,1.0,'#a9744f',.0); for(let y=.1;y<.6;y+=.15) box(xc-3.2,(ZB-3.5),1.1,.04,1.0,'#a9744f',y);
-  const bar=cyl(xc-2.4,(ZB-5.2),.32,.9,'#6b7078'); M.fire=put({g:'cone',p:[CX+xc-2.4,1.05,(ZB-5.2)],s:[.5,.6,.5],c:hex('#ff8c42'),ol:0}); solid(xc-2.4,(ZB-5.2),.4);
+  cyl(xc-2.4,(ZB-5.2),.32,.9,'#6b7078'); M.fire=put({g:'cone',p:[CX+xc-2.4,1.05,(ZB-5.2)],s:[.5,.6,.5],c:hex('#ff8c42'),ol:0}); solid(xc-2.4,(ZB-5.2),.4);
   /* la camioneta vieja: tapa */
   const vx=xc+2.6, vz=(ZB-11); vehNew('pick',put({p:[CX+vx,0,vz]}),{col:'#7a8b99',s:.3});
   for(const t of [-1.6,-.6,.4,1.4]) solid(vx,vz+t,1.05);
@@ -191,7 +191,7 @@ function fleeTick(p,dt){ const t=p.fwp[0]; if(!t){ fail('El Pintor llegó a la m
 function m3Down(){ const p=M.p; M.timer=null; bossHide(); musStop&&musStop(); M.boss=null; const A=TY.arm||(TY.arm={});
   A.gp=[p.root.p[0]+.6,p.root.p[2]+.4]; M.st='glock'; M.obj='Agarrá la Glock'; M.sub='Se le cayó a El Pintor.'; M.tgt=()=>A.gp; say(p,'Mi… Glock…',2);
   for(const c of M.foes) if(c.state!=='shot'&&c!==p){ say(c,'¡Rajemos!',1.5); c.flee2=1; } }
-GK.got=function(){ if(S().m!==2&&!(M&&M.i===2)) return; const wasM=M&&M.i===2; end(); S().m=3; reward(100); sfx.done&&sfx.done(); brief('<b>MISIÓN CUMPLIDA · El Pintor</b><br><br>La Glock pintada, con la corona de Los Bichos en la empuñadura. Pesa poco y tira rápido: un tiro cada vez que apretás.<br><br>La Tota, cuando te ve pasar: «¿Viste? Te dije que esos pibes no eran de acá».'+'<br><br><b>+$100</b>','Seguir'); TYC.save&&TYC.save(1); };
+GK.got=function(){ if(S().m!==2&&!(M&&M.i===2)) return; end(); S().m=3; reward(100); sfx.done&&sfx.done(); brief('<b>MISIÓN CUMPLIDA · El Pintor</b><br><br>La Glock pintada, con la corona de Los Bichos en la empuñadura. Pesa poco y tira rápido: un tiro cada vez que apretás.<br><br>La Tota, cuando te ve pasar: «¿Viste? Te dije que esos pibes no eran de acá».'+'<br><br><b>+$100</b>','Seguir'); TYC.save&&TYC.save(1); };
 /* ---------- tiros y golpes contra los de la misión ---------- */
 function silentKill(c){ c.state='shot'; c.t=0; c.path=[]; c.down=0; c.say=''; c.sayT=0; if(c.bub) c.bub.hidden=true; c.jolt=1; c.held=false; c.aim=0; c.panicked=true; if(c.coneN) c.coneN.vis=false;
   TY.stats.kills=(TY.stats.kills||0)+1; floatText('Reducido',c,false); sfx.at('golpe_carne',c.root.p,{v:.6}); sfx.at('cae_cuerpo',c.root.p,{d:.25}); }

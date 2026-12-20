@@ -103,7 +103,7 @@ function escAudio(){ escena('audio',gAudio,()=>stAdv()); }
 
 /* ---------- 13. Los motochorros ---------- */
 /* una moto de la escena pasa al lado tuyo y se va para donde arranca la persecución; al terminar, la persecución de verdad */
-function* gMoto(){ const {wait,line,move}=S(), p=P0(), M=ESC.mc; if(!M) return;
+function* gMoto(){ const {line,move}=S(), p=P0(), M=ESC.mc; if(!M) return;
   const sig=k=>{ const m=mira(M.g.p[0],(M.g.p[1]||0)+1.0,M.g.p[2],cam.p[0],cam.p[1],cam.p[2]); cam.yaw+=Math.atan2(Math.sin(m[0]-cam.yaw),Math.cos(m[0]-cam.yaw))*Math.min(1,k); cam.pitch+=(m[1]-cam.pitch)*Math.min(1,k); };
   ESC.track=dt=>{ M.t+=dt; const k=Math.min(1,M.t/M.T), e=k*k*(3-2*k)*.35+k*.65, x=M.a[0]+(M.b[0]-M.a[0])*e, z=M.a[1]+(M.b[1]-M.a[1])*e, y=BARRIO.groundY(x,z)||0;
     M.g.p[0]=CX+x; M.g.p[1]=y; M.g.p[2]=z; M.g.r[1]=M.yaw-PI/2; M.R.forEach((c,i)=>{ const o=i?-.42:.2; c.root.p[0]=CX+x+Math.sin(M.yaw)*o; c.root.p[1]=0; c.root.p[2]=z+Math.cos(M.yaw)*o; c.yaw=c.faceYaw=M.yaw; c.path=[]; c.baseY=y; c.ride=i?2:1; }); sig(dt*5); };
@@ -161,7 +161,7 @@ function escVacio(){ escena('vacio',gVacio,()=>stAdv()); }
 /* ---------- 21. La mudanza ---------- */
 function* gMudanza(){ const {wait,line,move}=S(), q=TR.pr.furgonQ;
   const x=CX+q.x, z=q.z, cx=x+q.nz*-5.5+q.nx*4.2, cz=z-q.nx*-5.5+q.nz*4.2, m=mira(x,1.1,z,cx,1.75,cz);
-  const r=gente('El Rata',q.x+q.nz*-2.2+q.nx*1.0,q.z+q.nx*2.2+q.nz*1.0,Math.atan2(q.nx,q.nz)), b=gente('Brian',q.x+q.nz*-2.9+q.nx*.2,q.z+q.nx*2.9+q.nz*.2,Math.atan2(-q.nz,q.nx));
+  gente('El Rata',q.x+q.nz*-2.2+q.nx*1.0,q.z+q.nx*2.2+q.nz*1.0,Math.atan2(q.nx,q.nz)); gente('Brian',q.x+q.nz*-2.9+q.nx*.2,q.z+q.nx*2.9+q.nz*.2,Math.atan2(-q.nz,q.nx));
   I.el.classList.add('dark'); yield wait(.3); camSet0([cx,1.75,cz,m[0],m[1]]); I.el.classList.remove('dark');
   move([cx+q.nx*-1.2,1.6,cz+q.nz*-1.2,m[0],m[1]+.02],5);
   sfx.at('caja_deja',[x,1,z]); yield line('rata','Dale, Brian, que se hace de día. Lo de la Marta, todo adentro.');
@@ -176,7 +176,7 @@ function escMudanza(Sx){ escena('mudanza',gMudanza,()=>{ if(!TR.ch) chStart(Sx);
 /* ---------- 23. 23:47 ---------- */
 function* g2347(){ const {wait,line,move}=S(), mp=(x,y,z,tx,ty,tz)=>{ const m=mira(tx,ty,tz,x,y,z); return [x,y,z,m[0],m[1]]; };
   /* afuera, en la vereda de tu casa: los tres frente a la puerta */
-  const t=gCasa(TANO,3.95,4.3,-Math.PI/2), pr=gCasa(F47.S.primo,4.55,3.45,-Math.PI/2+.35), mu=gCasa(F47.S.mudo,4.6,5.15,-Math.PI/2-.35);
+  gCasa(TANO,3.95,4.3,-Math.PI/2); gCasa(F47.S.primo,4.55,3.45,-Math.PI/2+.35); gCasa(F47.S.mudo,4.6,5.15,-Math.PI/2-.35);
   I.el.classList.add('dark'); yield wait(.4); camSet0(mp(9.4,2.3,7.6,3.4,1.4,4.3)); I.el.classList.remove('dark');
   move(mp(7.6,1.9,6.6,3.4,1.35,4.3),4.5);
   yield line('vos','(23:47. La hora que quedó grabada en la memoria de la máquina.)');

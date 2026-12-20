@@ -23,7 +23,6 @@ const S=()=>{ const s=TY.nx||(TY.nx={}); s.neg=s.neg||0; s.ct=Object.assign({tur
 NX.S=S;
 const NG=()=>window.__negocio, CAM=()=>window.__caminos;
 const $$=v=>(v<0?'-$':'$')+Math.abs(Math.round(v)).toLocaleString('es-AR');
-const rnd1=a=>a[Math.floor(Math.random()*a.length)];
 const af=()=>{ const c=CAM(); return c&&c.af?c.af():{con:0,pro:0,neg:0}; };
 const fama=(k,v)=>{ const c=CAM(); if(c&&c.fama) c.fama(k,v); };
 const stage=()=>window.__empresa?window.__empresa.stage():0;

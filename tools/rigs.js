@@ -46,7 +46,6 @@ aimPiece=function(){ if(ZONE||!nearPS()) return null; const cx=innerWidth/2, cy=
 /* cada cuadro: los carteles pegados al mueble, el lugar del ayudante frente a la impresora y las zonas libres de adelante */
 const mul=(a,b)=>{ const r=new Float32Array(16); for(let i=0;i<4;i++) for(let j=0;j<4;j++){ let v=0; for(let k=0;k<4;k++) v+=a[i+4*k]*b[k+4*j]; r[i+4*j]=v; } return r; };
 const TM={}; for(const id in A) TM[id]=M4.trs(new Float32Array(16),[-A[id][0],0,-A[id][1]],Z3,[1,1,1]);
-function rect(id,r){ const c=[[r[0],r[2]],[r[1],r[2]],[r[0],r[3]],[r[1],r[3]]].map(p=>rigW(id,p[0],0,p[1])); return [Math.min(...c.map(p=>p[0])),Math.max(...c.map(p=>p[0])),Math.min(...c.map(p=>p[2])),Math.max(...c.map(p=>p[2]))]; }
 function tick(){ for(const id in QD){ const o=RG.o[id]; if(!o||!o.g.w) continue; for(const e of QD[id]) e.q.m=mul(o.g.w,mul(TM[id],e.m0)); }
   const p=rigW('mesa',-.05,0,-.78), f=rigW('mesa',-.05,0,-1.62); TPS.x=p[0]; TPS.z=p[2]; TPS.fx=f[0]; TPS.fz=f[2];
   const k0=keepOf('est'), k1=keepOf('mesa'); for(let i=0;i<4;i++){ KEEP[0][i]=k0[i]; KEEP[1][i]=k1[i]; } }

@@ -84,7 +84,6 @@ function armar(){ const vi=TY.veh||3; if(C.Wh.length&&C.vi===vi) return; const S
     C.tr=C.two?C.W:Math.abs(q.c[0])*2; C.Wh.push(w); }
   for(const w of C.Wh) w.mate=C.Wh.find(o=>o!==w&&o.front===w.front&&o.side!==w.side)||null;
   C.Iz=C.m*(C.L*C.L+C.W*C.W)/12; }
-const STMAX=.6;
 function angDir(){ const d=C.stS*C.S.stMax; if(C.two) return [d,d]; if(Math.abs(d)<1e-4) return [0,0]; const R=C.wb/Math.tan(Math.abs(d)), tw=C.tr, inn=Math.atan(C.wb/(R-tw/2)), out=Math.atan(C.wb/(R+tw/2)), mx=a=>a*.65+Math.abs(d)*.35, sg=Math.sign(d);
   return sg>0?[mx(out)*sg,mx(inn)*sg]:[mx(inn)*sg,mx(out)*sg]; }   /* [izquierda, derecha]; d > 0: dobla a la derecha */
 
@@ -135,7 +134,7 @@ function marco(){ const sy=Math.sin(C.yaw), cy=Math.cos(C.yaw), fx=-sy, fz=-cy, 
 let GR=null, GRn=-1; const GC=4;
 function grilla(){ const L=window.__COLL; if(GR&&GRn===L.length) return GR; GR=new Map(); GRn=L.length;
   for(let i=0;i<L.length;i++){ const c=L[i]; if(!(c[2]>0)) continue; const r=c[2]; for(let a=Math.floor((c[0]-r)/GC);a<=Math.floor((c[0]+r)/GC);a++) for(let b=Math.floor((c[1]-r)/GC);b<=Math.floor((c[1]+r)/GC);b++){ const k=a*65536+b; let q=GR.get(k); if(!q) GR.set(k,q=[]); q.push(c); } } return GR; }
-const FZ=BARRIO.FZ, MG=.06;
+const FZ=BARRIO.FZ;
 function enCalle(x,z){ const S=BARRIO.plan.SEGS, E=BARRIO.EXT; let m=1e9, bx=0, bz=0;
   for(const g of S){ const px=x-g.P[0], pz=z-g.P[1], tt=px*g.u[0]+pz*g.u[1]; if((g.s0&&tt<-E)||(g.s1&&tt>g.len+E)) continue; const t=cl(tt,g.s0?-E:0,g.s1?g.len+E:g.len), qx=g.P[0]+g.u[0]*t, qz=g.P[1]+g.u[1]*t, d=Math.hypot(x-qx,z-qz); if(d<m){ m=d; bx=qx; bz=qz; } }
   return {d:m,bx,bz}; }
