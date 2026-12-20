@@ -104,7 +104,7 @@ await ev(()=>{ window.__menu.pjApply({}); });
 await gun(false); await ev(()=>window.__capa.goZone(1)); await pg.waitForFunction(()=>!!window.__capa.ZONE,null,{timeout:60000}); await fr(6);
 await ev(()=>{ window.__ty.TY.veh=1; }); await fr(8); await ev(()=>{ window.__veh.vehMount(); window.__capa.cam.pitch=-.3; }); await fr(8);
 r=await ev(()=>({ride:window.__ty.TY.ride,on:window.__capa.ARMS.map(a=>a.on)})); T('7.1 arriba de la bici, las dos manos en el manubrio', r.ride===1&&r.on[0]&&r.on[1], r); await shot('6-bici');
-await ev(()=>{ window.__ty.TY.veh=3; }); await fr(8); await ev(()=>{ window.__veh.vehMount(); }); await fr(8);
+await ev(()=>{ window.__ty.TY.veh=3; }); await fr(8); await ev(()=>{ if(window.__manejo) window.__manejo.vista='adentro'; /* la camioneta va en tercera persona; las manos se ven en la vista de adentro (V) */ window.__veh.vehMount(); }); await fr(8);
 r=await ev(()=>({ride:window.__ty.TY.ride,on:window.__capa.ARMS.map(a=>a.on)})); T('7.2 y en el auto, en el volante', r.ride===1&&r.on[0]&&r.on[1], r); await shot('6-auto');
 await ev(()=>{ window.__veh.vehPark(); const T=window.__ty.TY, c=window.__capa.cam; T.arm=T.arm||{}; T.arm.glock=0; T.arm.gp=[c.p[0]-Math.sin(c.yaw)*2.4,c.p[2]-Math.cos(c.yaw)*2.4]; c.pitch=-.25; }); await fr(8);
 r=await ev(()=>({v:window.__armas.PG.g.v,n:window.__capa.FPV.nw,mundo:window.__capa.GEARL.filter(g=>!g.fp).length})); T('7.3 la Glock tirada en la calle se dibuja con el mismo modelo', r.v&&r.n>=1&&r.mundo>=2, r); await shot('6-glock-en-la-calle');

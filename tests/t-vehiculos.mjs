@@ -102,13 +102,13 @@ const mios={}, HN=await ev(()=>{ const h=window.__capa.BARRIO.places.find(p=>p.k
 for(const i of [1,2,3]){ const v=await ev(i=>{ const T=window.__ty, V=window.__veh; if(T.TY.ride) V.vehPark(true); T.TY.veh=i; V.VPK.last=i; T.TY.ride=0; T.TY.vp=null; V.vehSync(); return V.vAt(); },i); await fr(2); await ev(()=>window.__veh.vehSync());
   const d=i===3?6.5:3.2, fx=Math.sin(v.yaw), fz=Math.cos(v.yaw); await ev(()=>{ window.__capa.FPV.hide=()=>true; window.__capa.free=true; }); await gente(); await cam(v.x+fx*d*.55+HN.nx*d*.85,1.45,v.z+fz*d*.55+HN.nz*d*.85,v.x,.7,v.z); await fr(3);
   const a=await ev(i=>{ const C=window.__capa, K=window.__veh.VPK, v=window.__veh.vAt(); return {vis:K.g.map(g=>g?g.vis:null),id:K.v[i].id,see:K.v[i].W.see,d:+Math.hypot(K.v[i].n.w[12]-C.CX-v.x,K.v[i].n.w[14]-v.z).toFixed(3)}; },i); await shot('9-mio-'+i);
-  await ev(([x,z,yw])=>{ const C=window.__capa; C.FPV.hide=()=>false; C.free=false; window.__veh.vehMount(); C.cam.p[0]=C.CX+x; C.cam.p[2]=z; C.cam.yaw=yw+Math.PI; C.cam.pitch=-.12; },[P0.x,P0.z,P0.yaw]); await fr(4);
+  await ev(([x,z,yw])=>{ const C=window.__capa; C.FPV.hide=()=>false; C.free=false; if(window.__manejo) window.__manejo.vista='adentro'; /* la camioneta va en tercera persona: acá se mira la vista de adentro (V) */ window.__veh.vehMount(); C.cam.p[0]=C.CX+x; C.cam.p[2]=z; C.cam.yaw=yw+Math.PI; C.cam.pitch=-.12; },[P0.x,P0.z,P0.yaw]); await fr(4);
   const p=await ev(i=>{ const C=window.__capa, X=C.FPV.extra; return {ride:window.__ty.TY.ride,vis:X.map(w=>!!w.vis),izq:C.ARMS[1].on,der:C.ARMS[0].on,fuera:window.__veh.VPK.g[i].vis}; },i); await shot('10-manejando-'+i);
   /* doblando: el manubrio o el volante acompañan */
   const g=await ev(async i=>{ const C=window.__capa, W=C.FPV.extra[i-1], f0=C.FPV.fn, m0=Array.from(i===3?W.L[1]:W.bm.slice(0,16)), y0=C.cam.yaw;
     await new Promise(r=>{ const f=()=>{ C.cam.yaw+=.05; if(C.FPV.fn>=f0+5) r(); else requestAnimationFrame(f); }; requestAnimationFrame(f); }); const m1=Array.from(i===3?W.L[1]:W.bm.slice(0,16)); C.cam.yaw=y0;
     return +m0.map((x,j)=>Math.abs(x-m1[j])).reduce((a,b)=>a+b,0).toFixed(4); },i);
-  mios[i]={a,p,g}; await ev(()=>window.__veh.vehPark(true)); await fr(2); }
+  mios[i]={a,p,g}; await ev(()=>{ window.__veh.vehPark(true); if(window.__manejo) window.__manejo.vista='atras'; }); await fr(2); }
 T('5.1 tu bici, tu moto con la caja y tu camioneta con cúpula: cada una estacionada en su lugar, y solo la que tenés', [1,2,3].every(i=>mios[i].a.id===['','bici','motoc','cupula'][i]&&mios[i].a.vis[i]===true&&mios[i].a.vis.filter(x=>x).length===1&&mios[i].a.see===1&&mios[i].a.d<.05), [1,2,3].map(i=>mios[i].a));
 T('5.2 al subir se ve el manubrio de la bici, el de la moto con su reloj o el tablero con el volante, y ningún otro', [1,2,3].every(i=>mios[i].p.ride===1&&mios[i].p.vis[i-1]&&mios[i].p.vis.filter(x=>x).length===1&&!mios[i].p.fuera), [1,2,3].map(i=>mios[i].p.vis));
 T('5.3 las dos manos van en el manubrio o en el volante', [1,2,3].every(i=>mios[i].p.izq&&mios[i].p.der), [1,2,3].map(i=>[mios[i].p.izq,mios[i].p.der]));
