@@ -52,7 +52,7 @@ function wear(gun,up){ const sh=shield(), L=[]; for(const [sl] of SLOTS){ const 
 const pct=v=>Math.round(v*100)+' %';
 function rotas(){ const L=[]; for(const id in ARM) if(armOwn(id)&&durOf(id)<=0) L.push(ARM[id].n); return L; }
 /* lo que va en el Banco de armas: reparar y reforzar */
-function bancoItems(home){ const CB=window.__combate, L=[]; if(!CB) return L; const f=CB.fil;
+function bancoItems(home){ const CB=window.__combate, L=[]; if(!CB) return L;
   for(const id in ARM){ if(!armOwn(id)) continue; const a=ARM[id], d=durOf(id), m=dmax(id), kr='rep:'+id, kf='rf:'+id;
     if(d<m){ const c=Math.max(1,Math.ceil((m-d)/m*4)), w=CB.jobOf(kr); L.push({n:'Reparar · '+a.n,d:(d<=0?'Rota.':'Le quedan '+d+' de '+m+' golpes.')+CB.fTag2(c,kr),p:0,btn:'Imprimir',done:!!w,dn:'En la impresora',ok:()=>home&&CB.jobOk(c)&&!CB.jobOf(kr),run:()=>CB.job({k:'rep',key:kr,id,n:c,pr:'placa',t:'Placas para reparar '+a.n.toLowerCase()})}); }
     const w=CB.jobOf(kf); L.push({n:'Refuerzo impreso · '+a.n,d:'Placas impresas: +5 puntos de protección y aguanta la mitad más.'+CB.fTag2(5,kf),p:0,done:rf(id)||!!w,dn:rf(id)?'Reforzado':'En la impresora',btn:'Imprimir',ok:()=>home&&CB.jobOk(5)&&!CB.jobOf(kf),run:()=>CB.job({k:'rf',key:kf,id,n:5,pr:'placa',t:'Refuerzo para '+a.n.toLowerCase()})}); }

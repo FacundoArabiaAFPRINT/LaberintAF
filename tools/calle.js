@@ -341,15 +341,15 @@ SC.choque={w:h=>h>=7&&h<23?1.3:.4,lluvia:2,dur:[95,140],
     else if(E.ph===4){ const Gr=E.G; Gr.d+=8*dt; this.gpos(E); this.tira(E,1); E.bv=Math.min(7,E.bv+dt*2); const V=E.B; let yw=V.py+ (E.yaw-V.py)*Math.min(1,dt*1.5); mueveAuto(V,V.px+Math.sin(yw)*E.bv*dt,V.pz+Math.cos(yw)*E.bv*dt,yw);
       if(E.age>E.T) E.fin=1; } },
   /* la grúa: una camioneta amarilla con baliza en el techo, la pluma atrás y la barra para enganchar */
-  grua(E){ const F=E.F, g=F.g; E.ph=1; const Gn=node(cscene,{p:[0,0,0]}); E.N.push(Gn); const V=vehNew('pick',Gn,{p:[0,0,0],r:[0,0,0],col:'#f2b400',s:.3,auto:1}); E.V.push(V);
+  grua(E){ E.ph=1; const Gn=node(cscene,{p:[0,0,0]}); E.N.push(Gn); const V=vehNew('pick',Gn,{p:[0,0,0],r:[0,0,0],col:'#f2b400',s:.3,auto:1}); E.V.push(V);
     const K=VHS.caja('pick'), top=K.hi[1], rear=K.lo[2], Y=H('#f2b400'), N=H('#15101f');
     node(Gn,{g:'box',p:[0,top+.07,-.2],s:[1.15,.1,.22],c:H('#ff8c1a'),mt:5}); node(Gn,{g:'box',p:[0,top+.015,-.2],s:[1.2,.03,.26],c:N,ol:0});
     for(const sx of [-.38,.38]) node(Gn,{g:'box',p:[sx,1.45,rear+.35],r:[-.55,0,0],s:[.1,1.25,.12],c:Y,...MET});
     node(Gn,{g:'box',p:[0,1.98,rear-.02],s:[.9,.12,.14],c:Y,...MET}); E.cab=node(Gn,{g:'box',p:[0,1.35,rear-.05],s:[.02,1.2,.02],c:N,ol:0}); node(Gn,{g:'box',p:[0,.74,rear-.05],s:[.12,.1,.08],c:N,...MET});
     node(Gn,{g:'box',p:[0,.42,rear-.35],s:[1.3,.12,.18],c:N,...MET}); for(const sx of [-.45,.45]) node(Gn,{g:'box',p:[sx,.45,rear-.15],s:[.1,.1,.45],c:N,...MET});
-    const tA=F.t, a=-E.dir*55, b=E.dir*(E.LA/2+2.65+.2);
+    const a=-E.dir*55, b=E.dir*(E.LA/2+2.65+.2);
     E.G={n:Gn,V,d:0,fin:Math.abs(a-b),a,dir:E.dir,v:7,x:0,z:0,rear:-rear,t:0}; this.gpos(E);
-    const q=enCalle(F,tA+b-E.dir*.6,FZ-1.1); E.G.ch=null; },
+    E.G.ch=null; },
   gpos(E){ const Gr=E.G, F=E.F, t=F.t+Gr.a+Gr.dir*Gr.d, p=enCalle(F,t,SW-1.05); Gr.x=p[0]; Gr.z=p[1]; Gr.n.p=[CX+p[0],0,p[1]]; Gr.n.r=[0,E.yaw,0];
     if(E.ph>=2&&!Gr.ch&&vivo(E.c1)){ /* el chofer baja a hablar: uno de los que discuten le responde */ Gr.ch=per(E,gente('adulto',{top:'#f2b400',hat:'cap',hatc:'#15101f'}),p[0]-F.n[0]*1.6-E.f[0]*1.8,p[1]-F.n[1]*1.6-E.f[1]*1.8,0,'habla'); mirar(Gr.ch,...pos(E.c1)); }
     if(E.ph>=3&&Gr.ch&&vivo(Gr.ch)){ Gr.ch.bub.hidden=true; TYC.killPed(Gr.ch); Gr.ch=null; } },
@@ -569,7 +569,7 @@ SC.futbol.haz=function(E){ const A=E.A, b=E.b, a=cam.yaw, f=[-sin(a),-cos(a)], d
 SC.mudanza.act=function(E){ if(TY.ride) return null; const F=E.F;
   if(!E.yoCaja){ if(!E.pa.length||(E.yoN||0)>=6) return null; const d=dYo(...W(F,E.ax,1.75)); return d<2?{lab:E.yoN?'Llevar otra caja':'Ayudar con la mudanza',k:'agarra',d}:null; }
   const d=dYo(...W(F,0,.25)); return d<2.1?{lab:'Dejar la caja en la puerta',k:'deja',d}:null; };
-SC.mudanza.haz=function(E,A){ const F=E.F;
+SC.mudanza.haz=function(E,A){
   if(A.k==='agarra'){ const b=E.pa.pop(); if(!b) return; sacaNodo(b); E.yoCaja=1; window.__CLBOX=1; sfx.p('caja_agarra'); if(!E.yoN){ const c=pk(E.P.filter(vivo)); if(c){ encara(E,c); dice(c,lin(TX.mudAyuda),3); } } return; }
   E.yoCaja=0; window.__CLBOX=0; E.box(E.pb,.95,.05,E.pb.length); sfx.p('caja_deja'); E.yoN=(E.yoN||0)+1;
   if(E.yoN%3===0){ const c=pk(E.P.filter(vivo)); if(c){ encara(E,c); dice(c,lin(TX.mudPaga),3.2); } premio({plata:15,rep:E.yoN===3?.12:.04,fama:E.yoN===3?2:0,xp:6}); toast('+$15 por ayudar con la mudanza',false,2600); } };
