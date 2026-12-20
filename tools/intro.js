@@ -33,7 +33,7 @@ body.cin>*:not(#gl):not(#cin){opacity:0!important;pointer-events:none!important;
   const e=document.createElement('div'); e.id='cin'; e.hidden=true; e.innerHTML='<i class="b b1"></i><i class="b b2"></i><div class="fd"></div><div class="sb" aria-live="polite"></div><div class="sk"><kbd>Esc</kbd>Saltar</div>'; document.body.appendChild(e); INS.el=e; }
 const QUIEN={vos:['Vos','#ffd23f'],mora:['Mora','#ff8c42']};
 /* un subtítulo: quién habla y qué dice. Lo que piensa el jugador va en cursiva */
-function subShow(who,txt){ const e=INS.el.querySelector('.sb'), q=QUIEN[who]||[who,'#8fd3ff'];
+function subShow(who,txt){ txt=gxT(txt); const e=INS.el.querySelector('.sb'), q=QUIEN[who]||[who,'#8fd3ff'];
   e.innerHTML='<span><b style="color:'+q[1]+'">'+q[0]+':</b>'+(who==='vos'&&txt.startsWith('(')?'<i>'+txt.slice(1,-1)+'</i>':txt)+'</span>'; e.classList.add('on'); INS.log.push(q[0]+': '+txt); }
 function subHide(){ INS.el.querySelector('.sb').classList.remove('on'); }
 const subDur=t=>Math.max(2.2,1+t.length*.052);
@@ -109,7 +109,8 @@ function* llegada(){
   const ext=[9.2,1.7,4.0,PI/2,-.04];
   camSet(ext); INS.el.classList.add('dark'); yield wait(.4); INS.el.classList.remove('dark');
   move([4.9,1.66,4.0,PI/2,-.03],7.2);
-  yield line('vos','(Los Aromos 1420. La casa que alquilé por dos mangos.)');
+  { let dir='Misiones'; try{ const h=BARRIO.places.find(p=>p.k==='home'); if(h) dir=addrOf({x:h.x}); }catch(e){}
+  yield line('vos','('+dir+'. La casa que alquilé por dos mangos.)'); }
   yield line('vos','(La inmobiliaria dijo que la dueña anterior se fue de un día para el otro. Nadie sabe adónde.)');
   HD.keep=time+5; sfx.p('puerta_abre');
   yield wait(.5);
@@ -125,8 +126,8 @@ function* impresora(){
   heapFly(); sfx.p('pagina',{r:.4,v:1.6}); sfx.p('caja_agarra',{r:.6,d:.1});
   move([.28,1.36,-.78,yawTo(DESK[0],DESK[1],.28,-.78),-.34],1.2);
   yield wait(.5); installMarta(); yield wait(.6);
-  yield line('vos','(Una impresora 3D. Tapada como si alguien la quisiera esconder.)');
-  yield line('vos','(Tiene una etiqueta escrita a mano: «MARTA · Los parámetros no se tocan».)');
+  yield line('vos','(Una impresora 3D. Vieja, remendada, tapada como si alguien la quisiera esconder.)');
+  yield line('vos','(Tiene una etiqueta escrita a mano: «MARTA · La de repuesto. Los parámetros no se tocan».)');
   yield line('vos','(Marta... la que se fue. ¿Quién se va y deja esto acá?)');
   yield line('vos','(Y un rollo '+COLN[START3[0]].toLowerCase()+' sin abrir. Algo es algo.)');
   /* golpean la ventana */
@@ -137,7 +138,7 @@ function* impresora(){
   const c=INS.mora; if(c&&CH.includes(c)){ c.yaw=c.faceYaw; }
   yield line('mora','¡Hola! Perdón... ¿está Marta? Quedó en imprimirme una maceta para mi abuela.');
   yield line('vos','Marta no vive más acá. Me dijeron que se fue.');
-  yield line('mora','¿Se fue? Marta no se iba ni al almacén sin avisar.');
+  yield line('mora','¿Se fue? ¿Marta? Si no faltaba un día a la feria.');
   yield line('mora','Hace meses que no contesta. Pensé que estaba enojada conmigo.');
   yield line('vos','Recién encontré su impresora, abajo de un montón de mantas.');
   yield line('mora','¿Y vos sabés usarla?');

@@ -45,15 +45,20 @@ T('1.11 una mejora se imprime en la impresora (sin pagar) y queda puesta al saca
 r=await ev(()=>{ const T=window.__ty, P=T.PANELS.banco3d; const it=P.items().find(x=>/^Reparar · Casco/.test(x.n)); it.run(); const CB=window.__combate, o=CB.jobs()[0]; if(o) for(let i=0;i<o.qty;i++) T.pieceDone(o); return window.__mochila.durOf('casco'); });
 T('1.12 reparar el casco lo deja nuevo', r===14, r);
 await pg.keyboard.press('KeyX'); await pg.waitForTimeout(300);
-/* ---------- 2. la ciudad: Doña Chela y la misión 1 ---------- */
-await ev(()=>{ window.__ty.CLK.day=2; window.__capa.goZone(1); }); await pg.waitForTimeout(2600);
+/* ---------- 2. la ciudad: La Tota y la misión 1 ---------- */
+await ev(()=>{ window.__ty.CLK.day=2; window.__ty.TY.st.pk.rin=1; window.__capa.goZone(1); }); await pg.waitForTimeout(2600);
+await pg.waitForFunction(()=>window.__capa.ZONE===1,null,{timeout:30000}).catch(()=>{});
+/* recién desde el día 3 y con la riñonera de Marta (misión 5: el arma afuera); en la versión de prueba (__pruebaEmp), ya el día 2 */
+r=await ev(()=>{ const T=window.__ty, pk=T.TY.st.pk, o={}; T.step(2,.05); o.d2=!!window.__glock.chela(); T.CLK.day=3; pk.rin=0; T.step(2,.05); o.sinRin=!!window.__glock.chela();
+  window.__pruebaEmp=1; pk.rin=1; T.CLK.day=2; T.step(2,.05); o.prueba=!!window.__glock.chela(); window.__pruebaEmp=0; T.CLK.day=3; T.step(2,.05); return o; });
+T('2.1a la historia no arranca el día 2 ni sin la riñonera de Marta (en la versión de prueba, sí el día 2)', !r.d2&&!r.sinRin&&r.prueba, r);
 /* el navegador de prueba es lento: se espera a que termine el fundido y corra un cuadro en la calle */
 await pg.waitForFunction(()=>window.__capa.ZONE===1&&window.__glock.chela(),null,{timeout:30000}).catch(()=>{});
 r=await ev(()=>{ const c=window.__glock.chela(); return c&&{n:c.sp.name,x:c.root.p[0],z:c.root.p[2]}; });
-T('2.1 desde el día 2, Doña Chela espera en la parada', !!r&&r.n==='Doña Chela', r);
+T('2.1 desde el día 3, con la riñonera, La Tota espera en la parada', !!r&&r.n==='La Tota', r);
 await cam(r.x+1.4,r.z+.2,Math.atan2(1.4,.2),-.05); await step(4);
 r=await ev(()=>window.__ty.TYC.zoneAct());
-T('2.2 al lado de ella: «Hablar con Doña Chela»', r==='gk_go', r);
+T('2.2 al lado de ella: «Hablar con La Tota»', r==='gk_go', r);
 await pg.screenshot({path:dir+'/3-chela.png'});
 /* la mira: un rayo al centro de la pantalla, con altura */
 r=await ev(()=>{ const CB=window.__combate, c=window.__glock.chela(), cam=window.__capa.cam, B=CB.body(c), dist=8;
@@ -140,7 +145,7 @@ r=await ev(()=>window.__ty.TYC.zoneAct()); T('4.6 «Agarrar la Glock»', r==='ar
 r=await ev(()=>{ window.__ty.TY.glockAntes=window.__armas.own('glock'); window.__ph.phAct('arm_glock'); return {m:window.__glock.S().m,own:window.__armas.own('glock'),gun:window.__ty.TY.gun}; });
 T('4.7 historia cumplida y la Glock en la mano', r.m===3&&r.own&&r.gun==='glock', r);
 await pg.waitForTimeout(300); await pg.screenshot({path:dir+'/10-historia-cumplida.png'}); await closeOv();
-r=await ev(()=>!!window.__glock.chela()); T('4.8 Doña Chela ya no tiene misión', !r);
+r=await ev(()=>!!window.__glock.chela()); T('4.8 La Tota ya no tiene misión', !r);
 /* ---------- 5. enemigos distintos en los tiroteos de la historia y el fin del día ---------- */
 r=await ev(()=>{ const T=window.__ty, CB=window.__combate; const c={root:{p:[0,0,0],kids:[],w:new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1])},hipY:1,sp:{tH:.5},yaw:0,hp:3,nodes:[]}; CB.setType(c,'escudo'); const cam=window.__capa.cam; cam.p[0]=0; cam.p[2]=5; const k=CB.hitK(c); cam.p[2]=-5; const k2=CB.hitK(c); return {k,k2}; });
 T('5.1 el del escudo: de frente casi no le entra, por la espalda sí', r.k<1&&r.k2===1, r);

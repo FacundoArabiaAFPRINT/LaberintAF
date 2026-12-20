@@ -3279,7 +3279,7 @@ for(const p of PLACES){ p.el=document.createElement('div'); p.el.className='bubb
 const homeMk=node(cscene,{g:'cone',p:[CX+HOME.tx,4.7,HOME.tz],s:[.7,.9,.7],r:[PI,0,0],c:C.gold,unlit:1});
 const TALK=[['¿Qué mirás? ¿Te debo plata?','No tengo cambio. Ni futuro.','Si preguntan, yo no vi nada.','Cuidá la bici. Mejor: no tengas bici.','Acá el que no corre, espera el bondi.','Lindo día para deber el alquiler.'],
  ['El que madruga labura más. Nada más.','Me pagan en negro y encima poco.','Antes esto era todo campo. Y estábamos mejor.','Se rompió otra vez. Como todo.','¿Viste el pasacalle? Marta no lo perdona.'],
- ['Plata no tengo, pero opiniones, las que quieras.','¿Vos sos el de las impresoras? Qué laburo raro.','Estoy apurado para llegar a ningún lado.','Vine por un trámite. En 2019.','El 14 pasa cuando quiere. Como mi ex.']];
+ ['Plata no tengo, pero opiniones, las que quieras.','¿Vos sos [[el/la/le]] de las impresoras? Qué laburo raro.','Estoy apurado para llegar a ningún lado.','Vine por un trámite. En 2019.','El 14 pasa cuando quiere. Como mi ex.']];
 const TALKC=['Circule. O coopere.','¿Documentos? ¿Y un cafecito?','Yo no vi nada. Usted tampoco.','Lo estoy vigilando. A todos, pero a usted más.'], TALKK=['Mi papá dice que lo tuyo no es un laburo.','¿Me imprimís algo gratis? Dale, rata.','Cuando sea grande quiero ser tu jefe.'];
 const VAR=(name,o)=>Object.assign({},ROSTER.find(r=>r.name===name),o);
 /* por nombre: del reparto o, si no está ahí, de los empleados (Rubén es técnico de la Agencia y la trama lo llama por el nombre en las misiones 5 y 14: sin esto se armaba un cuerpo sin colores y cortaba el paso) */
@@ -4718,7 +4718,11 @@ const DOOR=[2.3,0,4.0],OUT=[3.5,0,4.0],WPT=[1.8,0,3.85],QP=[[3.35,0,-1.5],[3.45,
 function viaFix(c){ const pt=c.path[0], x=c.root.p[0], z=c.root.p[2]; if(pt.v||Math.abs(x)>40) return; const a=x<2.7&&z<2.3, b=pt[0]<2.7&&pt[2]<2.3; if(a===b) return; const m=VM.slice(), k=VK.slice(); m.v=k.v=1; if(a) c.path.unshift(m,k); else c.path.unshift(k,m); }
 const LEGAL=PRODUCTS.filter(p=>!p.shady),SHADY=PRODUCTS.filter(p=>p.shady);
 function mkOrder(c){ const sh=c.sp.role==='chorro',list=sh?SHADY:LEGAL,pr=list[orderI%list.length],col=pr.id==='copa'?'#ffd23f':FILA[(orderI*3)%FILA.length],col2=FILA[(orderI*3+2)%FILA.length]; orderI++; return {pr,col,col2}; }
-function say(c,html,sec){ c.say=html; c.sayT=(sec==null?3:sec); c.bub.className='bubble'; c.bub.innerHTML=html; }
+/* el trato del personaje (él, ella, elle): «[[nene/nena/nene]]» elige según lo del menú */
+function tratoK(){ let t; try{ t=(JSON.parse(localStorage.getItem('capa_run_v1')||'{}').pj||{}).trato; }catch(e){} t=t||(window.__menu&&window.__menu.MNU&&window.__menu.MNU.pj||{}).trato||'o'; return {o:0,a:1,e:2}[t]||0; }
+function gxT(t){ return typeof t==='string'&&t.indexOf('[[')>=0?t.replace(/\[\[([^\]]*)\]\]/g,(m,x)=>{ const a=x.split('/'); return a[tratoK()]!=null?a[tratoK()]:a[0]; }):t; }
+window.__gxT=gxT;
+function say(c,html,sec){ html=gxT(html); c.say=html; c.sayT=(sec==null?3:sec); c.bub.className='bubble'; c.bub.innerHTML=html; }
 function ask(c){ const o=c.order; return (c.sp.ask||'Imprimime {x}. Es para ayer.').replace('{x}',o.pr.name)+'<span class="dot" style="background:'+o.col+'"></span>'; }
 function setScreen(txt,fr){ if(txt===scrText&&Math.abs(fr-scrFrac)<.02) return; scrText=txt;scrFrac=fr;T.screen.up(); }
 function front(){ const f=Q[0]; return f&&f.state==='idle'&&!f.path.length&&!f.busy?f:null; }
@@ -4798,7 +4802,7 @@ const NICKS=['maker_del_oeste','lachola.deco','pla_o_muerte','tio_filamento','ga
 const MAILP=[3.19,0,5.05], MAILSPOT=[3.95,0,5.05], MAILSPEC=ROSTER.find(r=>r.role==='correo');
 function pcObj(){ return FURN.find(f=>f.def.pc&&!(placing&&placing.obj===f))||null; }
 function mkWeb(){ const pr=LEGAL[Math.floor(Math.random()*LEGAL.length)], i=WEB.n++; return {web:1,id:i,nick:NICKS[i%NICKS.length],pr,col:SHELFA()[i%SHELFA().length],col2:SHELFA()[(i+3)%SHELFA().length],price:Math.round(pr.price*1.25),left:150,max:150,state:'new'}; }
-function toast(txt,bad,ms){ const el=document.createElement('div'); el.className='pay toast'+(bad?' bad':''); el.textContent=txt; el.style.marginTop=(document.querySelectorAll('.toast').length*48)+'px'; if(ms) el.style.animationDuration=ms+'ms'; document.body.appendChild(el); setTimeout(()=>el.remove(),ms||2400); }
+function toast(txt,bad,ms){ const el=document.createElement('div'); el.className='pay toast'+(bad?' bad':''); el.textContent=gxT(txt); el.style.marginTop=(document.querySelectorAll('.toast').length*48)+'px'; if(ms) el.style.animationDuration=ms+'ms'; document.body.appendChild(el); setTimeout(()=>el.remove(),ms||2400); }
 function cancelWeb(o,why){ if(CARRY&&CARRY.piece===o) CARRY=null; const i=WEB.list.indexOf(o); if(i>=0) WEB.list.splice(i,1); if(P.order===o) abortFor(o); if(WEB.carry===o) WEB.carry=null; if(why){ toast('Pedido #'+o.id+' cancelado: '+why,true); sfx.no(); } }
 function webPrint(id){ const o=WEB.list.find(x=>x.id===id); if(!o||o.state!=='new'||P.state!=='idle') return; if(!LOAD||!PR.vis){ toast('Cargá un rollo en la impresora',true); sfx.no(); return; } if(STOCK[LOAD]<needF(o)){ toast('No alcanza el filamento '+COLN[LOAD],true); sfx.no(); return; } o.state='printing'; o.lost=false; beginPrint(o); }
 function packOrder(){ const o=P.order; if(P.state!=='done'||!o||!o.web) return; o.state='packed'; WEB.carry=o; piece.vis=false; P.state='idle'; P.t=0; $('ready').hidden=true; sfx.p('embala'); toast('Embalado: llevalo al correo'); }
@@ -6138,7 +6142,7 @@ function stSync(){ const s=ST(), M=stM(), S=stS(), key=S?s.i+'_'+s.s:''; if(key=
     else { const c=mkIdle(tano?TANO:S.npc,T.px!=null?T.px:T.x-T.nx*.55,T.pz!=null?T.pz:T.z-T.nz*.55,T.yaw,0); c.chat=1e9; SR.npc=c; SR.own=true; } }
   if(SR.keep){ SR.keep.gone=time+.2; SR.keep=null; }
   if(S.k==='ord') stOrder(M,S); }
-function stDone(){ const s=ST(), M=stM(); stClear(); SR.key=''; M.rew(); bump(); const rt=typeof M.rt==='function'?M.rt():M.rt; s.i++; s.s=0; s.on=0; s.t=0; SR.cool=7; sfx.gran(); sfx.p('caja_reg',{d:.5});
+function stDone(){ const s=ST(), M=stM(); stClear(); SR.key=''; M.rew(); bump(); const rt=typeof M.rt==='function'?M.rt():M.rt; s.i++; if((s.i===6||s.i===16)&&s.f) s.f['actD'+s.i]=CLK.day+1; s.s=0; s.on=0; s.t=0; SR.cool=7; sfx.gran(); sfx.p('caja_reg',{d:.5});
   TYC.banner('¡MISIÓN CUMPLIDA!',M.t); toast('Premio: '+rt,false,6500); phSig=''; TYC.save(1);
   if(s.i>=STM.length) setTimeout(()=>TYC.modal('EL BARRIO ES TUYO','<p>El Tano se fue en ambulancia y PlastiMundo bajó la persiana. Nadie más en La Humedad se anima a venderle un llavero a tus clientes.</p>','Seguir creciendo'),2600); }
 function stAdv(){ const s=ST(), M=stM(); if(!M) return; s.s++; s.t=0; if(s.s>=M.steps.length) stDone(); else { stSync(); sfx.paso(); } }
@@ -6930,7 +6934,7 @@ const TDROP=[/^Confort /,/^Al rollo .* le queda 1/,/^Embalado/,/^Rollos guardado
     if(TUT.done&&(TDROP.some(r=>r.test(txt))&&!PH.list.some(o=>o.story&&txt.includes(o.nick))||(CLK.day>=2&&/^Pedido nuevo de /.test(txt)))) return;
     const now=performance.now(); if(TL[txt]&&now-TL[txt]<6000) return; TL[txt]=now;
     const live=[...document.querySelectorAll('.toast')]; while(live.length>=3) live.shift().remove(); live.forEach((e,i)=>e.style.marginTop=(i*48)+'px');
-    const el=document.createElement('div'); el.className='pay toast'+(bad?' bad':''); el.textContent=txt; el.style.marginTop=(live.length*48)+'px'; if(ms) el.style.animationDuration=ms+'ms'; document.body.appendChild(el); setTimeout(()=>el.remove(),ms||2400); }; }
+    const el=document.createElement('div'); el.className='pay toast'+(bad?' bad':''); el.textContent=gxT(txt); el.style.marginTop=(live.length*48)+'px'; if(ms) el.style.animationDuration=ms+'ms'; document.body.appendChild(el); setTimeout(()=>el.remove(),ms||2400); }; }
 
 /* ---------- 8. resumen de la mañana: corto, con el detalle plegado ---------- */
 function daySum(){ const el=$('dayl'); if(!el||el.querySelector('.dsum')) return; const K=[...el.children], rows=K.filter(x=>x.tagName==='DIV'), ps=K.filter(x=>x.tagName==='P');
@@ -7342,14 +7346,16 @@ function trMarta(){ const d=UDEF.find(x=>x.unit===MARTA); if(!d||FURN.some(f=>f.
   { const q=trSide(CO,4.6,-.75), g=P.motoC=trG(q.x,q.z,q.yaw,1); trMoto(g,'#2f4aa8'); P.motoCQ=trSide(CO,3.2,.1); }
   // la de los motochorros, donde termina todo
   { const d=BARRIO.spot.desag, x=d?d.x+d.ux*2.2:0, z=d?d.z+d.uz*2.2:0, g=P.motoD=node(cscene,{p:[CX+x,.34,z],r:[1.3,.8,.2],vis:false}); trMoto(g,'#e4572e'); }
-  // la plaza: la mesa de ajedrez frente a la Municipalidad. Las negras llevan la cuenta
-  { const q=trSide(MU,-6.4,.7), g=P.plaza=trG(q.x,q.z,q.yaw,1); tY(g,[0,.36,0],[.12,.72,.12],'#8a8f94'); tB(g,[0,.74,0],[.9,.05,.9],'#b9c0cc'); for(let i=0;i<16;i++) tB(g,[-.3+(i%4)*.2,.77,-.3+Math.floor(i/4)*.2],[.19,.006,.19],(i+Math.floor(i/4))%2?'#15101f':'#f4f0dc');
+  // la plaza: la mesa de ajedrez de los viejos, en la Plaza San Martín, en el anillo del mástil del lado de la Municipalidad. Las negras llevan la cuenta
+  const PZ=BARRIO.plaza, mesaQ=(()=>{ if(!PZ||!PZ.c) return null; const c=PZ.c; let dx=MU.x-c[0], dz=MU.z-c[1]; const L=Math.hypot(dx,dz)||1; dx/=L; dz/=L;
+    const nx=-dz, nz=dx; return {x:c[0]+dx*3.8,z:c[1]+dz*3.8,nx,nz,yaw:Math.atan2(nx,nz)}; })();   // la mesa mira de costado: los viejos se sientan a lo largo del anillo
+  { const q=mesaQ||trSide(MU,-6.4,.7), g=P.plaza=trG(q.x,q.z,q.yaw,1); tY(g,[0,.36,0],[.12,.72,.12],'#8a8f94'); tB(g,[0,.74,0],[.9,.05,.9],'#b9c0cc'); for(let i=0;i<16;i++) tB(g,[-.3+(i%4)*.2,.77,-.3+Math.floor(i/4)*.2],[.19,.006,.19],(i+Math.floor(i/4))%2?'#15101f':'#f4f0dc');
     for(const z of [-.75,.75]){ tB(g,[0,.22,z],[.8,.44,.3],'#7a4a2b'); }
     P.blancas=[]; for(let i=0;i<6;i++) P.blancas.push(node(g,{g:i<4?'p_peon':'p_ajedrez',p:[-.3+(i%4)*.2,.77,i<4?.1:.3],s:[.42,.42,.42],c:hex('#f4f0dc')}));
     P.torresP=[]; for(let i=0;i<4;i++) P.torresP.push(node(g,{g:'p_torre',p:[-.3+i*.2,.77,.3],s:[.42,.42,.42],c:hex('#4cc9f0'),vis:false}));
     P.negras=[]; for(let i=0;i<8;i++) P.negras.push(node(g,{g:i<4?'p_peon':'p_torre',p:[-.3+(i%4)*.2,.77,i<4?-.1:-.3],s:[.42,.42,.42],c:hex('#2b2d42')}));
     P.rey=node(g,{g:'p_ajedrez',p:[.5,.77,-.3],s:[.46,.46,.46],c:hex('#2b2d42')}); P.torreTano=node(g,{g:'p_torre',p:[.34,.78,.52],s:[.6,.6,.6],c:hex('#7a1fa2'),vis:false});
-    P.plazaQ=trSide(MU,-6.4,1.9); P.plazaG=q; }
+    P.plazaQ=mesaQ?trSide(q,0,1.9):trSide(MU,-6.4,1.9); P.plazaG=q; }
   // la pickup de AF PRINT: azul y marfil, con las letras en dorado. Estacionan mal
   { const q=trSide(HOME,-5.4,3.4), g=P.afp=trG(q.x,q.z,q.yaw+.16,0); trVan(g,'#273458','#f5f7ef',1,'#997e45').o.pal.body2=['#f5f7ef']; vehPaint(VHS.L[VHS.L.length-1]); P.afpQ=[q,trSide(CA,5.2,3.4)]; P.afpY=[q.yaw+.16,trSide(CA,0,0).yaw-.14]; }
   // la mesa de El Pasante en el Café, con la lámpara
@@ -7429,7 +7435,7 @@ function chEnd(){ const H=TR.ch; if(!H) return; TR.ch=null; for(const c of H.rid
   if(!H.kill){ sfx.siren(); } if(H.S.won) H.S.won(); trSync(); stAdv(); }
 
 /* ---------- papeles: cartas, la libreta, el audio y las 143 fotos ---------- */
-function trOv(html,btn,cb){ const e=TR.ov; e.querySelector('.tb').innerHTML=html; e.querySelector('button').textContent=btn||'Seguir'; e.hidden=false; dayOpen=true; TR.ovCb=cb||null; if(document.pointerLockElement&&document.exitPointerLock) document.exitPointerLock(); for(const k in keys) keys[k]=false; sfx.p('pagina'); }
+function trOv(html,btn,cb){ const e=TR.ov; e.querySelector('.tb').innerHTML=gxT(html); e.querySelector('button').textContent=btn||'Seguir'; e.hidden=false; dayOpen=true; TR.ovCb=cb||null; if(document.pointerLockElement&&document.exitPointerLock) document.exitPointerLock(); for(const k in keys) keys[k]=false; sfx.p('pagina'); }
 function trOvClose(){ if(TR.ov.hidden) return; if(TR.fot&&TR.fot.n<143){ trFotoNext(); return; } TR.fot=null; TR.ov.hidden=true; dayOpen=false; canvas.focus(); const cb=TR.ovCb; TR.ovCb=null; if(cb) cb(); }
 const trCarta=(t,f)=>'<div class="tc">'+t+(f?'<i class="tf'+(f>1?' h':'')+'"></i>':'')+'</div>';
 /* la máquina guardó una foto por capa: se pasan de a tandas y las últimas tres son las que importan */
@@ -7450,7 +7456,7 @@ function trFotos(cb){ trOv('<canvas width="420" height="250" class="tfo"></canva
   const chola=at(()=>TR.pr.cholaQ,'chola'), maq=[-7.0,3.3], PARED=[.25,5.05];
   const NEW=[
  /* ===== acto 1 · Hola, Marta ===== */
- {id:'carta',t:'Hola, Marta',lv:1,day:2,intro:'Alguien pasó un sobre por debajo de tu puerta. No tiene remitente.',steps:[
+ {id:'carta',t:'Hola, Marta',lv:1,day:2,intro:'Otro sobre para Marta, por debajo de la puerta. Este no es del barrio: no tiene remitente, solo una casilla del correo.',steps:[
    {k:'in',at:[1.6,3.62],r:1.25,lab:'Abrir el sobre',obj:'Abrí el sobre que dejaron en tu puerta',hold:1,run:()=>trOv(trCarta('Hola Marta:<br>imprimime esto. Lo de siempre.<br><small>Casilla 12</small>',1),'Guardar la carta',stAdv)},
    {k:'ord',npc:'El Cartero',at:pl('Correo Tardío'),pr:'fichas',qty:1,col:'#ffd23f',addr:'la casilla 12',short:'Casilla 12',obj:'Una ficha amarilla para la casilla 12 del Correo Tardío',say:'¿Casilla 12? Yo no pregunto. Acá nadie pregunta.'},
    {k:'wait',days:1,obj:'El correo llega cuando llega: esperá a mañana'},
@@ -7458,13 +7464,13 @@ function trFotos(cb){ trOv('<canvas width="420" height="250" class="tfo"></canva
   rew:()=>{ money+=40; },rt:'+$40. Las cartas siguen llegando'},
  {id:'versiones',t:'Tres versiones',intro:'¿Quién es Marta? En el barrio alguien tiene que saber.',steps:[
    {k:'go',npc:'Doña Chola',at:chola,short:'Doña Chola',lab:'Preguntarle por Marta',obj:'Preguntale por Marta a Doña Chola, la de enfrente',say:'¿La Marta? Vivía en tu casa. Se fue a España, sin saludar. Me lo contó El Tano.'},
-   {k:'go',npc:'Don Anselmo',at:pl('Kiosco El Fiado'),short:'Don Anselmo',lab:'Preguntarle por Marta',obj:'Preguntale a Don Anselmo, en el Kiosco',say:'¿España? No, pibe: se fue con un camionero. El Tano la vio subir.'},
+   {k:'go',npc:'Don Anselmo',at:pl('Kiosco El Fiado'),short:'Don Anselmo',lab:'Preguntarle por Marta',obj:'Preguntale a Don Anselmo, en el Kiosco',say:'¿España? No, [[pibe/piba/pibe]]: se fue con un camionero. El Tano la vio subir.'},
    {k:'go',npc:'El Profe',at:pl('Facultad de Arquitectura'),short:'El Profe',lab:'Preguntarle por Marta',obj:'Preguntale a El Profe, en la Facultad',say:['¿A Brasil? Eso anda diciendo El Tano. La Marta no dejaba nada a medias.','Tomá: rosa flúor. Era su color.']}],
   rew:()=>{ s().rosa=1; give(ROSA,2); },rt:'Filamento rosa flúor, el color de Marta'},
- {id:'pared',t:'La pared',intro:'Se largó a llover y la pared del fondo de tu cocina no seca nunca. Detrás de ese estante está el taller de Marta.',steps:[
-   {k:'in',at:PARED,r:1.3,lab:'Correr el estante',obj:'Detrás de ese estante está el taller de Marta: corré el mueble',skip:()=>!!window.__AMPL||TY.wd>=1,enter:()=>{ W.wxSet(1,.85,1); },run:()=>W.wdShelf()},
+ {id:'pared',t:'La pared',intro:'Se largó a llover y la pared del fondo de tu cocina no seca nunca. Y cuando la golpeás, suena hueca.',steps:[
+   {k:'in',at:PARED,r:1.3,lab:'Correr el estante',obj:'La mancha sale de detrás del estante: corré el mueble',skip:()=>!!window.__AMPL||TY.wd>=1,enter:()=>{ W.wxSet(1,.85,1); },run:()=>W.wdShelf()},
    {k:'in',at:PARED,r:1.3,lab:'Empujar la pared',obj:'La pared suena hueca: empujala',skip:()=>!!window.__AMPL,run:()=>W.wdFind()},
-   {k:'in',at:[-4.0,5.4],r:1.7,lab:'Descolgar una bici',obj:'Entrá al taller que había detrás',enter:()=>{ if(!TY.ampl||TY.ampl<2){ TY.ampl=2; openAmpl(); } W.wxSet(null); },run:()=>{ sfx.place(); }}],
+   {k:'in',at:[-4.0,5.4],r:1.7,lab:'Descolgar una bici',obj:'Entrá a lo que había detrás de la pared',enter:()=>{ if(!TY.ampl||TY.ampl<2){ TY.ampl=2; openAmpl(); } W.wxSet(null); },run:()=>{ sfx.place(); }}],
   rew:()=>{ if(TY.veh<1) TY.veh=1; else money+=40; },rt:()=>'El taller de Marta y '+(TY.veh>1?'$40 por la bici':'una bici')},
  {id:'capa143',t:'Capa 143',intro:'La máquina del fondo tiene una pieza a medio hacer. Y memoria.',steps:[
    {k:'in',at:maq,r:1.3,lab:'Prender la máquina',obj:'Prendé la máquina de Marta',hold:1,run:()=>trFotos(stAdv)}],
@@ -7480,7 +7486,7 @@ function trFotos(cb){ trOv('<canvas width="420" height="250" class="tfo"></canva
    {k:'go',npc:'Facu',at:at(()=>trSide(HOME,-2.4,.5),'afh'),short:'Los de la pickup',lab:'Atenderlos',obj:'Atendé a los de la pickup',enter:()=>trX('André',trSide(HOME,-3.3,.9)),
     say:['Facu y André, de AF PRINT. Una maceta tuya llegó al laboratorio con la línea de Marta.','Fue nuestra maestra. Si la máquina es de ella, rendí el examen: una torre sin un solo hilo.']},
    {k:'ord',npc:'Facu',at:at(()=>trSide(HOME,-2.4,.5),'afh'),pr:'torre',qty:1,col:'#4cc9f0',addr:'la pickup',short:'Facu',obj:'El examen: una torre celeste para Facu',enter:()=>trX('André',trSide(HOME,-3.3,.9)),
-    say:['Ni un hilo. Aprobado.','Esa bici era mía: quedátela, ahora tenemos pickup. Atendemos en el Café.']}],
+    say:['Ni un hilo. Aprobado.','Esa bici que bajaste era mía: quedátela, ahora tenemos pickup. Atendemos en el Café.']}],
   rew:()=>{ if(TY.up.sensor) money+=45; else TY.up.sensor=1; F().af=1; F().afD=CLK.day+1; F().afN=0; },rt:'Sensor de filamento y los encargos de AF PRINT'},
  /* ===== acto 2 · Lo que falta en la pared: el hilo de las reliquias ===== */
  {id:'barro',t:'Tortas de barro',intro:'En la vereda de Tomi hay una fila de enanos de barro. Son todos iguales.',steps:[
@@ -7491,7 +7497,7 @@ function trFotos(cb){ trOv('<canvas width="420" height="250" class="tfo"></canva
  {id:'galletitas',t:'Té con galletitas',intro:'En el Centro de Jubilados Los Pibes sirven el té con galletitas. Tienen forma de ficha.',steps:[
    {k:'go',vend:'jubi',who:'La Nelly',at:inJ,short:'La Nelly',lab:'Preguntarle por las galletitas',obj:'Preguntale a la Nelly por las galletitas',say:'¿El cortante? Me lo regaló la Marta en marzo. Haceme tres de verdad y llevátelo.'},
    {k:'ord',vend:'jubi',nick:'La Nelly',at:inJ,pr:'cortante',qty:3,col:'#ffd23f',addr:'el Centro de Jubilados',short:'La Nelly',obj:'Tres cortantes amarillos para la Nelly',
-    say:['Con fichas iguales a estas nos vaciaron la caja del viaje a las termas.','Llevátelo, nene. Que sirva para algo bueno.']}],
+    say:['Con fichas iguales a estas nos vaciaron la caja del viaje a las termas.','Llevátelo, [[nene/nena/nene]]. Que sirva para algo bueno.']}],
   rew:()=>{ R().fichas=1; F().bingoD=CLK.day+3; },rt:'El molde de las fichas'},
  {id:'titulo',t:'Título habilitante',intro:'Detrás del mostrador de PlastiMundo cuelga un diploma. Miralo bien.',steps:[
    {k:'go',npc:'El Tano',at:{tano:1},short:'El Tano',lab:'Preguntarle por el diploma',obj:'Preguntale a El Tano por su diploma',say:['¿No ves el sello? APROBADO.','¿Rendir yo, en la plaza? Dale. Llevá tu torre y traé pañuelos.']},
@@ -7537,7 +7543,7 @@ function trFotos(cb){ trOv('<canvas width="420" height="250" class="tfo"></canva
   rew:()=>{ F().informe=1; gainXP(120); },rt:'El informe de El Pasante'},
  {id:'placas',t:'Doce placas',intro:'En marzo alguien compró material para levantar una pared. La Ferretería anota todo lo que fía.',steps:[
    {k:'panel',panel:'refo',at:pl('Ferretería El Tornillo Flojo'),short:'Ferretería',item:{n:'Mirar el cuaderno de fiado',d:'Marzo.',p:0,btn:'Mirar'},obj:'Mirá el cuaderno de fiado de la Ferretería',run:()=>toast('Marzo: doce placas de yeso, a nombre de PlastiMundo. Sin pagar.',false,6000)},
-   {k:'go',npc:'Doña Chola',at:chola,short:'Doña Chola',lab:'Preguntarle por la pared',obj:'Preguntale a Doña Chola qué vio',say:['¿El Tano? Lo vi revocar a las tres de la mañana.','Pensé: qué buen vecino. Nadie me preguntó.']}],
+   {k:'go',npc:'Doña Chola',at:chola,short:'Doña Chola',lab:'Preguntarle por la pared',obj:'Preguntale a Doña Chola qué vio',say:['¿El Tano? Lo vi revocar a las tres de la mañana.','Pensé: qué buen vecino. Y me volví a dormir.']}],
   rew:()=>{ F().verdad=1; gainXP(150); },rt:'Sabés quién fue'},
  /* ===== acto 3 · Nada se deja a medias ===== */
  {id:'capo',t:'Ahora Marta sos vos',intro:'En la Comisaría dicen "vuelva mañana". En el barrio hay uno solo que cobra las deudas.',steps:[
@@ -7554,7 +7560,7 @@ function trFotos(cb){ trOv('<canvas width="420" height="250" class="tfo"></canva
    {k:'panel',panel:'refo',at:pl('Ferretería El Tornillo Flojo'),short:'Ferretería',item:{n:'Tuercas por kilo',d:'Para la que no es de plástico.',p:30,btn:'Comprar'},obj:'Comprá tuercas en la Ferretería',carry:'Llevás la ametralladora de Marta'}],
   rew:()=>{ R().ametra=1; s().pk.tuercas=1; trPerks(); TY.gun='ametra'; gunLook(); },rt:'La ametralladora de Marta'},
  {id:'vacio',t:'Vacío interior',intro:'El plano y el molde están en la Galería Cubo Blanco. Los cuidan El Barreta y La Chueca.',steps:[
-   {k:'raid',at:at(()=>TR.pr.galQ,'gal'),kill:1,short:'Galería Cubo Blanco',obj:'Entrá a la Galería a buscar el plano y el molde',shout:'¡Es el de las impresoras!',
+   {k:'raid',at:at(()=>TR.pr.galQ,'gal'),kill:1,short:'Galería Cubo Blanco',obj:'Entrá a la Galería a buscar el plano y el molde',shout:'¡Es [[el/la/le]] de las impresoras!',
     foes:[{sp:'El Barreta',at:()=>trIn(trP('Galería Cubo Blanco'),1.6,2.7),hp:3},{sp:'La Chueca',at:()=>trIn(trP('Galería Cubo Blanco'),-.5,2.8),hp:3}]},
    {k:'go',at:at(()=>TR.pr.galQ,'gal2'),r:3.4,short:'El plano y el molde',lab:'Descolgar el plano y el molde',obj:'Llevate el plano y el molde',toast:'El molde es el del busto que El Capo le encargó a Marta: su propia cabeza.'}],
   rew:()=>{ R().gorda=1; R().busto=1; trPerks(); if(!GORDA.owned){ GORDA.owned=true; DELIV.push({t:8,load:[],pr:'gorda'}); } },rt:'El plano de La Gorda y el molde del busto. AF PRINT te manda la máquina armada'},
@@ -7568,9 +7574,13 @@ function trFotos(cb){ trOv('<canvas width="420" height="250" class="tfo"></canva
     foes:[{sp:'El Sombra',at:()=>trIn(trP('negro'),1.6,1.8),hp:3},{sp:'El Capo',at:()=>{ const p=trP('negro'); return {x:p.vx,z:p.vz,yaw:p.vyaw}; },hp:9,boss:1}]}],
   rew:()=>{ money+=200; },rt:'+$200. Los jubilados se quedan con las mesas'},
  {id:'final',t:'23:47',hid:1,intro:'',steps:[
-   {k:'fight',at:{home:1},short:'Tu casa',get obj(){ return FIGHT?'Que no te bajen':'Va a volver. A la hora de siempre.'; }}],
+   {k:'fight',at:{home:1},short:'Tu casa',get obj(){ return FIGHT?'Que no te bajen':'Va a volver. A la hora de siempre: esperalo en tu casa, a las 23:47.'; }}],
   rew:()=>{ for(const k of ['tano','primo','mudo']) s().dead[k]=1; money+=250; TYC.rep(1); },rt:'PlastiMundo baja la persiana y el local pasa a ser tu sucursal'}];
-  STM.length=0; for(const M of NEW){ if(!M.lv) M.lv=1; if(!M.day) M.day=2; STM.push(M); } }
+  /* ritmo: cada acto abre recién al día siguiente de terminar el anterior (acto 2 desde el día 3, acto 3 desde el día 5) */
+  const ACTO=[[0,2],[6,3],[16,5]];
+  NEW.forEach((M,i)=>{ if(!M.lv) M.lv=1; let a=ACTO[0]; for(const q of ACTO) if(i>=q[0]) a=q; const base=M.day||a[1];
+    if(i===a[0]&&i>0) Object.defineProperty(M,'day',{get:()=>Math.max(base,(ST().f&&ST().f['actD'+i])||0),configurable:true}); else M.day=Math.max(base,a[1]); });
+  STM.length=0; for(const M of NEW) STM.push(M); }
 
 /* ---------- el motor: pasos nuevos (adentro de casa, esperar, tiroteo en un lugar, persecución) y los dos hilos del acto 2 ---------- */
 const THA=[6,7,8,9], THB=[10,11,12,13,14,15];
@@ -7588,7 +7598,7 @@ function trPared(){ const f=$('fade'); sfx.p('martillazo'); setTimeout(()=>sfx.p
 function trJub(){ const p=trP('negro'); for(let i=0;i<5;i++) trX(VAR(i%2?'Una jubilada':'Un viejo',{top:['#7a5ea7','#3d7a3a','#c94f7c','#2a4f7a','#d9a521'][i]}),trSide(p,-2.4+i*1.2,.9+(i%2)*.7),'j'+i,['¡Bingo!','¡Línea!','¡Cantá, Nelly!','Yo vine por las termas.','¡Otra vez el 14!'][i]); }
 { const sp0=stSpot; stSpot=function(a){ if(a&&a.f) return a.f(); return sp0(a); };
   stOrder=function(M,S){ if(PH.list.some(o=>o.story===M.id)) return; const nk=S.nick||S.npc, sp=ROSTER.find(r=>r.name===nk)||CLIENTS[0], pr=PRODUCTS.find(p=>p.id===S.pr)||PRODUCTS[0];
-    const o={ph:1,id:PH.n++,nick:nk,sp,pr,col:S.col,col2:pick(SHELFA()),state:'acc',left:1e9,max:1e9,tut:false,shady:false,qty:S.qty||1,done:0,inp:0,story:M.id,dlv:'st',addr:S.addr}; TYC.price(o); PH.list.push(o); sfx.vib(); phSig=''; };
+    const o={ph:1,id:PH.n++,nick:nk,sp,pr,col:S.col,col2:pick(SHELFA()),state:'acc',left:1e9,max:1e9,tut:false,shady:false,qty:S.qty||1,done:0,inp:0,story:M.id,dlv:'st',addr:S.addr}; TYC.price(o); PH.list.push(o); sfx.vib(); phSig=''; toast('Pedido de '+nk+': está en la compu',false,2600); };
   stAct=function(){ if(!ZONE) return null; const S=stS(), T=SR.tgt; if(!S||S.k!=='go'||!T) return null; if(S.night&&!trNight()) return null; if(T.in&&!BARRIO.inShop(cam.p[0]-CX,cam.p[2])) return null; return Math.hypot(cam.p[0]-CX-T.x,cam.p[2]-T.z)<(S.r||(T.in?3.2:2.4))?'story':null; };
   stDo=function(){ const S=stS(); if(!S) return; if(S.k==='in'){ if(S.run&&S.run()===false) return; sfx.pop(); if(!S.hold) stAdv(); return; } if(S.k!=='go') return;
     const N=stM().steps[ST().s+1], c=trSpk(S);
@@ -7637,7 +7647,7 @@ function trEnd(){ TYC.modal('NO QUEDÓ NADA A MEDIAS','<p>El Tano quedó contra 
 function trTick(dt){ if(!started||!TUT.done) return; if(!TY.st||TY.st.v!==2){ trFix(); trPerks(); TR.key='~'; } const s=ST(), S=stS(), key=S?s.i+'_'+s.s:'';
   if(key!==TR.key){ TR.key=key; trLeave(); if(S){ if(S.skip&&S.skip()){ stAdv(); return; } if(S.k==='wait'&&s.w0==null) s.w0=CLK.day; if(S.enter) S.enter(); } trSync(); }
   if(S&&!dayOpen){ if(S.k==='wait'){ if(CLK.day-s.w0>=(S.days||1)){ s.w0=null; stAdv(); return; } }
-    else if(S.k==='raid'){ if(!TR.cf){ if(TR.rcool>0) TR.rcool-=dt; else if(ZONE&&(!S.night||trNight())&&SR.tgt&&(S.trig?S.trig():Math.hypot(cam.p[0]-CX-SR.tgt.x,cam.p[2]-SR.tgt.z)<(S.r0||13))) cfStart(S); } }
+    else if(S.k==='raid'){ if(!TR.cf){ if(TR.rcool>0) TR.rcool-=dt; else if(ZONE&&!(window.__glock&&window.__glock.M())&&(!S.night||trNight())&&SR.tgt&&(S.trig?S.trig():Math.hypot(cam.p[0]-CX-SR.tgt.x,cam.p[2]-SR.tgt.z)<(S.r0||13))) cfStart(S); } }
     else if(S.k==='chase') chTick(S,dt); }
   cfTick(dt);
   if(FIGHT&&FIGHT.boss&&!FIGHT.sh){ FIGHT.sh=1; say(FIGHT.boss,'¡A esa máquina la rompo hoy!',2.8); }
@@ -7930,7 +7940,7 @@ const BOTL=['BIP. SOPORTES ACTIVADOS.','RELLENO AL 100%.','PRIMERA CAPA: VOS.','
 const EMPL=['¡Horas extra!','¡Somos una familia!','¡Por la camiseta!','¡Me deben marzo!','¡Viernes de machete!'], EMPH=['¡Accidente laboral!','¡Esto va a la ART!','¡Renuncio!'];
 const AFCONF=['¡El Tano era empleado nuestro! ¡Y El Capo también!','¡A Marta la mandamos a buscar nosotros!','¡Con el collar no compramos un rollo desde marzo!','¡Nos limpiaste la competencia y gratis!','¡Y los lotes te los pagábamos a precio de pasante!','¡Al pasante vamos a tener que empezar a pagarle!'];
 PASA.push(['BIENVENIDA, MARTA','el Rubén y todo el barrio']);   /* el cuarto pasacalle: lo cuelga Rubén cuando ella vuelve */
-const MARTAL=['La primera capa no se negocia.','¿Quién le tocó los parámetros?','Nada se deja a medias. Ni el mate.','Ese hilo lo veo desde acá.','Capa a capa, nene. Capa a capa.'];
+const MARTAL=['La primera capa no se negocia.','¿Quién le tocó los parámetros?','Nada se deja a medias. Ni el mate.','Ese hilo lo veo desde acá.','Capa a capa, [[nene/nena/nene]]. Capa a capa.'];
 /* los robots salen de una sola tirada: mismo color de la cabeza a los pies, con las capas a la vista, antena y un tubo al hombro */
 /* la antena y el tubo de los robots y el machete son piezas del cuerpo (antena, bazooka, machete en BDEF) */
 function machPose(c,o){ const k=c.swing||0; if(c.aim){ o.sh[1]=-2.8; o.el[1]=-.3; } else if(k>0){ o.sh[1]=-2.8+2.6*(1-k); o.el[1]=-.1; } else { o.sh[1]=Math.min(o.sh[1],-.5); o.el[1]=-1.0; } }
@@ -8466,7 +8476,7 @@ const CMSL={run:['¡Quieto! Esto se arregla en efectivo.','¡Me hiciste salir de
   fin:['Sin comisario no hay horas extra.','¿Y ahora quién firma?','Yo no vi nada. Nadie vio nada.']};
 function cmsSet(c){ c.cms=1; c.boss=true; c.who='El Comisario'; c.hp=c.hp0=Math.max(8,Math.round(6*secDps())); c.rt=[1.5,2.3]; c.dmg=20; c.pa=.06; c.fl=CMSL.fire; c.rl=CMSL.run; c.bl=CMSL.bust; c.ll=CMSL.lost; c.fireT=2.2; WN.cms=c; WN.cmsDone=1; sfx.siren(); return c; }
 function cmsNew(){ const c=wnCopNew(CMS); return c?cmsSet(c):null; }
-function cmsDown(c){ TY.stats.comi=(TY.stats.comi||0)+1; money+=1500; bump(); toast('La recaudación del Comisario: +$1.500',false,5200); sfx.p('caja_reg'); WN.ll=CMSL.fin; wnEnd(0); WN.ll=null; phSig=''; TYC.save(1); }
+function cmsDown(c){ TY.stats.comi=(TY.stats.comi||0)+1; money+=500; bump(); toast('La recaudación del Comisario: +$500',false,5200); sfx.p('caja_reg'); WN.ll=CMSL.fin; wnEnd(0); WN.ll=null; phSig=''; TYC.save(1); }
 function cmsTick(){ if(!started) return; const c=WN.cms;
   if(!c){ if(WN.lv<5||WN.cmsDone){ WN.cmsT=0; return; } if(!ZONE||dayOpen||TR.cf||TR.ch||FIGHT) return; if(!WN.cmsT){ WN.cmsT=time+4.5; return; } if(time>=WN.cmsT&&!cmsNew()) WN.cmsT=time+1.5; return; }
   if(c.state!=='shot'&&!c.out&&!WN.boss&&c.see&&trDist(c)<30){ WN.boss=c; bossShow(c); musStart(); } }

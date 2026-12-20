@@ -12,7 +12,7 @@ const OB=()=>window.__obras;
 const dur=id=>id==='ampl'?(TY.ampl|0):OB()?OB().st(id):0;
 const housePr=()=>machN();
 const ST=[
- {n:'El cuarto',d:'Una impresora, una cama y un sueño. El taller entra en tu pieza.',obra:'ampl',on:'El fondo',od:'Comprás el terreno del fondo y te levantan un ambiente nuevo para muebles e impresoras (+4 impresoras). La obra tarda un día.',p:400,
+ {n:'El cuarto',d:'Una impresora, una cama y un sueño. El taller entra en tu pieza.',obra:'ampl',on:'El fondo',od:'Abrís la pared del fondo de la cocina, que siempre sonó hueca, y ponés en condiciones lo que haya detrás para muebles e impresoras (+4 impresoras). La obra tarda un día.',p:400,
   g:[['s1a','Entregá 6 pedidos',()=>TY.stats.sales,6,20],['s1b','Tené 2 impresoras andando',housePr,2,20],['s1c','Facturá $300 en total',()=>TY.stats.earn,300,25],['s1d','Llegá a 3 estrellas',()=>TY.rep,3,25]]},
  {n:'El fondo',d:'El patio de atrás ya es un ambiente más del taller.',obra:'lado',on:'El taller de al lado',od:'Comprás el baldío de al lado y levantás un taller de 8 × 8 m con cortina a la calle y puerta desde tu cuarto (+6 impresoras). Dos días de obra.',p:1200,
   g:[['s2a','Entregá 15 pedidos',()=>TY.stats.sales,15,30],['s2b','Tené 3 impresoras andando',housePr,3,30],['s2c','Contratá a alguien',()=>empN(),1,40],['s2d','Facturá $900 en total',()=>TY.stats.earn,900,40]]},

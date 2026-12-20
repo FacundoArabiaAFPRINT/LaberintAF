@@ -19,7 +19,7 @@ const CL=[
   rc:'La seño Graciela te recomendó en la comisión del club. Ahí todos son padres de alguien.'},
  {id:'inmo',s:2,via:'etapa',n:'Inmobiliaria Cimientos',w:'cada casa que venden, un regalo',pr:['maceta','florero','porta'],q:[4,6],k:1.3,rec:'constr',
   hi:'Por cada casa que vendemos regalamos algo lindo. Este mes vendimos un montón: el mercado está loco. Nosotros también.',
-  rc:'En Cimientos les gustó tanto que le pasaron tu contacto a la Constructora Pirca. «Un pibe que cumple», dijeron. Raro.'},
+  rc:'En Cimientos les gustó tanto que le pasaron tu contacto a la Constructora Pirca. «Gente que cumple», dijeron. Raro.'},
  {id:'club',s:2,via:'esc',n:'Club Atlético Humedad',w:'la comisión directiva',pr:['peon','trofeo','vaso'],q:[4,6],k:1.25,rec:'muni',
   hi:'La comisión necesita premios para el torneo de bochas. Presupuesto hay. Poco, pero hay. Bah, hay voluntad.',
   rc:'El presidente del club es primo del secretario de Cultura. Ya le habló de vos en el asado.'},

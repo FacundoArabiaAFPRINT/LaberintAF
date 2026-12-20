@@ -26,7 +26,7 @@ const RETIRO=[
 /* día 1: los pedidos nacen tranquilos y legales, con su nota para Marta */
 { const g0=TYC.gen; TYC.gen=function(tut){ let o=g0.call(TYC,tut); if(tut||!d1()) return o;
     for(let i=0;i<12&&(o.shady||o.dlv!=null||o.bulk||o.urg||o.big||o.ptut);i++){ PH.n--; o=g0.call(TYC,tut); }
-    if(o.ptut){ o.ptut=0; TY.ptut=0; } o.urg=0; o.due=0; o.marta=Math.min(2,rum()); o.note=NOTA[o.marta](o); o.left=o.max=Math.max(o.max,160); return o; };
+    if(o.ptut){ o.ptut=0; TY.ptut=0; } o.urg=0; o.due=0; o.rum=Math.min(2,rum()); o.note=NOTA[o.rum](o); o.left=o.max=Math.max(o.max,160); return o; };
   const ok0=TYC.ordK; TYC.ordK=function(){ return ok0.call(TYC)*(d1()?2.6:1); };
   const ft=finishTut; finishTut=function(){ ft(); if(CLK.day===1) PH.t=Math.max(PH.t,32); };
   /* la nota se ve en la tarjeta del pedido */
@@ -36,7 +36,7 @@ const RETIRO=[
 { const wt=webTick; webTick=function(dt){ if(CLK.day<2) WEB.t=Math.max(WEB.t,12); return wt(dt); }; }
 /* al retirar: descubren que no sos Marta */
 { const sy=say; say=function(c,html,sec){ const o=c&&c.order;
-    if(o&&o.marta!=null&&!o.rDone&&/^Vengo a buscar/.test(String(html))){ o.rDone=1; const L=RETIRO[Math.min(2,rum())]; sy(c,L[0],3.4); sub(c,L[0],3.4);
+    if(o&&o.rum!=null&&CLK.day===1&&!o.rDone&&/^Vengo a buscar/.test(String(html))){ o.rDone=1; const L=RETIRO[Math.min(2,rum())]; sy(c,L[0],3.4); sub(c,L[0],3.4);
       setTimeout(()=>{ if(CH.includes(c)){ sy(c,L[1],3.6); sub(c,L[1],3.6); } },3500); TY.rumor=rum()+1; return; }
     return sy(c,html,sec); };
   function sub(c,t,s){ const I=window.__intro; if(I&&I.subtitle) I.subtitle(c.sp.name,t,s); } }

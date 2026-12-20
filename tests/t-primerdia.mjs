@@ -15,7 +15,7 @@ let r=await pg.evaluate(()=>({done:window.__intro.TUT.done,day:window.__ty.CLK.d
 T('0.1 terminado el tutorial seguimos en el día 1', r.done&&r.day===1, r);
 // 6 minutos de juego, de a 0,1 s (los pedidos se aceptan solos para que no se venzan)
 r=await pg.evaluate(()=>{ const W=window.__capa.WEB, PH=window.__ty.PH, seen=new Set(), arr=[]; let t=0;
-  for(let i=0;i<3600;i++){ window.__ty.step(1,.1); t+=.1; for(const o of PH.list) if(!seen.has(o.id)){ seen.add(o.id); arr.push({t:Math.round(t),id:o.id,nick:o.nick,note:o.note,shady:!!o.shady,dlv:o.dlv!=null,m:o.marta}); }
+  for(let i=0;i<3600;i++){ window.__ty.step(1,.1); t+=.1; for(const o of PH.list) if(!seen.has(o.id)){ seen.add(o.id); arr.push({t:Math.round(t),id:o.id,nick:o.nick,note:o.note,shady:!!o.shady,dlv:o.dlv!=null,m:o.rum}); }
     for(const o of PH.list) if(o.state==='new') o.state='acc'; }
   return {arr,web:W.list.length}; });
 const gaps=r.arr.slice(1).map((o,i)=>o.t-r.arr[i].t);
@@ -27,7 +27,7 @@ T('1.4 vienen dirigidos a Marta («como la otra vez»…)', r.arr.length>0&&r.ar
 r=await pg.evaluate(()=>{ const o=window.__ty.PH.list.find(x=>x.note&&!x.tut); return window.__pd.card?window.__pd.card(o):null; });
 T('1.5 la tarjeta del pedido en la compu muestra la nota', !!r&&/class="nota"/.test(r)&&/Marta|Marti/.test(r));
 // alguien viene a buscar: descubre que no sos Marta
-const nick=await pg.evaluate(()=>{ const o=window.__ty.PH.list.find(x=>x.marta===0&&!x.tut); o.made=1; o.state='ready'; o.ring=0; return o.nick; });
+const nick=await pg.evaluate(()=>{ const o=window.__ty.PH.list.find(x=>x.rum===0&&!x.tut); o.made=1; o.state='ready'; o.ring=0; return o.nick; });
 r=await pg.waitForFunction(()=>{ window.__ty.step(20,.05); const s=document.querySelector('#cin .sb'); return s.classList.contains('on')&&/Marta/.test(s.textContent)?s.textContent:false; },null,{timeout:120000}).then(h=>h.jsonValue(),()=>false);
 T('2.1 al venir a buscarlo descubre que no sos Marta (con subtítulo)', !!r&&r.startsWith(nick+':'), r);
 await pg.screenshot({path:dir+'/1-retiro.png'});

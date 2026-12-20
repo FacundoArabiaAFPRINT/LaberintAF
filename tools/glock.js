@@ -1,7 +1,7 @@
 /* ============ la historia de la Glock: tres misiones ============ */
 /* Pedido de Facu (diciembre 2026): «la Glock podrías agregarle una historia, con 3 misiones para encontrarla, las misiones estilo GTA,
    que abarquen más allá de ir de un punto a otro, que involucre ir en sigilo, investigar, robar, matar, etc.» (el AK-47 queda como está).
-   Desde el día 2, en la parada del colectivo, Doña Chela tiene un «!» arriba:
+   Desde el día 3 (con la riñonera de Marta), en la parada del colectivo, La Tota tiene un «!» arriba:
    1. «La pintada» (investigar y seguir en sigilo): tres pintadas de Los Bichos por la ciudad (E para mirarlas: cada una es una pista) y
       después seguir a El Grafa desde la juguetería hasta donde paran, sin que te vea cuando se da vuelta ni acercarte de más (barra de
       sospecha). Si te ve o lo perdés, se cae la misión.
@@ -53,7 +53,7 @@ function clearSolid(){ const D=BARRIO.dyn; for(const c of DYNM){ const i=D.index
 const PEOP=[];
 function npc(spec,x,z,yaw){ const c=mkIdle(spec,x,z,yaw||0,0); c.chat=1e9; c.ped=true; c.home=[CX+x,z]; TR.own.add(c); PEOP.push(c); return c; }
 function rmPeople(){ for(const c of PEOP){ TR.own.delete(c); if(PEDS.includes(c)) TYC.killPed(c); } PEOP.length=0; }
-const CHELA=VAR('Doña Chola',{name:'Doña Chela',top:'#9b5de5',pants:'#3d3d5c'});
+const CHELA=VAR('Doña Chola',{name:'La Tota',top:'#9b5de5',pants:'#3d3d5c',hair:'#8a3324',skin:'#c98b5e',ex:'skirt purse'});
 const GRAFA=VAR('La Punki',{name:'El Grafa',top:'#2b9348',pants:'#15101f',hat:'cap',hatc:'#15101f'});
 const BICHOS=[VAR('El Rata',{name:'El Chino',top:'#2b9348',pants:'#15101f',hat:'beanie',hatc:'#2b9348'}),VAR('El Barreta',{name:'El Turco',top:'#15101f',pants:'#2b2d42',hat:'cap',hatc:'#2b9348'}),VAR('La Flaca',{name:'La Rubia',top:'#2b9348',pants:'#3d3d5c'})];
 const PINTOR=VAR('El Sombra',{name:'El Pintor',top:'#f2f2f2',pants:'#2b9348',hat:'beanie',hatc:'#ffd23f'});
@@ -95,7 +95,9 @@ function done(i,html,cash){ end(); S().m=Math.max(S().m,i+1); reward(cash); sfx.
 /* quién y dónde da cada misión */
 function BUS(){ const b=BARRIO.spot&&BARRIO.spot.bus; return b?{x:b.x+b.ux*3.1+b.nx*.6,z:b.z+b.uz*3.1+b.nz*.6,yaw:Math.atan2(-b.nx,-b.nz)}:{x:60,z:2,yaw:0}; }
 const START=[()=>{ const b=BUS(); return [b.x,b.z]; },()=>[roadN(RN.z-16)-2,RN.z-16],()=>[RW.x-12,roadW(RW.x-12)-1]];
-const avail=()=>started&&TUT.done&&CLK.day>=2&&S().m<3&&!M;
+/* arranca recién con la riñonera de Marta (misión 5: el arma afuera) y desde el día 3; si ya la empezaste, sigue */
+const abre=()=>S().m>0||(CLK.day>=3||!!window.__pruebaEmp)&&!!(TY.st&&TY.st.pk&&TY.st.pk.rin);   // en la versión de prueba (día 2) ya está
+const avail=()=>started&&TUT.done&&abre()&&S().m<3&&!M;
 /* ---------- misión 1: La pintada ---------- */
 /* El Grafa sale de la juguetería, va por la vereda de Misiones hasta Sabattini y sube por ahí hasta la ruta norte */
 const JUG=(()=>{ const j=PLACES.find(p=>p.k==='jugue'); return j?[j.x,j.z]:[-12,-6]; })();
@@ -174,7 +176,7 @@ function m3(){ const z0=Z3(); M={i:2,st:'llegar',obj:'Encontrá a El Pintor en e
   const p=npc(PINTOR,X3-.4,bz+1.4,PI); p.foe=1; p.fierro=1; p.boss=true; p.who='El Pintor'; p.hp=p.hp0=Math.max(8,Math.round(6*secDps())); p.dmg=18; p.pa=.06; p.rt=[1.6,2.4]; p.fl=['¡Me arruinaste el mural!','¡Esto es arte, gil!','¡Los Bichos no perdonan!']; p.paint=1;
   const T=['escudo','cerca','lejos'], at=[[X3+4,z0-1.5],[X3-3,z0+3.5],[X3-6.5,z0-2.5]]; at.forEach((q,k)=>{ const c=npc(GUARD3[k],q[0],q[1],-PI/2); c.foe=1; c.fierro=1; c.hp=c.hp0=Math.max(2,Math.round(2.4*secDps())); c.idleT=k; M.foes.push(c); M.ty=T; });
   M.foes.unshift(p); M.p=p; M.tgt=()=>[p.root.p[0],p.root.p[2]]; }
-function m3Start(){ if(M.fight) return; M.fight=1; M.st='pelea'; M.obj='Bajá a El Pintor'; M.sub='Herido, va a querer escaparse en su moto.'; const p=M.p; p.paint=0; say(p,'¡¿Vos sos el del corte?! ¡Denle!',2.4);
+function m3Start(){ if(M.fight) return; M.fight=1; M.st='pelea'; M.obj='Bajá a El Pintor'; M.sub='Herido, va a querer escaparse en su moto.'; const p=M.p; p.paint=0; say(p,'¡¿Vos sos [[el/la/le]] del corte?! ¡Denle!',2.4);
   M.foes.forEach((c,k)=>{ c.home=[c.root.p[0],c.root.p[2]]; if(c!==p) CB().setType(c,M.ty[k-1]); else { c.ety='lejos'; c.leash=12; } c.fireT=1.2+k*.5; }); M.boss=p; bossShow(p); musStart&&musStart(); sfx.rob&&sfx.rob(); }
 function m3Tick(dt){ const p=M.p;
   if(!M.fight){ if(p.paint){ p.path=[]; p.faceYaw=PI; p.yaw=dampAng(p.yaw,PI,4,dt); if(Math.random()<dt*.25) say(p,pick(['Un poquito más de verde…','Esto es arte.','Cuando lo termine, todo el barrio lo va a ver.']),1.8); }
@@ -189,7 +191,7 @@ function fleeTick(p,dt){ const t=p.fwp[0]; if(!t){ fail('El Pintor llegó a la m
 function m3Down(){ const p=M.p; M.timer=null; bossHide(); musStop&&musStop(); M.boss=null; const A=TY.arm||(TY.arm={});
   A.gp=[p.root.p[0]+.6,p.root.p[2]+.4]; M.st='glock'; M.obj='Agarrá la Glock'; M.sub='Se le cayó a El Pintor.'; M.tgt=()=>A.gp; say(p,'Mi… Glock…',2);
   for(const c of M.foes) if(c.state!=='shot'&&c!==p){ say(c,'¡Rajemos!',1.5); c.flee2=1; } }
-GK.got=function(){ if(S().m!==2&&!(M&&M.i===2)) return; const wasM=M&&M.i===2; end(); S().m=3; reward(100); sfx.done&&sfx.done(); brief('<b>MISIÓN CUMPLIDA · El Pintor</b><br><br>La Glock pintada, con la corona de Los Bichos en la empuñadura. Pesa poco y tira rápido: un tiro cada vez que apretás.<br><br>Doña Chela, cuando te ve pasar: «¿Viste? Te dije que esos pibes no eran de acá».'+'<br><br><b>+$100</b>','Seguir'); TYC.save&&TYC.save(1); };
+GK.got=function(){ if(S().m!==2&&!(M&&M.i===2)) return; const wasM=M&&M.i===2; end(); S().m=3; reward(100); sfx.done&&sfx.done(); brief('<b>MISIÓN CUMPLIDA · El Pintor</b><br><br>La Glock pintada, con la corona de Los Bichos en la empuñadura. Pesa poco y tira rápido: un tiro cada vez que apretás.<br><br>La Tota, cuando te ve pasar: «¿Viste? Te dije que esos pibes no eran de acá».'+'<br><br><b>+$100</b>','Seguir'); TYC.save&&TYC.save(1); };
 /* ---------- tiros y golpes contra los de la misión ---------- */
 function silentKill(c){ c.state='shot'; c.t=0; c.path=[]; c.down=0; c.say=''; c.sayT=0; if(c.bub) c.bub.hidden=true; c.jolt=1; c.held=false; c.aim=0; c.panicked=true; if(c.coneN) c.coneN.vis=false;
   TY.stats.kills=(TY.stats.kills||0)+1; floatText('Reducido',c,false); sfx.at('golpe_carne',c.root.p,{v:.6}); sfx.at('cae_cuerpo',c.root.p,{d:.25}); }
@@ -215,7 +217,7 @@ function nearFoeBack(){ if(!M||M.i!==1||M.alarm) return null; for(const c of M.f
     const a=za.call(TYC); if(a) return a;
     if(avail()){ const p=START[S().m](), q=[CX+p[0],p[1]]; if(dist(q)<2.4) return 'gk_go'; }
     return a; }; }
-Object.assign(TYC.lab,{gk_go:()=>S().m===0?'Hablar con Doña Chela':'Empezar: '+MIS[S().m].t,gk_ver0:()=>'Mirar la pintada',gk_ver1:()=>'Mirar la pintada',gk_ver2:()=>'Mirar la pintada',
+Object.assign(TYC.lab,{gk_go:()=>S().m===0?'Hablar con La Tota':'Empezar: '+MIS[S().m].t,gk_ver0:()=>'Mirar la pintada',gk_ver1:()=>'Mirar la pintada',gk_ver2:()=>'Mirar la pintada',
   gk_reducir:()=>'Reducir a '+((M&&M.tk&&M.tk.sp.name)||'el guardia')+' en silencio',gk_robar:()=>'Robar la caja del Pintor'});
 { const pa=phAct; phAct=function(a){ if(typeof a!=='string'||a.slice(0,3)!=='gk_') return pa(a);
     if(a==='gk_go'){ startMis(S().m); return true; }
@@ -223,16 +225,16 @@ Object.assign(TYC.lab,{gk_go:()=>S().m===0?'Hablar con Doña Chela':'Empezar: '+
     if(a==='gk_reducir'){ if(M&&M.tk){ silentKill(M.tk); M.tk=null; } return true; }
     if(a==='gk_robar'){ if(M&&M.i===1&&!M.loot){ M.loot=1; if(M.box) M.box.vis=false; sfx.p('caja_agarra'); toast('Tenés la caja del Pintor.',false,2400); M.obj=M.alarm?'¡Alejate del corte con la caja!':'Alejate del corte sin que te vean'; M.sub=M.alarm?'':'Con la caja, lejos: 40 m.'; M.tgt=()=>[CX+X2(Z2),Z2+46]; } return true; }
     return false; }; }
-const MIS=[{t:'La pintada',go:m1,brief:'<b>DOÑA CHELA</b><br><br>«Vos sos el de las impresiones, ¿no? Mirá, te cuento porque sos de acá. Ayer unos pibes se agarraron a las trompadas en la parada y a uno se le cayó una pistola, una Glock toda pintada. La levantó el más grande, uno que le dicen <b>El Pintor</b>.<br><br>Son de una banda nueva, <b>Los Bichos</b>: pintan un bicho con corona por todos lados. Si querés saber dónde paran, seguí las pintadas. Pero yo no te dije nada.»',btn:'Buscar las pintadas'},
+const MIS=[{t:'La pintada',go:m1,brief:'<b>LA TOTA</b><br><br>«Vos sos [[el/la/le]] de las impresiones, ¿no? Mirá, te cuento porque sos de acá. Ayer unos pibes se agarraron a las trompadas en la parada y a uno se le cayó una pistola, una Glock toda pintada. La levantó el más grande, uno que le dicen <b>El Pintor</b>.<br><br>Son de una banda nueva, <b>Los Bichos</b>: pintan un bicho con corona por todos lados. Si querés saber dónde paran, seguí las pintadas. Pero yo no te dije nada.»',btn:'Buscar las pintadas'},
   {t:'El corte de ruta',go:m2,brief:'<b>EL CORTE DE RUTA</b><br><br>Los Bichos cortaron la ruta norte con gomas. Del otro lado tienen la <b>caja del Pintor</b>: ahí tiene que estar dónde para.<br><br>Son tres. Si te quedás fuera de lo que ven (lo que tienen dibujado en el piso), no se enteran. Por la espalda, <b>E</b> o el machete los reduce sin ruido. Un tiro y se arma.',btn:'Entrar'},
   {t:'El Pintor',go:m3,brief:'<b>EL PINTOR</b><br><br>Según el cuaderno, El Pintor está pintando el cartel de la ruta oeste, pasando el galpón de la salida. Anda con tres más de Los Bichos.<br><br>Tiene la Glock. Y una moto estacionada por las dudas: si se escapa, chau.',btn:'Ir a buscarlo'}];
-function startMis(i){ if(M) return; const B=MIS[i]; brief(B.brief,B.btn,()=>{ if(M||!ZONE) return; B.go(); toast('Misión: '+B.t,false,2400); }); }
+function startMis(i){ if(M) return; if(TR.cf||TR.ch){ toast('Ahora no: primero terminá lo que tenés entre manos',true,2400); return; } const B=MIS[i]; brief(B.brief,B.btn,()=>{ if(M||!ZONE||TR.cf||TR.ch) return; B.go(); toast('Misión: '+B.t,false,2400); }); }
 GK.start=startMis; GK.MIS=MIS; GK.fail=fail;
 /* ---------- el tic ---------- */
 let chela=null;
 function tick(dt){ if(!started) return;
-  /* Doña Chela en la parada, con el «!» */
-  const want=ZONE&&started&&TUT.done&&CLK.day>=2&&S().m<3, b=BUS();
+  /* La Tota en la parada, con el «!» */
+  const want=ZONE&&started&&TUT.done&&abre()&&S().m<3, b=BUS();
   if(want&&!chela){ chela=mkIdle(CHELA,b.x,b.z,b.yaw,0); chela.chat=1e9; chela.ped=true; TR.own.add(chela); }
   else if(!want&&chela){ TR.own.delete(chela); if(PEDS.includes(chela)) TYC.killPed(chela); chela=null; }
   if(M&&!ZONE){ fail('Volviste a casa: la misión quedó para otro momento.'); return; }

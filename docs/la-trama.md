@@ -106,7 +106,7 @@ Son los dueños de la empresa más grande de impresión 3D y los dos alumnos que
 | Arman lo que dicen los planos | Les llevás el plano de la recicladora y el de La Gorda, y El Pasante las fabrica: "lo pasamos como investigación y desarrollo" |
 | Lo que no hacen | No pelean en los tiroteos ni te ofrecen ser socio: así lo elegiste. La historia la cerrás vos |
 
-**Encargos de AF PRINT.** Llegan por el celular, de a uno, desde la misión "Buscamos a Marta". Son opcionales, y después del final siguen llegando, cada vez más grandes.
+**Encargos de AF PRINT.** Llegan a la compu, de a uno, desde la misión "Buscamos a Marta". Son opcionales, y después del final siguen llegando, cada vez más grandes.
 
 | Encargo | Qué piden | Qué pagan |
 | --- | --- | --- |
@@ -315,9 +315,24 @@ Se hizo en dos entregas: primero las 23 misiones, los tres actos de una; despué
 - **La Gorda** saca el pedido entero en una tanda, hasta 12 piezas, si alcanza el filamento.
 - **La marca de Marta** se ve en la pieza: una línea fina cerca de la base, en la máquina, en la estantería, en la mano y cuando la entregás.
 
+**Lo que se pulió en la tercera vuelta (diciembre 2026, «Trama y misiones»):**
+
+- **Ritmo por actos:** el acto 1 abre el día 2, el acto 2 el día 3 y el acto 3 el día 5, y cada acto abre recién al día siguiente de terminar el anterior (`ACTO` y `F.actD6`/`F.actD16`). Antes las 23 abrían todas el día 2, una detrás de otra.
+- **La historia de la Glock** (La Tota, en la parada; antes Doña Chela, que se confundía con Doña Chola) arranca el día 3 y recién con la riñonera de Marta (misión 5): antes de eso el arma no sale a la calle. No arranca en medio de un tiroteo o una persecución de la trama, y los ataques de la trama esperan a que termine la misión de la Glock.
+- **La impresora de la llegada** es «la de repuesto» de Marta (la etiqueta lo dice); la buena es la del taller tapiado.
+- **La pared (misión 3)** ya no dice de entrada que detrás está el taller: la pared suena hueca y se descubre. La obra «El fondo» de la Empresa abre esa misma pared.
+- **Hola, Marta (misión 1):** el sobre viene de una casilla del correo, de alguien que no es del barrio (el día 2 el barrio ya sabe que no sos Marta).
+- **El trato:** las frases que decían «nene», «pibe» o «el de las impresoras» usan el trato del menú (`[[nene/nena/nene]]`, `gxT` en `say`, `toast`, `trOv` y los subtítulos).
+- **La misión 23** dice «esperalo en tu casa, a las 23:47».
+- **Los pedidos de la trama** avisan que están en la compu.
+- **El cajón de la minigun** aparece después de «Nadie me preguntó» (misión 19).
+- **El Comisario** deja $500 (antes $1.500), y el francotirador habla del Tano por la radio.
+- **La protección** no se ofrece de bandas que ya no existen (Los Bichos después de El Pintor, El Capo después de caer).
+- La dirección de tu casa en la llegada es la de verdad del barrio (calle Misiones).
+
 **Sigue distinto del guion:**
 
-- La plaza del examen es una mesa de ajedrez frente a la Municipalidad: el barrio no tiene plaza.
+- La mesa de ajedrez del examen está en la Plaza San Martín, en el anillo del mástil, del lado de la Municipalidad.
 - El pasacalle dice "MARTA GRACIAS" después de la misión 5 y "FUE EL TANO" después de la 16. Esos dos textos los puse yo.
 - En la misión 18 la cuota de El Capo y la tanda de los jubilados son ocho fichas cada una.
 - El segundo taller del final es la sucursal de PlastiMundo que el juego ya tenía.
