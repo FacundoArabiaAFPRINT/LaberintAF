@@ -22,7 +22,18 @@ function unlock(){ const I=window.__intro;
   if(CLK.day<2){ CLK.day=2; TY.rumor=3; TY.rumorD=1; }
   if(!TY.gun) TY.gun='machete'; gunLook(); labels();
   window.__pruebaEmp=1;
+  /* jugada por una persona: la camioneta ya está, estacionada en la vereda de casa (arriba a la izquierda se cambia por la bici o la moto) */
+  if(!navigator.webdriver&&!TY.veh){ TY.veh=3; TY.vp=null; vehSync(); window.__ty.dynSync&&window.__ty.dynSync(); }
   done=true; toast('Versión de prueba: todo desbloqueado. Empresa (pestaña de la compu): las obras se pueden comprar sin las metas y terminan al día siguiente. La historia de la Glock está para jugar: Doña Chela, en la parada del colectivo. Tab: inventario y Banco de armas. X saca el arma, clic tira, clic derecho levanta el escudo, R recarga.',false,8000); }
-const iv=setInterval(()=>{ if(!started) { done=false; return; } if(!done) unlock(); },400);
+/* cambiar de vehículo (queda estacionado en la vereda de tu casa) */
+const vb=document.createElement('div'); vb.id='prvh'; vb.hidden=true; vb.style.cssText='position:fixed;left:212px;top:40px;z-index:31;display:flex;gap:5px;align-items:center;font:600 12px var(--body);color:#fff;background:rgba(20,16,32,.55);padding:4px 8px;border-radius:10px';
+vb.innerHTML='<span>Vehículo:</span>'; document.body.appendChild(vb);
+for(const [i,n] of [[1,'Bici'],[2,'Moto'],[3,'Camioneta']]){ const b=document.createElement('button'); b.type='button'; b.textContent=n; b.dataset.v=i;
+  b.style.cssText='font:inherit;cursor:pointer;border:2px solid var(--ink);border-radius:7px;padding:1px 8px;background:var(--paper);color:var(--ink)';
+  b.addEventListener('pointerdown',e=>e.stopPropagation()); b.addEventListener('click',e=>{ e.stopPropagation(); b.blur(); if(TY.ride){ toast('Bajate primero (F)',false,1600); return; }
+    TY.veh=i; TY.vp=null; vehSync(); window.__ty.dynSync&&window.__ty.dynSync(); labels(); toast((i===3?'La camioneta':i===2?'La moto':'La bici')+' está en la vereda de tu casa. E para subirte, V cambia la cámara.',false,2600); });
+  vb.appendChild(b); }
+const iv=setInterval(()=>{ vb.hidden=!started||document.body.classList.contains('cin'); for(const b of vb.querySelectorAll('button')) b.style.background=+b.dataset.v===TY.veh?'var(--sun)':'var(--paper)';
+  if(!started) { done=false; return; } if(!done) unlock(); },400);
 window.__prueba={unlock};
 }

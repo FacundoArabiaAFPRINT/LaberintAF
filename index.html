@@ -3996,7 +3996,7 @@ function vtop(B,x0,x1,z0,z1,pal,off){ const n=Math.max(2,Math.ceil((z1-z0)/.1)),
 /* la caja de una pickup por dentro: piso y paredes */
 function vbed(B,S,t0,t1,yf,pal){ const hl=S.L/2, z0=-hl+S.L*t0, z1=-hl+S.L*t1, a=B.sec((z0+z1)/2), w=a[7][0]+.002, yt=a[7][1]+.004; B_(BBn,pal==null?VC.dk:pal);
   vfan([0,yf,(z0+z1)/2],[[-w,yf,z0],[-w,yf,z1],[w,yf,z1],[w,yf,z0],[-w,yf,z0]],[0,1,0]);
-  for(const [p,q,nr] of [[[-w,z0],[-w,z1],[1,0,0]],[[w,z1],[w,z0],[-1,0,0]],[[-w,z1],[w,z1],[0,0,-1]],[[w,z0],[-w,z0],[0,0,1]]]){ const c=[[p[0],yf,p[1]],[q[0],yf,q[1]],[q[0],yt,q[1]],[p[0],yt,p[1]]]; for(const i of [0,1,2,0,2,3]) bvert(c[i],nr); } return {z0,z1,w,yt}; }
+  for(const [p,q,nr] of [[[-w,z0],[-w,z1],[1,0,0]],[[w,z1],[w,z0],[-1,0,0]],[[-w,z1],[w,z1],[0,0,-1]],[[w,z0],[-w,z0],[0,0,1]]]){ const c=[[p[0],yf,p[1]],[q[0],yf,q[1]],[q[0],yt,q[1]],[p[0],yt,p[1]]]; for(const i of [0,2,1,0,3,2]) bvert(c[i],nr); } return {z0,z1,w,yt}; }   /* las paredes de adentro miran hacia adentro (antes al revés: de afuera se veía la cara oscura y de adentro no se veían) */
 const vrn=(s,k)=>{ const x=sin((s||0)*127.1+k*311.7)*43758.5453; return x-Math.floor(x); }, vpk=(A,s,k)=>A[Math.floor(vrn(s,k)*A.length)%A.length];
 
 /* una línea de puerta o de capó: un hilo oscuro pegado a la chapa, de abajo hasta la cintura */
@@ -4237,7 +4237,13 @@ BDEF.w_v_fpauto=()=>{ const T=(P,r,n)=>btube(P,r,{n:n||7}), c=[0,-.02,0], ax=[0,
     B_(sx>0?2:0,VC.piloto); bbox([0,.003,-.018],[.005,.004,.04]); });
   B_(0,VC.dk); for(const x of [-.6,.45,.62]) bbox([x,-.16,-.119],[.13,.05,.006]); bbox([-.36,-.18,-.119],[.16,.07,.006]);                       // rejillas y la radio
   B_(0,VC.body); { const P=[], w=.84; for(let j=0;j<=10;j++){ const t=j/10, z=-.46-1.5*t, r=[], wz=w*(1-.1*t*t); for(let i=0;i<=8;i++){ const u=i/4-1, x=u*wz; r.push([x,-.3-.05*t-.09*t*t*t*t-.07*Math.pow(Math.abs(u),3),z]); } P.push(r); } vmesh(P); }   // el capó
-  B_(0,VC.dk); bbox([0,-.3,-.47],[1.7,.03,.05]); T([[-.6,-.275,-.5],[-.12,-.262,-.53]],.006,4); T([[.02,-.275,-.5],[.5,-.262,-.53]],.006,4); };          // los limpiaparabrisas
+  B_(0,VC.dk); bbox([0,-.3,-.47],[1.7,.03,.05]); T([[-.6,-.275,-.5],[-.12,-.262,-.53]],.006,4); T([[.02,-.275,-.5],[.5,-.262,-.53]],.006,4);          // los limpiaparabrisas
+  /* la cabina vista desde el asiento (el ojo queda en 0, .37, .74): parantes, techo, marco del parabrisas, bordes de las puertas y el espejo; antes no estaba y desde adentro se veía el cielo */
+  B_(0,VC.body); for(const sx of [1,-1]){ T([[sx*.8,-.25,-.46],[sx*.75,.2,-.08],[sx*.69,.6,.27]],.045,8);                                   // parante delantero
+    vrb([sx*.83,-.03,.42],[.09,.07,1.6],{e:4,r:.03}); B_(0,VC.int); vrb([sx*.86,-.3,.42],[.05,.5,1.6],{e:4,r:.02}); B_(0,VC.body);          // borde y panel de la puerta
+    T([[sx*.69,.63,1.25],[sx*.8,.05,1.3]],.07,8); }                                                                                       // parante del medio
+  T([[-.72,.63,.28],[.72,.63,.28]],.04,8); B_(0,VC.x1); vrb([0,.69,.78],[1.52,.05,1.02],{e:4,r:.02});                                       // el marco de arriba y el techo
+  B_(0,VC.dk); bbox([0,.62,.26],[.01,.05,.01]); vrb([0,.585,.27],[.17,.05,.02],{e:4,r:.012}); };                                          // el espejo
 WMD.v_fpbici={nb:1,pal:vpal({body:['#e4572e'],x1:['#ff5fa2',GMAT.goma],x2:['#c99a5b',GMAT.madera]})};
 WMD.v_fpmoto={nb:2,pal:vpal({body:['#2f4aa8'],x1:['#f3ecd8',GMAT.mate],glass:['#6f8fae']})};
 WMD.v_fpauto={nb:3,pal:vpal({body:['#c4562c'],x1:['#f3ecd8',GMAT.mate],int:['#2c2d38',GMAT.goma]})};
@@ -4261,7 +4267,7 @@ function vehPose(V){ const W=V.W, w=V.D.veh.wh; if(!W.still) gbone(W,0,[0,V.bob|
 /* una matriz que gira r alrededor del punto c */
 const VT1=new Float32Array(16), VT2=new Float32Array(16);
 function vpiv(m,r,c){ M4.trs(m,[0,0,0],r,G111); m[12]=c[0]-(m[0]*c[0]+m[4]*c[1]+m[8]*c[2]); m[13]=c[1]-(m[1]*c[0]+m[5]*c[1]+m[9]*c[2]); m[14]=c[2]-(m[2]*c[0]+m[6]*c[1]+m[10]*c[2]); }
-window.__vehs=VHS; VHS.nuevo=vehNew; VHS.pinta=vehPaint; VHS.saca=vehDrop; VHS.VN0=VN0;
+window.__vehs=VHS; VHS.raw=id=>braw('w_'+id); VHS.nuevo=vehNew; VHS.pinta=vehPaint; VHS.saca=vehDrop; VHS.VN0=VN0;
 VHS.spawn=(id,x,z,yaw,o)=>vehNew(id,null,Object.assign({p:[CX+x,BARRIO.groundY(x,z),z],r:[0,yaw||0,0]},o));
 /* cómo se movió desde el cuadro anterior: de ahí salen el giro de las ruedas, la dirección, el cabeceo al frenar y la luz de freno */
 function vehMove(V,x,z,yaw,dt,on,fl,park){ const dx=x-V.px, dz=z-V.pz; let ds=dx*sin(yaw)+dz*cos(yaw), dy=yaw-V.py; dy=Math.atan2(sin(dy),cos(dy)); V.px=x; V.pz=z; V.py=yaw; if(Math.abs(ds)>4||!(dt>0)){ ds=0; dy=0; }
@@ -12838,7 +12844,7 @@ let fT=2;
 #mnu .mleg b{font:400 17px/1 var(--display);letter-spacing:1px}#mnu .mleg span{font-size:12.5px;font-weight:700}#mnu .mleg small{font-size:11.5px;font-weight:600}`; document.head.appendChild(st); }
 }
 
-/* ============ manejo: la camioneta en tercera persona, con la física de DRIFT y bollos en los choques ============
+/* ============ manejo: la camioneta, la moto y la bici en tercera persona, con la física de DRIFT y bollos en los choques ============
    Pedido de Facu (diciembre 2026): «el personaje tiene un auto común: añadir del repositorio DRIFT las mecánicas de manejo en 3.ª persona,
    ya sobre los modelos existentes, las físicas de choque (sin interiores, no desprendimientos, solo bollos)».
    De DRIFT (FacundoArabiaAFPRINT/Drift) vienen: la goma con agarre combinado que sube, llega al máximo y cae al deslizar (eso es lo que deja derrapar),
@@ -12878,9 +12884,9 @@ class Caja{ constructor(s){ this.s=s; this.curve=curvaM(s.torque); this.wE=toRad
   step(dt,W,inp){ const s=this.s, rpm=this.rpm; if(this.shiftT>0) this.shiftT-=dt;
     let thr=inp.throttle; if(this.shiftT>0) thr=0; if(rpm<s.idle) thr=Math.max(thr,cl((s.idle-rpm)/250,0,.4));
     if(rpm>s.limiter) this.cut=true; else if(rpm<s.limiter-180) this.cut=false; if(this.cut) thr=0;
-    let Te=this.curve(rpm)*thr-(9+.0048*rpm)*(1-thr); if(rpm<50&&Te<0) Te=0; this.thr=thr;
+    const eb=s.eb||[9,.0048]; let Te=this.curve(rpm)*thr-(eb[0]+eb[1]*rpm)*(1-thr); if(rpm<50&&Te<0) Te=0; this.thr=thr;
     const G=this.ratio(); let N=0, ws=0; for(const w of W) if(w.driven){ N++; ws+=w.om; } const wb=N?ws/N:0;
-    let tg; if(G===0||!N) tg=0; else { const wr=Math.abs(G*wb)*60/TW; if(this.shiftT>0||inp.handbrake>.5) tg=0; else if(wr>1250) tg=1; else tg=cl((rpm-1000)/900,0,1)*(inp.throttle>.05?1:0); }
+    let tg; if(G===0||!N) tg=0; else { const wr=Math.abs(G*wb)*60/TW; if(this.shiftT>0||inp.handbrake>.5) tg=0; else if(wr>(s.lockR||1250)) tg=1; else tg=cl((rpm-(s.cl0||1000))/(s.clW||900),0,1)*(inp.throttle>.05?1:0); }
     this.clutch+=(tg-this.clutch)*Math.min(1,dt*(tg<this.clutch?30:10)); const cap=this.clutch*s.clutchMax;
     let tS=0; for(const w of W){ let t=-w.Fx*w.R; t-=.012*w.Fz*w.R*cl(w.om/2,-1,1); if(w.bt>0) t-=w.bt*cl(w.om/.6,-1,1); w.tau=t; if(w.driven) tS+=t; }
     const Ie=s.inertia; let Tc=0;
@@ -12895,19 +12901,37 @@ class Caja{ constructor(s){ this.s=s; this.curve=curvaM(s.torque); this.wE=toRad
     if(this.shiftT<=0&&this.gear>=1&&N){ const road=Math.abs(this.roadW), rr=g=>road*this.ratio(g)*60/TW, up=s.upshift, lo=inp.throttle>.6?.4*s.limiter:.26*s.limiter, ng=s.gears.length;
       if(this.gear<ng&&this.rpm>up&&rr(this.gear)>.8*up&&rr(this.gear+1)>lo*1.05) this.shift(1); else if(this.gear>1&&rr(this.gear)<lo&&rr(this.gear-1)<.82*s.limiter) this.shift(-1); } } }
 
+/* ---- la bici: las piernas (potencia casi pareja, con un tope de fuerza al arrancar); S parado es caminarla para atrás ---- */
+class Pedales{ constructor(s){ this.s=s; this.gear=1; this.wE=0; this.shiftT=0; this.clutch=1; this.locked=false; this.roadW=0; this.cad=0; this.thr=0; }
+  get rpm(){ return this.cad; }
+  ratio(){ return 1; } shift(){} setGear(g){ this.gear=g; }
+  step(dt,W,inp){ const s=this.s; this.thr=inp.throttle;
+    for(const w of W){ let t=-w.Fx*w.R; t-=.008*w.Fz*w.R*cl(w.om/2,-1,1); if(w.bt>0) t-=w.bt*cl(w.om/.6,-1,1);
+      if(w.driven){ if(this.gear>=1) t+=inp.throttle*Math.min(s.Tmax,s.P/Math.max(w.om,.5)); else t-=inp.throttle*s.Trev*cl(1+w.om*w.R/1.3,0,1); }
+      const pr=w.om; w.om+=t/w.I*dt; if(w.bt>0&&pr*w.om<0) w.om=0; }
+    const r=W.find(w=>w.driven); this.cad=inp.throttle>.05&&this.gear>=1?Math.max(0,r.om)*60/TW/2.4:0; } }
+
 /* ---- el auto: cuerpo rígido en el plano, cuatro gomas con su carga ---- */
-const C={x:0,z:0,yaw:0,vx:0,vz:0,w:0,y:0,m:1550,Iz:2600,hcg:.62,cd:.92,stS:0,inp:{throttle:0,brake:0,handbrake:0},pedT:0,pedB:0,revH:0,
+/* cada vehículo con sus números: la camioneta (3), la moto 110 con la caja de reparto (2) y la bici playera (1) */
+const MOTO={torque:[[0,0],[1000,3.6],[2500,6.2],[4500,7.8],[6000,8.4],[7500,8],[8500,6.8],[9500,4]],idle:1400,limiter:9000,upshift:8300,inertia:.012,
+  gears:[3.1,1.95,1.42,1.12],reverse:2.4,final:10.4,clutchMax:42,eb:[.45,.00011],lockR:1500,cl0:1600,clW:1400};
+const SPEC={
+  3:{m:1550,hcg:.62,cd:.92,I:1.6,two:0,mot:MOT,tire:TIRE,bF:MOT.brakeF,bR:MOT.brakeR,hb:MOT.handbrake,stMax:.6,assist:true,camD:7.2,camP:.2,camY:.9,eye:1.55},
+  2:{m:180,hcg:.6,cd:.5,I:.5,two:1,mot:MOTO,tire:Object.assign({},TIRE,{Fz0:900}),bF:420,bR:220,hb:420,stMax:.5,vSt:5.5,assist:false,camD:4.6,camP:.24,camY:.55,eye:1.6,seat:[.06,-.12],rpmK:.62},
+  1:{m:95,hcg:1,cd:.45,I:.12,two:1,ped:{P:260,Tmax:70,Trev:14},tire:Object.assign({},TIRE,{Fz0:450,mu:.95}),bF:150,bR:90,hb:110,stMax:.55,vSt:4.2,assist:false,camD:4.2,camP:.24,camY:.5,eye:1.6,seat:[.14,-.18]}};
+const C={x:0,z:0,yaw:0,vx:0,vz:0,w:0,y:0,m:1550,Iz:2600,hcg:.62,cd:.92,vi:0,S:SPEC[3],two:0,nA:2,lean:0,leanV:0,stS:0,inp:{throttle:0,brake:0,handbrake:0},pedT:0,pedB:0,revH:0,
   aL:0,aT:0,pit:0,rol:0,pitV:0,rolV:0,spd:0,vF:0,slip:0,tc:1,abs:true,assist:true,caja:new Caja(MOT),Wh:[],L:4.6,W:1.8,wb:2.8,tr:1.5,rw:.33,cam:{yaw:0,h:0,p:.2,d:7.2,oy:0,op:0,e:null},sq:0,lastP:null,hitT:0};
 MJ.C=C;
-function armar(){ if(C.Wh.length) return; const V=VPK.v[3], vh=V.D.veh; C.L=vh.L; C.W=vh.W; C.rw=vh.rw; C.wb=vh.wb;
+function armar(){ const vi=TY.veh||3; if(C.Wh.length&&C.vi===vi) return; const S=SPEC[vi], V=VPK.v[vi], vh=V.D.veh; C.vi=vi; C.S=S; C.Wh=[]; C.two=S.two; C.nA=S.two?1:2;
+  C.m=S.m; C.hcg=S.hcg; C.cd=S.cd; C.assist=S.assist; C.caja=S.ped?new Pedales(S.ped):new Caja(S.mot); C.cam.d=S.camD; C.L=vh.L; C.W=vh.W; C.rw=vh.rw; C.wb=vh.wb;
   let zf=-1e9, zr=1e9; for(const q of vh.wh){ zf=Math.max(zf,q.c[2]); zr=Math.min(zr,q.c[2]); } const zc=zf*.53+zr*.47;   /* el centro de gravedad, apenas adelante del medio */
   C.zc=zc; C.ff=(zc-zr)/(zf-zr);
-  for(const q of vh.wh){ const front=q.c[2]>(zf+zr)/2, w={lx:-q.c[0],lz:q.c[2]-zc,front,side:q.c[0]<0?1:-1,R:vh.rw,I:1.6,om:0,spin:0,Fx:0,Fy:0,Fz:0,bt:0,driven:!front,mate:null,slip:0,ss:0,on:1};
-    C.tr=Math.abs(q.c[0])*2; C.Wh.push(w); }
-  for(const w of C.Wh) w.mate=C.Wh.find(o=>o!==w&&o.front===w.front&&o.side!==w.side);
+  for(const q of vh.wh){ const front=q.c[2]>(zf+zr)/2, w={lx:-q.c[0],lz:q.c[2]-zc,front,side:C.two?0:q.c[0]<0?1:-1,R:vh.rw,I:S.I,om:0,spin:0,Fx:0,Fy:0,Fz:0,bt:0,driven:!front,mate:null,slip:0,ss:0,on:1};
+    C.tr=C.two?C.W:Math.abs(q.c[0])*2; C.Wh.push(w); }
+  for(const w of C.Wh) w.mate=C.Wh.find(o=>o!==w&&o.front===w.front&&o.side!==w.side)||null;
   C.Iz=C.m*(C.L*C.L+C.W*C.W)/12; }
 const STMAX=.6;
-function angDir(){ const d=C.stS*STMAX; if(Math.abs(d)<1e-4) return [0,0]; const R=C.wb/Math.tan(Math.abs(d)), tw=C.tr, inn=Math.atan(C.wb/(R-tw/2)), out=Math.atan(C.wb/(R+tw/2)), mx=a=>a*.65+Math.abs(d)*.35, sg=Math.sign(d);
+function angDir(){ const d=C.stS*C.S.stMax; if(C.two) return [d,d]; if(Math.abs(d)<1e-4) return [0,0]; const R=C.wb/Math.tan(Math.abs(d)), tw=C.tr, inn=Math.atan(C.wb/(R-tw/2)), out=Math.atan(C.wb/(R+tw/2)), mx=a=>a*.65+Math.abs(d)*.35, sg=Math.sign(d);
   return sg>0?[mx(out)*sg,mx(inn)*sg]:[mx(inn)*sg,mx(out)*sg]; }   /* [izquierda, derecha]; d > 0: dobla a la derecha */
 
 /* los mandos: W/S o flechas pedales, A/D volante, Espacio freno de mano (y el joystick en pantalla) */
@@ -12918,26 +12942,26 @@ function mandos(dt){ const k=keys; let st=(k.KeyD||k.ArrowRight?1:0)-(k.KeyA||k.
   const cj=C.caja; cj.roadW=C.vF/C.rw; let T=C.pedT, B=C.pedB;
   if(cj.gear>=1&&C.vF<.7&&B>.1&&T<.05){ C.revH+=dt; if(C.revH>.35){ cj.setGear(-1); C.revH=0; } }
   else if(cj.gear===-1&&C.vF>-.7&&T>.1&&B<.05){ C.revH+=dt; if(C.revH>.2){ cj.setGear(1); C.revH=0; } } else C.revH=0;
-  if(cj.gear===-1){ const q=T; T=B; B=q; }
+  if(cj.gear===-1){ const q=T; T=B; B=q; if(C.two&&C.vF<-1.3) T=0; }
   /* volante: menos a alta velocidad salvo para contravolantear; la ayuda sigue la cola */
-  const v=Math.abs(C.spd), cnt=st!==0&&Math.sign(st)===Math.sign(C.slip)&&Math.abs(C.slip)>.08, lim=cnt?1:1-.55*cl((v-6)/30,0,1); let tg=st*lim;
+  const v=Math.abs(C.spd), cnt=st!==0&&Math.sign(st)===Math.sign(C.slip)&&Math.abs(C.slip)>.08, lim=cnt?1:C.two?cl(1/(1+(v/C.S.vSt)**2),.05,1):1-.55*cl((v-6)/30,0,1); let tg=st*lim;
   if(C.assist&&v>4&&Math.abs(C.slip)>.03&&(st===0||cnt)){ const want=cl(C.slip*1.15,-1,1); if(Math.abs(want)>Math.abs(tg)) tg=want; }
   if(C.tc&&cj.gear!==0){ let om=0, n=0; for(const w of C.Wh) if(w.driven){ om+=Math.abs(w.om); n++; } const ws=n?om/n*C.rw:0, vs=Math.abs(C.vF), ka=(ws-vs)/Math.max(vs,4), dr=Math.abs(C.slip)>.12||Math.abs(st)>.3||hb>.1;
     let f=cl(1-(ka-(dr?.32:.12))*3,.12,1); f*=cl(1-(Math.abs(C.slip)-.62)*2.2,.15,1); C.tc+=(f-C.tc)*Math.min(1,dt*12); T*=C.tc; }
   const rate=(Math.sign(tg-C.stS)===Math.sign(C.stS)||C.stS===0)?3.2:6; C.stS+=cl(tg-C.stS,-rate*dt,rate*dt);
   C.inp.throttle=T; C.inp.brake=B; C.inp.handbrake=hb;
-  for(const w of C.Wh){ w.bt=B*(w.front?MOT.brakeF:MOT.brakeR)+(!w.front?hb*MOT.handbrake:0); w.fb=B>.02; w.hb=!w.front&&hb>.1; } }
+  const S=C.S; for(const w of C.Wh){ w.bt=B*(w.front?S.bF:S.bR)+(!w.front?hb*S.hb:0); w.fb=B>.02; w.hb=!w.front&&hb>.1; } }
 
 const TO={fx:0,fy:0,slip:0,ss:0};
 function paso(h){ const sy=Math.sin(C.yaw), cy=Math.cos(C.yaw), fx=-sy, fz=-cy, rx=cy, rz=-sy, g=9.81, m=C.m, [dL,dR]=angDir();
   let Fx=0, Fz=0, Tq=0;
   for(const w of C.Wh){ const ox=rx*w.lx+fx*w.lz, oz=rz*w.lx+fz*w.lz;
     /* la carga: la del eje, más la que se pasa al acelerar o frenar y al doblar */
-    let Fn=m*g*(w.front?C.ff:1-C.ff)/2-(w.front?1:-1)*m*C.aL*C.hcg/C.wb/2-w.side*m*C.aT*C.hcg/C.tr/2*(w.front?.55:.45)*2; if(Fn<0) Fn=0;
+    const nA=C.nA; let Fn=m*g*(w.front?C.ff:1-C.ff)/nA-(w.front?1:-1)*m*C.aL*C.hcg/C.wb/nA-w.side*m*C.aT*C.hcg/C.tr/2*(w.front?.55:.45)*2; if(Fn<0) Fn=0;
     const d=w.front?(w.side>0?dR:dL):0, cd=Math.cos(d), sd=Math.sin(d), wfx=fx*cd+rx*sd, wfz=fz*cd+rz*sd, wlx=rx*cd-fx*sd, wlz=rz*cd-fz*sd;
     const cvx=C.vx+C.w*oz, cvz=C.vz-C.w*ox, vxT=cvx*wfx+cvz*wfz, vyT=cvx*wlx+cvz*wlz;
-    goma(Fn,vxT,vyT,w.om*w.R,TIRE,TO); let fX=TO.fx, fY=TO.fy;
-    const cxL=ox*wlz-oz*wlx, cxF=ox*wfz-oz*wfx, iL=4*(1/m+cxL*cxL/C.Iz), iF=4*(1/m+cxF*cxF/C.Iz);
+    goma(Fn,vxT,vyT,w.om*w.R,C.S.tire,TO); let fX=TO.fx, fY=TO.fy;
+    const cxL=ox*wlz-oz*wlx, cxF=ox*wfz-oz*wfx, NW=C.Wh.length, iL=NW*(1/m+cxL*cxL/C.Iz), iF=NW*(1/m+cxF*cxF/C.Iz);
     const cY=Math.abs(vyT)/(h*iL)*.5; if(fY>cY) fY=cY; else if(fY<-cY) fY=-cY;
     const sv=w.om*w.R-vxT, cX=Math.abs(sv)/(h*(iF+w.R*w.R/w.I))*.5; if(fX>cX) fX=cX; else if(fX<-cX) fX=-cX;
     w.Fx=fX; w.Fy=fY; w.Fz=Fn; w.slip=TO.slip; w.ss=TO.ss; w.ka=(w.om*w.R-vxT)/Math.max(Math.abs(vxT),1);
@@ -13009,54 +13033,68 @@ function local(V,px,py,pz,nx,ny,nz){ const w=V.W.g.w, a=[w[0],w[1],w[2]], b=[w[4
 function bollo(V,px,py,pz,nx,nz,imp){ if(!V||!V.W||!V.W.g.w) return; const W=V.W; if(!W.dn){ W.dn=new Float32Array(32); W.dd=new Float32Array(24); }
   const q=local(V,px,py,pz,nx,0,nz); let dl=Math.hypot(...q.d)||1; const dir=q.d.map(v=>v/dl), dep=cl((imp-1.6)*.016,.012,.11);
   /* el punto: sobre la chapa (lo llevamos hasta el borde de la caja del modelo, del lado del golpe) */
-  const bx=V.D.veh, hx=bx.W/2, hz=bx.L/2, p=q.p; if(Math.abs(p[0])>hx) p[0]=Math.sign(p[0])*hx; if(Math.abs(p[2])>hz) p[2]=Math.sign(p[2])*hz; p[1]=cl(p[1],.35,1.05);
+  const bx=V.D.veh, hx=bx.W/2, hz=bx.L/2, p=q.p; if(Math.abs(p[0])>hx) p[0]=Math.sign(p[0])*hx; if(Math.abs(p[2])>hz) p[2]=Math.sign(p[2])*hz; p[1]=cl(p[1],bx.two?.45:.35,1.05);
   let i=-1; for(let k=0;k<8;k++){ const o=k*4; if(W.dn[o+3]>0&&Math.hypot(W.dn[o]-p[0],W.dn[o+1]-p[1],W.dn[o+2]-p[2])<.32){ i=k; break; } }
   if(i<0){ let lo=1e9; for(let k=0;k<8;k++){ if(W.dn[k*4+3]<=0){ i=k; break; } if(W.dn[k*4+3]<lo){ lo=W.dn[k*4+3]; i=k; } } W.dn[i*4]=p[0]; W.dn[i*4+1]=p[1]; W.dn[i*4+2]=p[2]; W.dn[i*4+3]=0; }
-  const o=i*4, nd=Math.min(.17,W.dn[o+3]+dep), R=.3+nd*2.6; W.dn[o+3]=nd; W.dd[i*3]=dir[0]*R; W.dd[i*3+1]=dir[1]*R; W.dd[i*3+2]=dir[2]*R; MJ.n.dent++;
-  if(V===VPK.v[3]) TY.vdn={n:Array.from(W.dn),d:Array.from(W.dd)}; }
+  const o=i*4, nd=Math.min(bx.two?.06:.17,W.dn[o+3]+dep*(bx.two?.5:1)), R=(bx.two?.16:.3)+nd*2.6; W.dn[o+3]=nd; W.dd[i*3]=dir[0]*R; W.dd[i*3+1]=dir[1]*R; W.dd[i*3+2]=dir[2]*R; MJ.n.dent++;
+  if(V===VPK.v[3]) TY.vdn={n:Array.from(W.dn),d:Array.from(W.dd)}; if(V===VPK.v[2]) TY.vdm={n:Array.from(W.dn),d:Array.from(W.dd)}; }
 /* el vehículo del barrio que está en ese lugar (estacionado o del tránsito) */
 function vecino(px,pz,k){ if(k&&k.veh) return k.veh; let b=null, bd=1e9;
-  for(const V of VHS.L){ if(V===VPK.v[3]||!V.n.v||!V.D.veh) continue; const dx=px-V.px, dz=pz-V.pz; if(dx*dx+dz*dz>40) continue; const hx=Math.sin(V.py), hz=Math.cos(V.py), lo=dx*hx+dz*hz, la=-dx*hz+dz*hx, e=Math.max(Math.abs(lo)-V.D.veh.L/2,Math.abs(la)-V.D.veh.W/2);
+  for(const V of VHS.L){ if(VPK.v.includes(V)||!V.n.v||!V.D.veh) continue; const dx=px-V.px, dz=pz-V.pz; if(dx*dx+dz*dz>40) continue; const hx=Math.sin(V.py), hz=Math.cos(V.py), lo=dx*hx+dz*hz, la=-dx*hz+dz*hx, e=Math.max(Math.abs(lo)-V.D.veh.L/2,Math.abs(la)-V.D.veh.W/2);
     if(e<.4&&e<bd){ bd=e; b=V; } } return b; }
-function golpe(px,pz,nx,nz,imp,tipo,otro){ C.hitT=.25; MJ.n.hit++; const py=tipo==='poste'?.75:.62, me=VPK.v[3];
-  if(imp>2.2){ bollo(me,px,py,pz,nx,nz,imp); { const V=vecino(px,pz,otro&&otro.hx!=null?otro:null); if(V) bollo(V,px,py,pz,-nx,-nz,imp*.85); if(otro&&otro.hx!=null){ otro.v=0; if(imp>3) sfx.at('bocina',[CX+px,1,pz],{v:.7}); } } }
+function golpe(px,pz,nx,nz,imp,tipo,otro){ C.hitT=.25; MJ.n.hit++; const py=tipo==='poste'?.75:.62, me=VPK.v[C.vi];
+  if(imp>2.2){ if(C.vi!==1) bollo(me,px,C.two?.6:py,pz,nx,nz,imp); { const V=vecino(px,pz,otro&&otro.hx!=null?otro:null); if(V) bollo(V,px,py,pz,-nx,-nz,imp*.85); if(otro&&otro.hx!=null){ otro.v=0; if(imp>3) sfx.at('bocina',[CX+px,1,pz],{v:.7}); } } }
   const v=cl(imp/9,.25,1.3); sfx.at(imp>5?'chapa':'golpe_metal',[CX+px,.7,pz],{v}); if(imp>4) sfx.at('golpe_pared',[CX+px,.7,pz],{v:v*.7,r:.7});
   if(imp>2.5) fxHit('metal',[CX+px,py,pz],[-nx,0,-nz],1,[nx,0,nz]);
   MJ.log.push([tipo,+imp.toFixed(2)]); if(MJ.log.length>40) MJ.log.shift(); }
 
 /* ---- encima de todo: cuándo vale el manejo nuevo ---- */
-const activo=()=>!!(ZONE&&TY.veh===3&&TY.ride&&MJ.k);
-function subir(){ armar(); const v=vAt(); C.x=cam.p[0]-CX; C.z=cam.p[2]; C.yaw=v.yaw; C.vx=C.vz=C.w=0; C.aL=C.aT=0; C.stS=0; C.pedT=C.pedB=0; for(const w of C.Wh){ w.om=0; w.Fx=w.Fy=0; }
-  C.caja.gear=1; C.caja.wE=toRad(MOT.idle); C.caja.shiftT=0; C.caja.locked=false; C.caja.clutch=0; C.cam.h=C.yaw; C.cam.oy=0; C.cam.op=0; C.cam.e=null; C.y=BARRIO.groundY(C.x,C.z); C.lastP=null; MJ.on=1; }
+const activo=()=>!!(ZONE&&TY.veh>=1&&TY.veh<=3&&TY.ride&&MJ.k);
+function subir(){ armar(); C.lean=C.leanV=0; const v=vAt(); C.x=cam.p[0]-CX; C.z=cam.p[2]; C.yaw=v.yaw; C.vx=C.vz=C.w=0; C.aL=C.aT=0; C.stS=0; C.pedT=C.pedB=0; for(const w of C.Wh){ w.om=0; w.Fx=w.Fy=0; }
+  C.caja.gear=1; C.caja.wE=C.S.mot?toRad(C.S.mot.idle):0; C.caja.shiftT=0; C.caja.locked=false; C.caja.clutch=0; C.cam.h=C.yaw; C.cam.oy=0; C.cam.op=0; C.cam.e=null; C.y=BARRIO.groundY(C.x,C.z); C.lastP=null; MJ.on=1; }
 /* que el jugador quede donde está el auto: si otra cosa lo movió (un fundido, la vuelta del campo), el auto lo sigue y queda quieto */
 function sincro(){ if(C.lastP&&(Math.hypot(cam.p[0]-CX-C.lastP[0],cam.p[2]-C.lastP[1])>.5)){ C.x=cam.p[0]-CX; C.z=cam.p[2]; C.yaw=cam.yaw; C.vx=C.vz=C.w=0; } }
-function manejar(dt){ if(!MJ.on) subir(); sincro();
+function manejar(dt){ if(!MJ.on||C.vi!==TY.veh) subir(); sincro();
   /* el mouse mira alrededor: lo que movió cam.yaw y cam.pitch va a la cámara de persecución y vuelve solo */
   if(C.lastYaw!=null){ let dy=cam.yaw-C.lastYaw; dy=Math.atan2(Math.sin(dy),Math.cos(dy)); C.cam.oy+=dy; if(MJ.vista!=='adentro') C.cam.op=cl(C.cam.op+(cam.pitch-(C.lastPit||0)),-.25,.9); if(Math.abs(dy)>1e-5) C.cam.mt=1.2; }
   mandos(dt); let n=Math.ceil(dt/.001); if(n>150) n=150; const h=dt/n;
   for(let i=0;i<n;i++){ paso(h); if((i&3)===3||i===n-1) choques(); }
   marco();
   /* la carrocería: cabecea al frenar y acelerar, se inclina al doblar (resortes) */
-  const tp=cl(-C.aL*.009,-.06,.06), tr=cl(-C.aT*.011,-.07,.07); C.pitV+=(-(C.pit-tp)*90-C.pitV*11)*dt; C.pit+=C.pitV*dt; C.rolV+=(-(C.rol-tr)*80-C.rolV*10)*dt; C.rol+=C.rolV*dt;
+  /* las de dos ruedas se inclinan hacia la curva (lo que pide la fuerza de costado), con un poco de resorte */
+  if(C.two){ const lt=cl(Math.atan2(C.vF*C.w,9.81),-.75,.75)*cl(Math.abs(C.vF)/1.5,0,1); C.leanV+=(-(C.lean-lt)*60-C.leanV*12)*dt; C.lean+=C.leanV*dt; }
+  const tp=C.two?0:cl(-C.aL*.009,-.06,.06), tr=C.two?0:cl(-C.aT*.011,-.07,.07); C.pitV+=(-(C.pit-tp)*90-C.pitV*11)*dt; C.pit+=C.pitV*dt; C.rolV+=(-(C.rol-tr)*80-C.rolV*10)*dt; C.rol+=C.rolV*dt;
   const gy=BARRIO.groundY(C.x,C.z); C.y+=(gy-C.y)*Math.min(1,dt*14);
   /* el jugador va en el auto */
-  const ad=MJ.vista==='adentro'; cam.p[0]=CX+C.x; cam.p[2]=C.z; cam.p[1]=1.55+C.y; cam.yaw=C.yaw+(ad?C.cam.oy:0); if(!ad) cam.pitch=0; C.lastYaw=cam.yaw; C.lastPit=cam.pitch; C.lastP=[C.x,C.z];
-  MOV.vx=C.vx; MOV.vz=C.vz; MOV.sp=C.spd; MOV.rpm=C.caja.rpm; MOV.air=false; MOV.lean=0;
+  const ad=MJ.vista==='adentro'; cam.p[0]=CX+C.x; cam.p[2]=C.z; cam.p[1]=C.S.eye+C.y; cam.yaw=C.yaw+(ad?C.cam.oy:0); if(!ad) cam.pitch=0; C.lastYaw=cam.yaw; C.lastPit=cam.pitch; C.lastP=[C.x,C.z];
+  MOV.vx=C.vx; MOV.vz=C.vz; MOV.sp=C.spd; MOV.rpm=C.S.mot?C.caja.rpm*(C.S.rpmK||1):0; MOV.air=false; MOV.lean=C.two&&ad?C.lean*.45:0;
   /* el chirrido de las gomas cuando patinan */
-  let sl=0; for(const w of C.Wh) sl=Math.max(sl,w.ss); C.sq-=dt; if(sl>4.5&&C.sq<=0){ C.sq=.32; sfx.at('chirrido',[cam.p[0],.3,cam.p[2]],{v:cl((sl-4)/8,.25,.9),max:2}); }
+  let sl=0; for(const w of C.Wh) sl=Math.max(sl,w.ss); C.sq-=dt; if(sl>(C.two?3:4.5)&&C.sq<=0){ C.sq=.32; sfx.at('chirrido',[cam.p[0],.3,cam.p[2]],{v:cl((sl-4)/8,.25,.9),max:2}); }
   C.cam.mt=Math.max(0,(C.cam.mt||0)-dt); if(C.cam.mt<=0){ C.cam.oy*=Math.exp(-dt*1.5); C.cam.op*=Math.exp(-dt*1.5); }
   pose(dt); }
 /* el modelo: donde está el auto, con las ruedas, la dirección, la carrocería y las luces */
-function pose(dt){ const g=VPK.g[3], V=VPK.v[3], ad=MJ.vista==='adentro'; g.vis=!ad; g.p=[CX+C.x,C.y,C.z]; g.r=[0,C.yaw,0];
-  let sp=0, n=0; for(const w of C.Wh) if(w.driven){ sp+=w.spin; n++; } V.spin=C.Wh.length?C.Wh.find(w=>w.driven).spin:0; V.st=-C.stS*STMAX*.85; V.pit=C.pit; V.rol=C.rol; V.bob=0;
+function pose(dt){ const g=VPK.g[C.vi], V=VPK.v[C.vi], ad=MJ.vista==='adentro'; if(!g) return; g.vis=!ad; g.p=[CX+C.x,C.y,C.z]; g.r=[0,C.yaw,C.two?C.lean:0];
+  V.spin=C.Wh.length?C.Wh.find(w=>w.driven).spin:0; V.st=-C.stS*C.S.stMax*(C.two?1:.85); V.pit=C.pit; V.rol=C.rol; V.bob=0;
+  /* la de adelante gira con lo suyo (en las de dos ruedas el modelo tiene una rueda por hueso y la dibuja vehPose con el mismo giro) */
   const nt=VHS.night>.45, br=C.inp.brake>.05&&C.caja.gear>=1||C.inp.handbrake>.1&&C.spd>1; V.on=nt?1:0; V.brk=br?1:0; V.fl=0; if(V.pk!==(V.on?1:0)+(V.brk>.5?2:0)) VHS.pinta(V);
-  vehPose(V); if(!ad) vehG.vis=false; }
+  vehPose(V); if(!ad) vehG.vis=false; jinete(dt,C.two&&!ad); }
+/* el que maneja la bici o la moto, sentado arriba (en tercera persona): el personaje que elegiste en el menú */
+let RID=null; window.__manejoRID=()=>RID; const sinJinete=()=>{ if(RID) RID.root.vis=false; };
+function jinete(dt,on){ if(!on){ if(RID) RID.root.vis=false; return; }
+  if(!RID){ const M=window.__menu, p=Object.assign({piel:'#f2b58a',pelo:'#3a2a1a',pein:'corto',gorra:'gorra',gorraC:'#ff8c42',buzo:'#6c4bd1',trato:'o'},M&&M.RUN&&M.RUN.pj||{});
+    const sp=M&&M.pvSpec?M.pvSpec(p):{name:'vos',skin:p.piel,hair:p.pelo,top:p.buzo,pants:'#34406b',shoes:'#f4f0dc',hat:'cap',hatc:p.gorraC,ex:''};
+    const c=RID=mkCityChar(sp); { const i=PEDS.indexOf(c); if(i>=0) PEDS.splice(i,1); const j=CH.indexOf(c); if(j>=0) CH.splice(j,1); }
+    Object.assign(c,{ped:1,foe:1,greeted:true,chat:1e9,state:'idle',ride:1,mj:1}); c.bub.hidden=true; }
+  const c=RID, s=C.S.seat||[0,0], {fx,fz,rx,rz}=marco(), sn=Math.sin(C.lean), cs=Math.cos(C.lean), h=.1+s[0];
+  /* lo llevamos con la moto: adelante o atrás en el asiento y, inclinada, hacia el lado de la curva (la moto gira sobre el piso) */
+  c.root.vis=true; c.path=[]; c.state='idle'; c.yaw=c.faceYaw=C.yaw+Math.PI; c.baseY=C.y+h*cs;
+  c.root.p[0]=CX+C.x+fx*s[1]-rx*h*sn; c.root.p[2]=C.z+fz*s[1]-rz*h*sn; animChar(c,dt||.016); c.root.r[2]=-C.lean; c.shadow.vis=false; }
 
 /* ---- la cámara de persecución (DRIFT, main.js: «chase») ---- */
 window.__VIEWX=(VW,eye)=>{ if(!activo()||!MJ.on||MJ.vista==='adentro') return; const c=C.cam, cx=CX+C.x, cz=C.z, cy=C.y+.7;
   let tg=C.yaw; if(C.spd>4&&C.vF>0){ const vh=Math.atan2(-C.vx,-C.vz); let d=vh-tg; d=Math.atan2(Math.sin(d),Math.cos(d)); tg+=d*.45; }
   const now=performance.now(), dt=c.t?Math.min(.1,(now-c.t)/1000):0; c.t=now; let dh=tg-c.h; dh=Math.atan2(Math.sin(dh),Math.cos(dh)); c.h+=dh*(1-Math.exp(-dt*4));
-  const yw=c.h+c.oy, pt=.2+c.op, D=c.d; let ex=cx+Math.sin(yw)*Math.cos(pt)*D, ez=cz+Math.cos(yw)*Math.cos(pt)*D, ey=cy+Math.sin(pt)*D+.9;
+  const yw=c.h+c.oy, pt=C.S.camP+c.op, D=c.d; let ex=cx+Math.sin(yw)*Math.cos(pt)*D, ez=cz+Math.cos(yw)*Math.cos(pt)*D, ey=cy+Math.sin(pt)*D+C.S.camY;
   /* que la cámara no se meta adentro de una casa: se acerca por la calle */
   let lo=0, hi=1; const out=t=>{ const x=cx-CX+(ex-cx)*t, z=cz+(ez-cz)*t; return !BARRIO.plazaEn(x,z)&&enCalle(x,z).d>FZ-.25; }; if(out(1)){ for(let i=0;i<8;i++){ const m=(lo+hi)/2; if(out(m)) hi=m; else lo=m; } ex=cx+(ex-cx)*lo; ez=cz+(ez-cz)*lo; }
   /* ni adentro de la copa de un árbol: pasa por debajo */
@@ -13066,7 +13104,7 @@ window.__VIEWX=(VW,eye)=>{ if(!activo()||!MJ.on||MJ.vista==='adentro') return; c
   M4.view(VW,eye,Math.atan2(-dx,-dz),Math.atan2(dy,Math.hypot(dx,dz))); MOV.roll=0; };
 
 /* ---- enganches ---- */
-{ const mp=movePlayer; movePlayer=function(dt){ if(activo()){ manejar(dt); return; } if(MJ.on){ MJ.on=0; MOV.rpm=0; } return mp(dt); }; }
+{ const mp=movePlayer; movePlayer=function(dt){ if(activo()){ manejar(dt); return; } if(MJ.on){ MJ.on=0; MOV.rpm=0; sinJinete(); } return mp(dt); }; }
 /* sin manos ni tablero en tercera persona (con un get, por si alguien cambia FPV.hide después) */
 { let h0=FPV.hide; const hz=()=>(activo()&&MJ.vista!=='adentro')||h0(); Object.defineProperty(FPV,'hide',{get:()=>hz,set:f=>{ h0=f; },configurable:true}); }
 addEventListener('keydown',e=>{ if(e.code!=='KeyV'||e.repeat||!activo()||placing) return; MJ.vista=MJ.vista==='adentro'?'atras':'adentro'; C.cam.oy=0; C.cam.op=0; C.cam.e=null; if(MJ.vista==='atras') cam.pitch=0; toast(MJ.vista==='adentro'?'Cámara: adentro (V)':'Cámara: atrás (V)',false,1400); });
@@ -13075,18 +13113,18 @@ addEventListener('keydown',e=>{ if(e.code!=='KeyV'||e.repeat||!activo()||placing
 { const vp=vehPark; vehPark=function(home){ const era=activo()&&MJ.on; if(era&&!home){ const L={x:C.x,z:C.z,yaw:C.yaw}; vp(home);
       const {rx,rz}=marco(); for(const s of [1,-1,0]){ const x=C.x+rx*s*(C.W/2+.55), z=C.z+rz*s*(C.W/2+.55); if(s===0||BARRIO.walkable(x,z)){ cam.p[0]=CX+x; cam.p[2]=z; break; } }
       TY.vp=L; if(Math.hypot(L.x-vHome().x,L.z-vHome().z)<1.2) TY.vp=null; vehSync(); if(typeof dynSync==='function') dynSync(); }
-    else vp(home); MJ.on=0; MOV.rpm=0; C.vx=C.vz=C.w=0; }; }
+    else vp(home); MJ.on=0; MOV.rpm=0; C.vx=C.vz=C.w=0; sinJinete(); }; }
 /* los bollos de la camioneta quedan en la partida */
-function repone(){ const V=VPK.v[3], q=TY.vdn; if(!V) return; if(q&&q.n){ V.W.dn=new Float32Array(q.n); V.W.dd=new Float32Array(q.d); } else { V.W.dn=null; V.W.dd=null; } }
+function repone(){ for(const [i,k] of [[3,'vdn'],[2,'vdm']]){ const V=VPK.v[i], q=TY[k]; if(!V) continue; if(q&&q.n){ V.W.dn=new Float32Array(q.n); V.W.dd=new Float32Array(q.d); } else { V.W.dn=null; V.W.dd=null; } } }
 { const ap=TYC.apply; TYC.apply=function(s){ ap.call(TYC,s); repone(); }; }
 /* mientras se maneja, el auto ocupa su lugar en la calle (el tránsito frena) */
 { const tk=TYC.tick; TYC.tick=function(dt){ tk.call(TYC,dt); const D=BARRIO.dyn; for(let i=D.length-1;i>=0;i--) if(D[i].mio) D.splice(i,1);
-    if(activo()&&MJ.on){ const {fx,fz}=marco(); for(const t of [-1.5,-.5,.5,1.5]){ const c=[C.x+fx*t,C.z+fz*t,.95]; c.mio=1; D.push(c); } } }; }
+    if(activo()&&MJ.on){ const {fx,fz}=marco(); for(const t of C.two?[-.55,.55]:[-1.5,-.5,.5,1.5]){ const c=[C.x+fx*t,C.z+fz*t,C.two?.45:.95]; c.mio=1; D.push(c); } } }; }
 /* el cartel de la velocidad y la marcha */
 const hudE=document.createElement('div'); hudE.id='mjhud'; hudE.hidden=true; document.body.appendChild(hudE);
 { const st=document.createElement('style'); st.textContent='#mjhud{position:fixed;right:18px;bottom:96px;z-index:30;padding:8px 14px;border-radius:14px;background:var(--glass,rgba(20,16,32,.55));backdrop-filter:blur(var(--gblur,10px));-webkit-backdrop-filter:blur(var(--gblur,10px));color:#fff;font:600 13px var(--body,sans-serif);text-align:right;box-shadow:var(--gsh,0 4px 18px rgba(0,0,0,.25));pointer-events:none;min-width:96px}#mjhud b{display:block;font-size:30px;line-height:1;color:var(--sun,#ffd23f)}#mjhud i{font-style:normal;opacity:.75}#mjhud .rp{height:4px;border-radius:2px;background:var(--gtrack,rgba(255,255,255,.18));margin-top:5px;overflow:hidden}#mjhud .rp span{display:block;height:100%;background:var(--teal,#2ec4b6)}#mjhud .rp span.hi{background:var(--hot,#ff5d73)}body.cin #mjhud{display:none}#mjhud kbd{font:inherit;padding:0 4px;border-radius:4px;background:rgba(255,255,255,.18)}'; document.head.appendChild(st); }
-{ const hu=hud; let k=''; hud=function(dt){ hu(dt); const on=activo()&&MJ.on; hudE.hidden=!on; if(!on) return; const g=C.caja.gear, kmh=Math.round(C.spd*3.6), rp=C.caja.rpm/MOT.limiter;
-    const t=kmh+'|'+g+'|'+Math.round(rp*30); if(t===k) return; k=t; hudE.innerHTML='<b>'+kmh+'</b><i>km/h · '+(g<0?'R':g===0?'N':g+'.ª')+(isTouch?'':' · <kbd>V</kbd> cámara')+'</i><div class="rp"><span'+(rp>.9?' class="hi"':'')+' style="width:'+Math.min(100,rp*100).toFixed(0)+'%"></span></div>'; }; }
+{ const hu=hud; let k=''; hud=function(dt){ hu(dt); const on=activo()&&MJ.on; hudE.hidden=!on; if(!on) return; const g=C.caja.gear, kmh=Math.round(C.spd*3.6), M=C.S.mot, rp=M?C.caja.rpm/M.limiter:cl(C.caja.rpm/110,0,1);
+    const t=kmh+'|'+g+'|'+Math.round(rp*30); if(t===k) return; k=t; hudE.innerHTML='<b>'+kmh+'</b><i>km/h · '+(!M?(g<0?'a pie, para atrás':'pedaleando'):g<0?'R':g===0?'N':g+'.ª')+(isTouch?'':' · <kbd>V</kbd> cámara')+'</i><div class="rp"><span'+(rp>.9?' class="hi"':'')+' style="width:'+Math.min(100,rp*100).toFixed(0)+'%"></span></div>'; }; }
 Object.assign(MJ,{activo,armar,subir,paso,choques,bollo,golpe,marco,enCalle,TIRE,MOT,goma,repone,manejar,pose});
 })();
 

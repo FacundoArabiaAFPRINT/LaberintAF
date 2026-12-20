@@ -1,4 +1,4 @@
-// El manejo de la camioneta en tercera persona (con la física de DRIFT) y los choques con bollos.
+// El manejo de la camioneta, la moto y la bici en tercera persona (con la física de DRIFT) y los choques con bollos.
 // Facu (diciembre 2026): «añadir del repositorio DRIFT las mecánicas de manejo en 3.ª persona ya sobre los modelos existentes,
 // las físicas de choque (sin interiores, no desprendimientos, solo bollos)».
 // La física se corre a mano en pasos de 1/60 s (__ty.move): en el navegador de prueba el juego va a ~2 cuadros por segundo.
@@ -109,9 +109,47 @@ r=await ev(()=>{ const V=window.__veh.VPK.v[3]; V.W.dn=null; window.__manejo.rep
 T('5.3 y vuelven al cargar', r);
 await ev(()=>{ const P=window.__capa, vp=window.__ty.TY.vp; const fx=-Math.sin(vp.yaw), fz=-Math.cos(vp.yaw), rx=Math.cos(vp.yaw), rz=-Math.sin(vp.yaw); const c=P.cam; c.p[0]=P.CX+vp.x+fx*4.2+rx*2.6; c.p[2]=vp.z+fz*4.2+rz*2.6; c.p[1]=1.6;
   c.yaw=Math.atan2(c.p[0]-P.CX-vp.x,c.p[2]-vp.z); c.pitch=-.2; }); await fr(4); await shot('4-estacionada-con-bollos');
-/* la bici y la moto siguen en primera persona */
-r=await ev(()=>{ const T=window.__ty, V=window.__veh; T.TY.veh=2; V.VPK.last=2; T.TY.ride=0; T.TY.vp=null; V.vehSync(); V.vehMount(); T.move(1/60); const a=window.__manejo.activo(); V.vehPark(true); T.TY.veh=3; V.VPK.last=3; V.vehSync(); return a; });
-T('5.4 la moto sigue como antes (primera persona)', r===false);
+/* ---------- 6. la moto y la bici: el mismo manejo, en dos ruedas ---------- */
+// Facu (diciembre 2026): «Pasarlo a moto y bici».
+const monta=v=>ev(v=>{ const T=window.__ty, V=window.__veh; if(T.TY.ride) T.vehPark(true); T.TY.veh=v; V.VPK.last=v; T.TY.ride=0; T.TY.vp=null; V.vehSync(); T.vehMount(); T.move(1/60); const M=window.__manejo, C=M.C;
+  return {act:M.activo(),vi:C.vi,two:C.two,ruedas:C.Wh.length,m:C.m,caja:C.caja.constructor.name}; },v);
+const giro=()=>ev(()=>{ const M=window.__manejo, C=M.C, g=window.__veh.VPK.g[C.vi]; return {lean:+C.lean.toFixed(3),gr:+g.r[2].toFixed(3),yaw:C.yaw}; });
+const jin=()=>ev(()=>{ const P=window.__capa, M=window.__manejo, C=M.C, c=P.PEDS.concat(P.CH||[]).find(c=>c.mj); const R=window.__manejoRID&&window.__manejoRID();
+  return R?{vis:R.root.vis,d:+Math.hypot(R.root.p[0]-P.CX-C.x,R.root.p[2]-C.z).toFixed(2),ride:R.ride,enPeds:!!c}:null; });
+r=await monta(2);
+T('6.1 la moto también va con el manejo nuevo: dos ruedas en línea, motor 110 con su caja', r.act&&r.vi===2&&r.two&&r.ruedas===2&&r.caja==='Caja', r);
+await pon(SEG[0],O,0); r=await drive({th:1},300,30);
+T('6.2 la moto acelera y pasa los cambios (5 s a fondo: de 35 a 95 km/h)', r.kmh>35&&r.kmh<95&&r.gmax>=2, {kmh:Math.round(r.kmh),gmax:r.gmax,o:r.o});
+{ const x0=[r.x,r.z], v0=r.kmh; r=await ev(()=>{ const M=window.__manejo, C=M.C; M.auto={br:1}; let n=0; for(;n<600&&C.spd>.4;n++) window.__ty.move(1/60); M.auto={}; return {x:C.x,z:C.z,kmh:C.spd*3.6,t:n/60}; });
+  const d=Math.hypot(r.x-x0[0],r.z-x0[1]); T('6.3 la moto frena hasta parar (desde '+Math.round(v0)+' km/h, en menos de 40 m)', r.kmh<1.5&&d<40, {d:+d.toFixed(1),t:+r.t.toFixed(1)}); }
+await pon(SEG[0],O,0); await drive({th:.7},120); const g0=await giro(); r=await drive({th:.5,st:1},45); const g1=await giro();
+{ let dy=g1.yaw-g0.yaw; dy=Math.atan2(Math.sin(dy),Math.cos(dy));
+  T('6.4 la D dobla a la derecha y la moto se inclina hacia la curva (el modelo entero, con las ruedas)', dy<-.15&&g1.lean<-.12&&Math.abs(g1.gr-g1.lean)<1e-3, {dy:+dy.toFixed(2),lean:g1.lean,modelo:g1.gr}); }
+await ev(()=>{ const c=window.__manejo.C.cam; c.oy=0; c.op=0; c.e=null; }); await fr(4); await shot('5-moto-doblando');
+r=await jin(); T('6.5 arriba va el personaje del menú, sentado, que no es un peatón', r&&r.vis&&r.d<.6&&r.ride===1&&!r.enPeds, r);
+/* la moto contra la pared */
+await pon(SEG[0],O+20,0,-Math.PI/2); await ev(()=>{ const C=window.__manejo.C, fx=-Math.sin(C.yaw), fz=-Math.cos(C.yaw); C.vx=fx*9; C.vz=fz*9; for(const w of C.Wh) w.om=9/w.R; });
+r=await drive({},90); { const e=await ev(()=>{ const M=window.__manejo, C=M.C, W=window.__veh.VPK.v[2].W; let n=0; if(W.dn) for(let i=0;i<8;i++) if(W.dn[i*4+3]>0) n++; return {n,borde:+M.enCalle(C.x,C.z).d.toFixed(2)}; });
+  T('6.6 la moto contra la pared rebota, no atraviesa y queda con un bollo', r.kmh<10&&e.borde<7&&e.n>=1, Object.assign(e,{kmh:+r.kmh.toFixed(1)})); }
+await ev(()=>{ const c=window.__manejo.C.cam; c.oy=Math.PI*.55; c.op=.25; c.mt=99; c.e=null; }); await fr(4); await shot('6-moto-pared');
+/* la bici */
+r=await monta(1);
+T('6.7 la bici también: dos ruedas y las piernas (sin motor ni caja)', r.act&&r.vi===1&&r.two&&r.caja==='Pedales', r);
+await pon(SEG[0],O,0); r=await drive({th:1},300,60); const b5=r.kmh; r=await drive({th:1},600);
+T('6.8 pedaleando: a los 5 s de 14 a 32 km/h y no pasa de 40', b5>14&&b5<32&&r.mx<40, {a5s:Math.round(b5),max:Math.round(r.mx)});
+r=await ev(()=>document.getElementById('mjhud').textContent); T('6.9 la bici muestra la velocidad, sin marchas', /km\/h/.test(r)&&/pedale/.test(r), r);
+await pon(SEG[0],O,0); await drive({th:1},150); const h0=await giro(); r=await drive({th:.8,st:-1},40); const h1=await giro();
+{ let dy=h1.yaw-h0.yaw; dy=Math.atan2(Math.sin(dy),Math.cos(dy)); T('6.10 la A dobla a la izquierda y la bici se inclina hacia ese lado', dy>.12&&h1.lean>.08, {dy:+dy.toFixed(2),lean:h1.lean}); }
+await ev(()=>{ const c=window.__manejo.C.cam; c.oy=-.5; c.op=.05; c.mt=99; c.e=null; }); await fr(4); await shot('7-bici');
+r=await jin(); T('6.11 en la bici va el personaje', r&&r.vis&&r.d<.6, r);
+await pon(SEG[0],O+20,0,-Math.PI/2); await ev(()=>{ const C=window.__manejo.C, fx=-Math.sin(C.yaw), fz=-Math.cos(C.yaw); C.vx=fx*7; C.vz=fz*7; for(const w of C.Wh) w.om=7/w.R; });
+await drive({},80); r=await ev(()=>{ const W=window.__veh.VPK.v[1].W; return {n:W.dn?[0,1,2,3,4,5,6,7].filter(i=>W.dn[i*4+3]>0).length:0,borde:+window.__manejo.enCalle(window.__manejo.C.x,window.__manejo.C.z).d.toFixed(2)}; });
+T('6.12 la bici choca la pared sin atravesarla y sin bollos', r.n===0&&r.borde<7, r);
+await pon(SEG[0],O+8,0); await pg.keyboard.press('KeyV'); await drive({th:.5},30); await fr(4); await shot('8-bici-adentro');
+r=await ev(()=>({v:window.__manejo.vista,fp:window.__capa.FPV.n,fuera:window.__veh.VPK.g[1].vis,jin:window.__manejoRID().root.vis})); await pg.keyboard.press('KeyV');
+T('6.13 V en la bici: el manubrio con las manos, sin la bici ni el personaje de afuera', r.v==='adentro'&&r.fp>0&&!r.fuera&&!r.jin, r);
+await drive({br:1},60); r=await ev(()=>{ const M=window.__manejo, C=M.C, x=C.x, z=C.z; window.__ty.vehPark(false); const vp=window.__ty.TY.vp; return {vp:vp&&[+(vp.x-x).toFixed(2),+(vp.z-z).toFixed(2)],jin:window.__manejoRID().root.vis,act:M.activo()}; });
+T('6.14 la bici queda estacionada donde estaba y el personaje de arriba se va', r.vp&&Math.abs(r.vp[0])<.01&&Math.abs(r.vp[1])<.01&&!r.jin&&!r.act, r);
 /* el sombreador: con bollos hunde la chapa en el lugar del golpe */
 r=await ev(()=>{ const P=window.__capa, G=P.GEAR||null; return !!(window.__vehs&&window.__veh.VPK.v[3].W.dd); });
 T('5.5 sin errores', !errs.length, errs.slice(0,3));

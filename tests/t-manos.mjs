@@ -102,7 +102,7 @@ await ev(()=>{ window.__menu.pjApply({}); });
 
 /* ---------- 7. en la calle: el manubrio y las armas tiradas ---------- */
 await gun(false); await ev(()=>window.__capa.goZone(1)); await pg.waitForFunction(()=>!!window.__capa.ZONE,null,{timeout:60000}); await fr(6);
-await ev(()=>{ window.__ty.TY.veh=1; }); await fr(8); await ev(()=>{ window.__veh.vehMount(); window.__capa.cam.pitch=-.3; }); await fr(8);
+await ev(()=>{ window.__ty.TY.veh=1; }); await fr(8); await ev(()=>{ if(window.__manejo) window.__manejo.vista='adentro'; /* la bici también va en tercera persona: el manubrio se ve en la vista de adentro (V) */ window.__veh.vehMount(); window.__capa.cam.pitch=-.3; }); await fr(8);
 r=await ev(()=>({ride:window.__ty.TY.ride,on:window.__capa.ARMS.map(a=>a.on)})); T('7.1 arriba de la bici, las dos manos en el manubrio', r.ride===1&&r.on[0]&&r.on[1], r); await shot('6-bici');
 await ev(()=>{ window.__ty.TY.veh=3; }); await fr(8); await ev(()=>{ if(window.__manejo) window.__manejo.vista='adentro'; /* la camioneta va en tercera persona; las manos se ven en la vista de adentro (V) */ window.__veh.vehMount(); }); await fr(8);
 r=await ev(()=>({ride:window.__ty.TY.ride,on:window.__capa.ARMS.map(a=>a.on)})); T('7.2 y en el auto, en el volante', r.ride===1&&r.on[0]&&r.on[1], r); await shot('6-auto');
