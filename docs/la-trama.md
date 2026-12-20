@@ -330,6 +330,8 @@ Se hizo en dos entregas: primero las 23 misiones, los tres actos de una; despué
 - **La protección** no se ofrece de bandas que ya no existen (Los Bichos después de El Pintor, El Capo después de caer).
 - La dirección de tu casa en la llegada es la de verdad del barrio (calle Misiones).
 
+**Escenas de misiones (diciembre 2026, «Escenas de misiones»):** nueve momentos se ven en el motor del juego, con subtítulos y Esc para saltar (`tools/escenas.js`): la pared (3), el examen en la plaza (9), el audio de marzo en el Café (11), los motochorros (13), «fue El Tano» con Doña Chola (16), El Capo en la galería (17), el molde del busto (20), la mudanza del furgón (21) y 23:47 (23: El Tano en tu puerta con El Primo y El Mudo, la confesión a los gritos y el cierre cuando cae al lado de la pared). Las frases de las escenas reemplazan los globos y avisos de esos pasos; el resto de la trama sigue igual. El Tano rinde el examen al lado de la mesa de ajedrez.
+
 **Sigue distinto del guion:**
 
 - La mesa de ajedrez del examen está en la Plaza San Martín, en el anillo del mástil, del lado de la Municipalidad.

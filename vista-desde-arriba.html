@@ -7251,7 +7251,7 @@ trFix();
 
 /* ---------- gente nueva ---------- */
 ROSTER.push(VAR('El Pibe',{name:'Facu',role:'af',top:'#273458',pants:'#3a3d4d',shoes:'#f5f7ef',hatc:'#997e45',ask:'',thx:''}),VAR('El Colo',{name:'André',role:'af',top:'#f5f7ef',pants:'#273458',shoes:'#997e45',thx:''}),
-  VAR('Thiago',{name:'El Pasante',role:'af',top:'#997e45',pants:'#273458'}),VAR('Doña Chola',{name:'La Nelly',role:'vecina',top:'#7a5ea7',hair:'#d9d9e8'}),
+  Object.assign({},(EMPS.find(e=>e.sp&&e.sp.name==='Thiago')||{}).sp,{name:'El Pasante',role:'af',top:'#997e45',pants:'#273458'}),VAR('Doña Chola',{name:'La Nelly',role:'vecina',top:'#7a5ea7',hair:'#d9d9e8'}),
   VAR('El Rata',{name:'El Primo',role:'maton',top:'#7a1fa2',pants:'#15101f',hat:'cap',hatc:'#7a1fa2',ex:'chain shades'}),VAR('El Gordo Tito',{name:'El Mudo',role:'maton',top:'#15101f',pants:'#2b2d42',hat:'beanie',hatc:'#15101f',ex:'shades'}),
   VAR('Don Anselmo',{name:'Un viejo',role:'vecino',top:'#6b7088'}),VAR('Norma',{name:'Una jubilada',role:'vecina'}));
 
