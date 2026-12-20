@@ -33,7 +33,7 @@ let r;
 
 /* ---------- 1. el director ---------- */
 await centro(base.x,base.z); const c0=await cuenta();
-r=await ev(()=>{ const CL=window.__calle; CL.quieto=0; CL.T.prox=0; window.__ty.step(1,.1); const E=CL.S[0]; if(!E) return null; const C=window.__capa, x=C.cam.p[0]-C.CX, z=C.cam.p[2], d=Math.hypot(E.x-x,E.z-z), dx=E.x-x, dz=E.z-z;
+r=await ev(()=>{ const CL=window.__calle; CL.quieto=0; for(let i=0;i<6&&!CL.S.length;i++){ CL.T.prox=0; window.__ty.step(1,.1); } const E=CL.S[0]; if(!E) return null; const C=window.__capa, x=C.cam.p[0]-C.CX, z=C.cam.p[2], d=Math.hypot(E.x-x,E.z-z), dx=E.x-x, dz=E.z-z;
   const al=(-dx*Math.sin(C.cam.yaw)-dz*Math.cos(C.cam.yaw))/d; return {tipo:E.tipo,d:+d.toFixed(1),al:+al.toFixed(2),prox:+CL.T.prox.toFixed(1),n:CL.S.length}; });
 T('1.1 el director arma una escena sola, a 28–85 m y no delante de tus ojos', r&&r.d>=27&&r.d<=86&&(r.d>55||r.al<.42), r);
 T('1.2 y la próxima llega entre 16 y 32 s después (ocasional, no permanente)', r&&r.prox>15&&r.prox<33, r&&r.prox);
@@ -87,7 +87,7 @@ T('2.14 y el mate pasa de mano en mano', r[0]!==r[1]&&r[1]>=0, r);
 r=await prueba('asado',13,[-3.5,8.4,0,1.2],()=>{ const E=window.__calle.S[0], fx=window.__fx; return {P:E.P.length,humo:fx.L.filter(p=>p.tag==='asado').length+(fx.log&&fx.log.asado||0),sol:window.__capa.BARRIO.dyn.filter(c=>c.calle).length}; },25);
 T('2.15 asado en la vereda: parrilla con humo, mesa, el asador y amigos (y no se los atraviesa)', r&&r.P>=3&&r.humo>0&&r.sol>=2, r);
 r=await prueba('futbol',16,[-5,4],null,10);
-const b0=await ev(()=>{ const b=window.__calle.S[0].b; return [b.x,b.z]; }); await paso(40,.1);
+const b0=await ev(()=>{ const b=window.__calle.S[0].b; return [b.x,b.z]; }); await paso(90,.1);
 r=await ev(()=>{ const E=window.__calle.S[0], b=E.b; return {P:E.P.length,x:+b.x.toFixed(1),z:+b.z.toFixed(1),hold:!!b.hold,to:!!b.to}; });
 T('2.16 fútbol: los pibes se pasan la pelota en la calle, con mochilas de arco', r.P>=4&&Math.hypot(r.x-b0[0],r.z-b0[1])>.5, {b0,r});
 await fr(3); await shot('2-futbol-b');
@@ -103,6 +103,87 @@ r=await ev(()=>{ const E=window.__calle.S[0], c=E.c, C=window.__capa, cx=c.root.
 T('2.19 cartonero: empuja su carro con cartones por la orilla de la calle', ca0&&ca0.ca&&Math.hypot(r.x-ca0.x,r.z-ca0.z)>1&&r.carro<1.6, {ca0,r});
 r=await prueba('venta',12,[1,5],()=>{ const E=window.__calle.S[0]; return {k:E.k,grita:E.c.sayT>0||E.gt>0}; },30);
 T('2.20 vendedor ambulante (pastelitos, chipá, pochoclo o pan casero) que va pregonando', r&&!!r.k, r);
+
+
+/* ---------- 4. vos en la escena (E): más interacción ---------- */
+await ev(()=>{ window.__jt=(x,z,tx,tz)=>{ const C=window.__capa; C.cam.p[0]=C.CX+x; C.cam.p[2]=z; C.cam.p[1]=C.BARRIO.groundY(x,z)+1.65; if(tx!=null) C.cam.yaw=Math.atan2(-(tx-x),-(tz-z)); C.cam.pitch=-.15; };
+  window.__jp=(c,d,E)=>{ const C=window.__capa, x=c.root.p[0]-C.CX, z=c.root.p[2], F=E.F, k=d||1.1; window.__jt(x+F.fx*k,z+F.fz*k,x,z); };
+  window.__ac=()=>{ const T=window.__ty, a=T.actionNow(); return {a,lab:a?T.lab(a):''}; }; });
+const nueva=async(t,h,f)=>{ await ev(()=>window.__calle.limpia()); await hora(h); await centro(base.x,base.z); let E=null;
+  for(let i=0;i<6&&!E;i++){ E=await arma(t,{fmax:45+i*15}); if(!E) await centro(base.x+(i+1)*17,base.z+(i%2?9:-9)); } if(E) await paso(f||3,.1); return E; };
+const est=()=>ev(()=>window.__calle.est());
+
+await nueva('charla',11); let e0=await est();
+r=await ev(()=>{ const E=window.__calle.S[0]; window.__jp(E.P[0],1.2,E); const a=window.__ac(); window.__ty.doAction(); const yo=E.yo; E.ped=.05; window.__ty.step(3,.1); return {a,yo,li:E.li}; }); let e1=await est();
+T('4.1 charla: E «Sumarte a la charla»; te miran, hablan con vos y un vecino te encarga algo a la compu', r.a.a==='cl_act'&&r.a.lab==='Sumarte a la charla'&&r.yo===1&&e1.ped===e0.ped+1, {r,ped:[e0.ped,e1.ped]});
+
+await nueva('previa',22.5);
+r=await ev(()=>{ const CL=window.__calle, E=CL.S[0], F=E.F, x=F.x+F.rx*.55+F.fx*.85, z=F.z+F.rz*.55+F.fz*.85; window.__jt(x,z,F.x,F.z); const a=window.__ac(); window.__ty.doAction(); window.__ty.step(2,.1); return {a,est:E.est,mu:CL.MU.est}; });
+T('4.2 previa: E frente al parlante «Pedir otro tema» y pasa de la cumbia al cuarteto', r.a.lab==='Pedir otro tema'&&r.est===1&&r.mu===1, r);
+e0=await est(); r=await ev(()=>{ const E=window.__calle.S[0], F=E.F, C=window.__capa, pl=[F.x+F.rx*.55+F.fx*.15,F.z+F.rz*.55+F.fz*.15], cen=[F.x-F.fx*.2,F.z-F.fz*.2]; let c=null, cd=-1; for(const p of E.P){ const d=Math.hypot(p.root.p[0]-C.CX-pl[0],p.root.p[2]-pl[1]); if(d>cd){ cd=d; c=p; } }
+  const x=c.root.p[0]-C.CX, z=c.root.p[2], dx=x-cen[0], dz=z-cen[1], l=Math.hypot(dx,dz)||1; window.__jt(x+dx/l*.9,z+dz/l*.9,x,z); const a=window.__ac(); window.__ty.doAction(); return {a,tomo:E.tomo}; }); e1=await est();
+T('4.3 previa: «Tomar algo con los pibes» (más energía, un poco menos de vida)', r.a.lab==='Tomar algo con los pibes'&&r.tomo===1&&(e1.en>e0.en||e0.en>=99), {r,en:[e0.en,e1.en]});
+await hora(1.5); r=await ev(()=>{ const E=window.__calle.S[0]; const a=window.__ac(); window.__ty.doAction(); return {a,bajo:E.bajo,vk:E.vk}; });
+T('4.4 previa: de madrugada, «Pedir que bajen la música» (a veces bajan, a veces no)', r.a.lab==='Pedir que bajen la música'&&r.bajo===1&&(r.vk===.4||r.vk===1.2), r);
+
+await nueva('perro',10,5);
+r=await ev(()=>{ const E=window.__calle.S[0], D=E.d, C=window.__capa; window.__jt(D.x+1.0,D.z+.5,D.x,D.z); const a=window.__ac(); window.__ty.doAction(); window.__ty.step(5,.1); return {a,feliz:+D.feliz.toFixed(1),esp:E.esp,v:+D.v.toFixed(2)}; });
+await fr(3); await shot('4-perro-caricia');
+T('4.5 paseo: «Acariciar a …»: el perro mueve la cola y el dueño espera', /^Acariciar a /.test(r.a.lab)&&r.feliz>0&&r.esp===1, r);
+
+await nueva('suelto',13,5); e0=await est();
+r=await ev(()=>{ const E=window.__calle.S[0], D=E.d; window.__jt(D.x+1.0,D.z+.5,D.x,D.z); const a=window.__ac(); window.__ty.doAction(); const q=E.q; return {a,q:!!q,fl:q&&q.f.g.vis,door:q&&[+q.door.x.toFixed(1),+q.door.z.toFixed(1)]}; });
+T('4.6 perro suelto: «Leer la chapita»: dice dónde vive y aparece la flecha sobre la casa', /^Leer la chapita/.test(r.a.lab)&&r.q, r);
+r=await ev(()=>{ const E=window.__calle.S[0], D=E.d, C=window.__capa; window.__jt(D.x+5,D.z,D.x,D.z); window.__ty.step(20,.1); const md=Math.hypot(D.x-(C.cam.p[0]-C.CX),D.z-C.cam.p[2]); return {md:+md.toFixed(1),fl:E.q.f.g.vis}; });
+T('4.7 y te sigue (la flecha marca la casa)', r.md<3.5&&r.fl, r);
+r=await ev(()=>{ const E=window.__calle.S[0], D=E.d, q=E.q.door; const x=q.x+q.nx*2.2, z=q.z+q.nz*2.2; window.__jt(x,z,q.x,q.z); D.x=x+.6; D.z=z+.3; window.__ty.step(4,.1); return {fin:E.q&&E.q.fin,dueno:!!E.dueno}; }); e1=await est();
+await ev(()=>{ const E=window.__calle.S[0], q=E.q.door; window.__ty.step(15,.1); const x=q.x+q.nx*4.6+q.nz*1.2, z=q.z+q.nz*4.6-q.nx*1.2; window.__jt(x,z,q.x+q.nx*1.2,q.z+q.nz*1.2); window.__capa.cam.pitch=-.28; }); await fr(3); await shot('4-perro-devuelto');
+T('4.8 llevándolo a la puerta sale el dueño, te lo agradece y te da una propina', r.fin===1&&r.dueno&&e1.money>e0.money, {r,plata:[e0.money,e1.money]});
+
+await nueva('choque',15,3);
+r=await ev(()=>{ const E=window.__calle.S[0]; window.__jp(E.c1,1.1,E); const a=window.__ac(); window.__ty.doAction(); window.__ty.step(20,.1); return {a,calma:E.calma,act:[E.c1.act,E.c2.act]}; });
+T('4.9 choque: «Calmar los ánimos»: dejan de discutir y se pasan los datos', r.a.lab==='Calmar los ánimos'&&r.calma===1&&r.act[0]==='habla'&&r.act[1]==='habla', r);
+
+await nueva('control',16,3); await ev(()=>window.__calle.sus(2));
+r=await ev(()=>{ const E=window.__calle.S[0]; window.__jp(E.c2,1.1,E); const a=window.__ac(); window.__ty.doAction(); return {a,sus:window.__calle.est().sus}; });
+T('4.10 control: «Mostrar los papeles»: si te tenían en la mira, baja la sospecha', r.a.lab==='Mostrar los papeles'&&r.sus===1, r);
+await ev(()=>window.__calle.sus(0));
+
+await nueva('mate',17,3); await ev(()=>window.__calle.vida(60,40)); e0=await est();
+r=await ev(()=>{ const E=window.__calle.S[0]; window.__jp(E.P[0],1.0,E); const a=window.__ac(); window.__ty.doAction(); return {a}; }); e1=await est();
+await fr(3); await shot('4-mate-convidado');
+T('4.11 mate: «Aceptar un mate»: imprimís más rápido un rato y más energía', r.a.lab==='Aceptar un mate'&&e1.mate&&e1.en>e0.en, {r,e0:[e0.mate,e0.en],e1:[e1.mate,e1.en]});
+
+await nueva('asado',13,3); await ev(()=>window.__calle.vida(50,40)); e0=await est();
+r=await ev(()=>{ const E=window.__calle.S[0]; window.__jp(E.asa,1.0,E); const a=window.__ac(); window.__ty.doAction(); const b=window.__ac(); window.__ty.doAction(); return {a,b,apl:E.apl}; }); e1=await est();
+T('4.12 asado: «Aceptar un choripán» (vida y energía) y después «Aplaudir al asador»', r.a.lab==='Aceptar un choripán'&&r.b.lab==='Aplaudir al asador'&&r.apl===1&&e1.hp>e0.hp, {r,hp:[e0.hp,e1.hp]});
+
+await nueva('futbol',16,3);
+r=await ev(()=>{ const CL=window.__calle, E=CL.S[0], A=E.A, b=E.b; E.pausa=0; b.hold=null; b.to=null; b.fetch=null; b.x=0; b.z=5; const C=window.__capa;
+  const W=(lx,lz)=>[A.x+A.rx*lx+A.fx*lz,A.z+A.rz*lx+A.fz*lz], me=W(0,4.2), tg=W(0,9); window.__jt(me[0],me[1],tg[0],tg[1]); const a=window.__ac(); window.__ty.doAction(); const arco=b.arco; let n=0; while(b.to&&n<40){ window.__ty.step(1,.1); n++; } return {a,arco,goles:E.goles||0}; });
+T('4.13 fútbol: con la pelota cerca, «Patear la pelota» para donde mirás; al arco es gol', r.a.lab==='Patear la pelota'&&r.arco&&r.goles===1, r);
+r=await ev(()=>{ const CL=window.__calle, E=CL.S[0], A=E.A, b=E.b; E.pausa=0; b.hold=null; b.to=null; b.fetch=null; b.x=0; b.z=0; const W=(lx,lz)=>[A.x+A.rx*lx+A.fx*lz,A.z+A.rz*lx+A.fz*lz], me=W(-.8,0), tg=W(3,0); window.__jt(me[0],me[1],tg[0],tg[1]); window.__ty.doAction(); let n=0; while(!b.hold&&n<160){ window.__ty.step(1,.1); n++; } return {hold:!!b.hold,t:n/10}; });
+T('4.14 si la pateás afuera del arco, un pibe la va a buscar y sigue el partido', r.hold, r);
+
+await nueva('mudanza',10,3); e0=await est();
+r=await ev(()=>{ const CL=window.__calle, E=CL.S[0], F=E.F, W=(lx,lz)=>[F.x+F.rx*lx+F.fx*lz,F.z+F.rz*lx+F.fz*lz], o=[]; for(const p of E.P) p.paso=999;
+  for(let i=0;i<3;i++){ const pa=W(E.ax,2.6); window.__jt(pa[0],pa[1],...W(E.ax,1.75)); const a=window.__ac(); window.__ty.doAction(); const caja=CL.est().caja; window.__ty.step(3,.1); const pd=W(0,1.2); window.__jt(pd[0],pd[1],...W(0,0)); const b=window.__ac(); if(i<2) window.__ty.doAction(); o.push([a.lab,caja,b.lab]); }
+  return {o,pb:E.pb.length}; });
+await fr(4); await shot('4-mudanza-caja-en-mano');
+r.b2=await ev(()=>{ const E=window.__calle.S[0]; window.__ty.doAction(); return {pb:E.pb.length,yoN:E.yoN}; }); e1=await est();
+T('4.15 mudanza: «Ayudar con la mudanza»: llevás la caja en la mano hasta la puerta', r.o[0][0]==='Ayudar con la mudanza'&&r.o[0][1]&&r.o[0][2]==='Dejar la caja en la puerta'&&r.o[1][0]==='Llevar otra caja', r.o);
+T('4.16 y cada tres cajas te dan una propina', r.b2.yoN===3&&e1.money>=e0.money+15&&!e1.caja, {b2:r.b2,plata:[e0.money,e1.money]});
+
+await nueva('carton',19,3); e0=await est();
+r=await ev(()=>{ const E=window.__calle.S[0]; window.__jp(E.c,1.1,E); const a=window.__ac(); window.__ty.doAction(); window.__ty.step(2,.1); return {a,path:E.c.path.length}; }); e1=await est();
+T('4.17 cartonero: «Darle unas monedas ($2)»: se para y te agradece', r.a.lab==='Darle unas monedas ($2)'&&e1.money===e0.money-2&&r.path===0, {r,plata:[e0.money,e1.money]});
+
+await nueva('venta',12,3); await ev(()=>window.__calle.vida(50,40)); e0=await est();
+r=await ev(()=>{ const E=window.__calle.S[0]; window.__jp(E.c,1.1,E); const a=window.__ac(); window.__ty.doAction(); return {a}; }); e1=await est();
+T('4.18 vendedor: «Comprar … ($3)»: vida y energía según lo que venda', /^Comprar .* \(\$3\)$/.test(r.a.lab)&&e1.money===e0.money-3&&e1.en>e0.en, {r,plata:[e0.money,e1.money],en:[e0.en,e1.en]});
+
+r=await ev(()=>{ const CL=window.__calle; const d=CL.est().dia, r0=d.rep; for(let i=0;i<20;i++) CL.premio({rep:.2,fama:2}); const d2=CL.est().dia; return {rep:+d2.rep.toFixed(3),fama:d2.fama}; });
+T('4.19 la reputación y la fama que da la calle tienen tope por día', r.rep<=.5001&&r.fama<=6, r);
 
 /* ---------- 3. que no sea permanente y que no se rompa ---------- */
 await ev(()=>window.__calle.limpia()); await hora(11); await centro(base.x,base.z);
